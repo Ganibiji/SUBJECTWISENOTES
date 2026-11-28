@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interview Notes</title>
+<style>
+:root{--ink:#1f2a3d;--muted:#667085;--line:#dfe5ee;--brand:#0f6cbd;--soft:#f4f7fb;--bg:#f7f9fc}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.6 "Segoe UI",Inter,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 24px;background:#fff;border-bottom:1px solid var(--line)}
+.brand{font-size:18px;font-weight:800;color:var(--brand);margin-right:auto}
+.brand small{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+.search{width:260px;max-width:40vw;height:38px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+.ibtn{width:40px;height:38px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#53647a;cursor:pointer;display:grid;place-items:center}
+.ibtn:hover{background:var(--soft)}
+.ibtn.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.ibtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:1280px;margin:0 auto;padding:24px}
+.hidden{display:none!important}
+h1{margin:0 0 4px;font-size:26px}
+.lead{color:var(--muted);margin:0 0 20px}
+.cat{margin:28px 0 12px;display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800}
+.cat i{width:10px;height:22px;border-radius:3px;display:inline-block}
+.cat span{color:var(--muted);font-weight:600;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:14px 16px;color:inherit;text-decoration:none;transition:.15s}
+.card:hover{box-shadow:0 6px 18px rgba(16,24,40,.1);transform:translateY(-2px)}
+.card h3{margin:0 0 2px;font-size:16px}
+.meta{color:var(--muted);font-size:12px;margin-bottom:8px}
+.card ul{margin:0 0 10px;padding-left:16px;color:#4b5d75;font-size:12px}
+.links{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px}
+.links a{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--brand);text-decoration:none;border:1px solid var(--line)}
+.links a:hover{background:#e8f1fb}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 18px}
+.stat b{display:block;font-size:22px;color:var(--brand)}
+.stat span{font-size:12px;color:var(--muted)}
+.actions{display:flex;gap:6px;margin-bottom:12px}
+.actions button{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:#fff;color:#53647a;font-size:12px;font-weight:700;cursor:pointer}
+details.t{background:#fff;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;margin:6px 0}
+details.t>summary{cursor:pointer;padding:10px 14px;font-weight:700;list-style:none;display:flex;gap:10px;align-items:center}
+details.t>summary::-webkit-details-marker{display:none}
+details.t>summary:before{content:"\25B8";color:#98a2b3}
+details.t[open]>summary:before{content:"\25BE"}
+details.t>summary .n{color:var(--muted);font-weight:600;font-size:12px;margin-left:auto}
+.body{padding:2px 14px 12px 34px}
+.secs{columns:2 340px;margin:6px 0 10px;padding:0;list-style:none}
+.secs li{break-inside:avoid;padding:3px 0;font-size:13px;color:#344054}
+.secs li em{font-style:normal;color:var(--muted);font-size:11px}
+.empty{color:var(--muted);padding:30px;text-align:center}
+@media(max-width:600px){header{padding:8px 12px;flex-wrap:wrap}.search{order:5;width:100%;max-width:none}main{padding:14px}}
+.mdbtn{margin-top:8px;border:1px solid var(--brand);background:#fff;color:var(--brand);border-radius:7px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.mdbtn:hover{background:var(--brand);color:#fff}
+#ov{position:fixed;inset:0;background:rgba(16,24,40,.45);z-index:20;display:flex;justify-content:flex-end}
+#drawer{width:min(760px,100%);height:100%;background:#fff;overflow:auto;padding:20px 26px 40px}
+#drawer h2{margin:0 0 2px;font-size:22px}
+#drawer .x{float:right;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 10px;cursor:pointer;font-weight:700}
+#drawer details{border:1px solid var(--line);border-radius:8px;margin:6px 0}
+#drawer summary{cursor:pointer;padding:8px 12px;font-weight:700;font-size:13px}
+#drawer summary em{font-style:normal;color:var(--muted);font-weight:600}
+#drawer ol{margin:0;padding:4px 14px 10px 44px;font-size:13px;color:#344054}
+#drawer li{padding:2px 0}
+#drawer mark{background:#fff3bf}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Interview Notes<small>Architect-level question bank</small></div>
+  <input id="q" class="search" type="search" placeholder="Search topics &amp; sections...">
+  <button id="bHome" class="ibtn on" title="Home – topic cards by category" aria-label="Home">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+  </button>
+  <button id="bDash" class="ibtn" title="Dashboard – all topics" aria-label="Dashboard">
+    <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
+  </button>
+</header>
+<main>
+  <section id="home">
+    <h1>Topics by category</h1>
+    <p class="lead" id="homeLead"></p>
+    <div id="homeBody"></div>
+  </section>
+  <section id="dash" class="hidden">
+    <h1>Dashboard – all topics</h1>
+    <div class="stats" id="stats"></div>
+    <div class="actions"><button id="expand">Expand all</button><button id="collapse">Collapse all</button></div>
+    <div id="dashBody"></div>
+  </section>
+</main>
+<div id="ov" class="hidden"><div id="drawer"></div></div>
+<script>
+const DATA = /*DATA*/[];
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cats = [...new Set(DATA.map(t => t.cat))];
+const totalQ = DATA.reduce((a, t) => a + t.total, 0);
+const totalS = DATA.reduce((a, t) => a + t.sections.length, 0);
+
+function match(t, q) {
+  if (!q) return true;
+  return (t.name + ' ' + t.cat + ' ' + t.sections.map(s => s.t).join(' ')).toLowerCase().includes(q);
+}
+function linksHtml(t) {
+  return t.links.map(l => `<a href="${esc(l[1])}">${esc(l[0])}</a>`).join('');
+}
+function render() {
+  const q = $('q').value.trim().toLowerCase();
+  const list = DATA.filter(t => match(t, q));
+  $('homeLead').textContent = `${list.length} topics · ${list.reduce((a,t)=>a+t.total,0)} questions`;
+  let h = '';
+  for (const c of cats) {
+    const ts = list.filter(t => t.cat === c);
+    if (!ts.length) continue;
+    h += `<div class="cat"><i style="background:${ts[0].color}"></i>${esc(c)}<span>${ts.length} topics</span></div><div class="grid">`;
+    for (const t of ts) {
+      const top = t.sections.slice(0, 3).map(s => `<li>${esc(s.t)}</li>`).join('');
+      h += `<div class="card" style="--c:${t.color}"><h3>${esc(t.name)}</h3>
+        <div class="meta">${t.total ? t.total + ' questions · ' + t.sections.length + ' sections' : 'Knowledge hub'}</div>
+        ${top ? `<ul>${top}</ul>` : ''}<div class="links">${linksHtml(t)}</div>${t.total ? `<button class="mdbtn" data-id="${t.id}">View all ${t.total} questions</button>` : ''}</div>`;
+    }
+    h += '</div>';
+  }
+  $('homeBody').innerHTML = h || '<div class="empty">No topics match your search.</div>';
+
+  $('stats').innerHTML = [[list.length, 'Topics'], [cats.length, 'Categories'],
+    [list.reduce((a,t)=>a+t.sections.length,0), 'Sections'], [list.reduce((a,t)=>a+t.total,0), 'Questions']]
+    .map(s => `<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+  let d = '';
+  for (const c of cats) {
+    const ts = list.filter(t => t.cat === c);
+    if (!ts.length) continue;
+    d += `<div class="cat"><i style="background:${ts[0].color}"></i>${esc(c)}</div>`;
+    for (const t of ts) {
+      const secs = t.sections.map(s => `<li>${esc(s.t)} <em>(${s.n})</em></li>`).join('');
+      d += `<details class="t" style="--c:${t.color}"><summary>${esc(t.name)}<span class="n">${t.total ? t.total + ' Q · ' + t.sections.length + ' sections' : 'hub'}</span></summary>
+        <div class="body">${secs ? `<ul class="secs">${secs}</ul>` : ''}<div class="links">${linksHtml(t)}</div></div></details>`;
+    }
+  }
+  $('dashBody').innerHTML = d || '<div class="empty">No topics match your search.</div>';
+}
+function openMd(id) {
+  const t = DATA.find(x => x.id === id); let n = 0;
+  const q = $('q').value.trim().toLowerCase();
+  const hi = x => { x = esc(x); if (!q) return x; const i = x.toLowerCase().indexOf(q); return i < 0 ? x : x.slice(0,i) + '<mark>' + x.slice(i,i+q.length) + '</mark>' + x.slice(i+q.length); };
+  let h = `<button class="x" id="cl">Close</button><h2>${esc(t.name)}</h2><p class="lead">${t.total} questions · ${t.sections.length} sections</p>`;
+  for (const s of t.sections) {
+    h += `<details ${q ? 'open' : ''}><summary>${esc(s.t)} <em>(${s.n})</em></summary><ol start="${n+1}">${s.q.map(x => `<li>${hi(x)}</li>`).join('')}</ol></details>`;
+    n += s.n;
+  }
+  $('drawer').innerHTML = h; $('ov').classList.remove('hidden');
+  $('cl').onclick = () => $('ov').classList.add('hidden');
+}
+$('ov').onclick = e => { if (e.target.id === 'ov') $('ov').classList.add('hidden'); };
+$('homeBody').onclick = e => { const b = e.target.closest('.mdbtn'); if (b) openMd(b.dataset.id); };
+function view(v) {
+  $('home').classList.toggle('hidden', v !== 'home');
+  $('dash').classList.toggle('hidden', v !== 'dash');
+  $('bHome').classList.toggle('on', v === 'home');
+  $('bDash').classList.toggle('on', v === 'dash');
+  history.replaceState(null, '', v === 'dash' ? '#dashboard' : '#');
+}
+$('bHome').onclick = () => view('home');
+$('bDash').onclick = () => view('dash');
+$('q').oninput = render;
+$('expand').onclick = () => document.querySelectorAll('details.t').forEach(d => d.open = true);
+$('collapse').onclick = () => document.querySelectorAll('details.t').forEach(d => d.open = false);
+render();
+view(location.hash === '#dashboard' ? 'dash' : 'home');
+</script>
+</body>
+</html>

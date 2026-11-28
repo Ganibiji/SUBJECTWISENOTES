@@ -26,7 +26,7 @@ summary .n{color:var(--muted);font-weight:600}
 .leaf{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 8px 6px 28px;border-radius:6px;color:#4b5d75;font-size:12px;line-height:1.4;cursor:pointer}
 .leaf:hover{background:var(--soft);color:var(--brand)}
 .leaf.active{background:#e8f1fb;color:var(--brand);font-weight:700}
-main{margin-left:320px;padding:28px 36px 60px;max-width:1100px}
+main{margin-left:320px;padding:28px 36px 60px;}
 h1{margin:0 0 6px;font-size:26px}
 h2{margin:0 0 4px;font-size:22px;line-height:1.35}
 .lead{color:var(--muted);margin:0 0 20px}
@@ -55,6 +55,16 @@ pre{margin:0;padding:14px 16px;border-radius:8px;background:#111827;color:#e6eff
 .list-item span{color:var(--muted);font-size:12.5px}
 .mtoggle{display:none}
 @media(max-width:850px){aside{position:relative;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--line)}nav{display:none;max-height:300px}nav.open{display:block}main{margin:0;padding:18px 14px}.mtoggle{display:block;width:100%;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff}}
+.menu-topics{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;padding:8px 10px;border:1px solid var(--brand);border-radius:8px;background:#e8f1fb;color:var(--brand);font-size:13px;font-weight:800;cursor:pointer;text-align:left}
+.menu-topics:hover,.menu-topics.on{background:var(--brand);color:#fff}
+.tcard{background:#fff;border:1px solid var(--line);border-top:4px solid var(--brand);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column}
+.tcard h3{margin:0 0 2px;font-size:15px;cursor:pointer;color:var(--ink)}
+.tcard h3:hover{color:var(--brand)}
+.tcard .cnt{color:var(--muted);font-size:12px;margin-bottom:8px}
+.tcard ol{margin:0;padding-left:22px;font-size:12.5px;color:#344054}
+.tcard li{padding:2px 0;cursor:pointer}
+.tcard li:hover{color:var(--brand);text-decoration:underline}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;align-items:start}
 </style>
 </head>
 <body>
@@ -64,6 +74,7 @@ pre{margin:0;padding:14px 16px;border-radius:8px;background:#111827;color:#e6eff
     <div class="sub"><span id="tq"></span> topics &middot; <span id="ts"></span> sections</div>
     <input id="search" class="search" type="search" placeholder="Search topics, concepts or code">
     <div class="tree-actions"><button onclick="setTree(true)">Expand all</button><button onclick="setTree(false)">Collapse all</button><button onclick="showHome()">Home</button></div>
+    <button class="menu-topics" id="menuTopics" onclick="showTopics()">&#9638; Topics <span style="margin-left:auto;font-weight:600;opacity:.8">cards by category</span></button>
     <button class="mtoggle" onclick="document.getElementById('nav').classList.toggle('open')">Browse topics</button>
   </div>
   <nav id="nav"></nav>
@@ -91,7 +102,22 @@ function renderNav(term) {
   }).join("") || '<p class="sub" style="padding:10px">No topics found.</p>';
 }
 
+
+function showTopics() {
+  current = null;
+  search.value = "";
+  renderNav();
+  document.getElementById("menuTopics").classList.add("on");
+  main.innerHTML = "<h1>Topics</h1>" +
+    '<p class="lead">' + sections.length + " categories &middot; " + flat.length + " topics. Each card is a category; click a topic to open it.</p>" +
+    '<div class="tgrid">' + sections.map(s =>
+      '<div class="tcard"><h3 onclick="openSection(' + s.id + ')">' + s.id + ". " + esc(s.title) + '</h3><div class="cnt">' + s.items.length + " topics</div><ol>" +
+      s.items.map(i => '<li value="' + i.n + '" onclick="openTopic(' + i.n + ')">' + esc(i.title) + "</li>").join("") + "</ol></div>").join("") + "</div>";
+  window.scrollTo(0, 0);
+}
+
 function showHome() {
+  const mt = document.getElementById("menuTopics"); if (mt) mt.classList.remove("on");
   current = null;
   search.value = "";
   renderNav();
@@ -103,6 +129,7 @@ function showHome() {
 }
 
 function openSection(id) {
+  document.getElementById("menuTopics").classList.remove("on");
   const s = sections.find(x => x.id === id);
   current = null;
   renderNav();
@@ -113,6 +140,7 @@ function openSection(id) {
 }
 
 function openTopic(n) {
+  document.getElementById("menuTopics").classList.remove("on");
   const i = flat.find(x => x.n === n);
   if (!i) return;
   current = i;
