@@ -32,6 +32,8 @@
     }
     .brand { color: var(--brand); font-size: 19px; font-weight: 650; letter-spacing: -.2px; }
     .subbrand { color: var(--muted); font-size: 12px; margin: 2px 0 12px; }
+    .guide-link { display: block; margin: 0 0 12px; padding: 8px 10px; border: 1px solid #c8dff1; border-radius: 5px; background: #f0f7fc; color: var(--brand-hover); font-size: 12px; font-weight: 650; text-decoration: none; }
+    .guide-link:hover { background: #e8f3fc; text-decoration: underline; }
     .search { width: 100%; height: 38px; padding: 8px 11px; border: 1px solid #8a8886; border-radius: 4px; background: #fff; }
     .search:hover { border-color: #323130; }
     .mobile-topics { display: none; width: 100%; min-height: 34px; margin: 8px 0; text-align: left; }
@@ -153,6 +155,7 @@
   <aside class="sidebar">
     <div class="brand">Angular Knowledge Hub</div>
     <div class="subbrand"><span id="sidebarCount">0</span> Angular interview questions</div>
+    <a class="guide-link" href="angular_ui_architect_guide.html">Open UI Architect guide &middot; <span id="guideLinkCount">0</span> questions</a>
     <input id="search" class="search" type="search" placeholder="Search questions or code" aria-label="Search questions or code">
     <button class="mobile-topics" onclick="toggleTopics()">Browse topics</button>
     <nav id="navContent" class="nav-content" aria-label="Question topics"></nav>
@@ -162,7 +165,7 @@
       <div>
         <div class="eyebrow">Angular · TypeScript application framework</div>
         <h1>Learn Angular. Build structured web applications.</h1>
-        <p>Practice components, templates, dependency injection, forms, routing, signals, and RxJS.</p>
+        <p>Practice Angular fundamentals and explore the UI Architect interview bank across enterprise topics.</p>
       </div>
       <div class="stats">
         <div class="stat"><strong id="totalCount">0</strong><span>questions</span></div>
@@ -191,7 +194,456 @@
   <script>
     const questions = [{"id":"angular-01","n":1,"level":"Beginner","topic":"Components and templates","title":"Create a standalone component with a bound title.","purpose":"Define a component and render its class data in a template.","explanation":"Component metadata declares the selector and inline template. The interpolation expression reads title from the component instance when Angular renders it.","sample":"The component title is 'Welcome'.","code":"@Component({\n  selector: 'app-welcome',\n  standalone: true,\n  template: '\u003ch1>{{ title }}\u003c/h1>'\n})\nexport class WelcomeComponent {\n  title = 'Welcome';\n}","result":"The component renders an h1 containing Welcome.","edge":"Standalone components are supported in modern Angular. Import other components or directives in the component metadata when its template uses them."},{"id":"angular-02","n":2,"level":"Beginner","topic":"Template binding","title":"Bind a button click to a component method.","purpose":"Connect template events to component behavior.","explanation":"The event binding listens for click and invokes save(). Angular evaluates the binding in the component context. Property interpolation displays the current status string.","sample":"Click Save once.","code":"@Component({\n  selector: 'app-save',\n  standalone: true,\n  template: '\u003cbutton (click)=\"save()\">Save\u003c/button>\u003cp>{{ status }}\u003c/p>'\n})\nexport class SaveComponent {\n  status = 'Not saved';\n  save() { this.status = 'Saved'; }\n}","result":"After clicking, the paragraph displays Saved.","edge":"Avoid doing expensive work directly in template expressions; those expressions may be evaluated during change detection."},{"id":"angular-03","n":3,"level":"Beginner","topic":"Dependency injection","title":"Inject a service through a component constructor.","purpose":"Delegate data or business logic to an injectable service.","explanation":"@Injectable marks the class for Angular's dependency injection system. providedIn: 'root' registers a shared application-level provider. The component asks for the service through its constructor.","sample":"ProfileService.getName() returns 'Rae'.","code":"@Injectable({ providedIn: 'root' })\nexport class ProfileService {\n  getName() { return 'Rae'; }\n}\n\n@Component({ selector: 'app-profile', standalone: true,\n  template: '\u003cp>{{ name }}\u003c/p>' })\nexport class ProfileComponent {\n  name: string;\n  constructor(profile: ProfileService) {\n    this.name = profile.getName();\n  }\n}","result":"The profile component renders Rae.","edge":"Provider scope affects instance lifetime. A component-level provider creates a different instance from the root provider."},{"id":"angular-04","n":4,"level":"Intermediate","topic":"Signals","title":"Use a writable signal for reactive component state.","purpose":"Represent a value whose reads and updates are tracked by Angular.","explanation":"signal creates a writable signal. Read the value by calling it as a function; update it with set or update. Angular tracks the read in the template and refreshes the dependent view when it changes.","sample":"Initial count 0; press + once.","code":"@Component({ selector: 'app-counter', standalone: true,\n  template: '\u003cbutton (click)=\"count.update(n => n + 1)\">{{ count() }}\u003c/button>' })\nexport class CounterComponent {\n  count = signal(0);\n}","result":"The button begins at 0 and displays 1 after one click.","edge":"Signals are available in modern Angular versions. Do not mutate objects stored in a signal in place if consumers need to observe a changed value; set a new value."},{"id":"angular-05","n":5,"level":"Intermediate","topic":"Reactive forms","title":"Build a reactive form with a required field.","purpose":"Define form state and validation rules in the component class.","explanation":"FormControl stores the value and validation state. FormGroup combines controls. Validators.required marks the field invalid while empty, and the template binds the form state to the input.","sample":"Form field username is initially empty.","code":"@Component({\n  selector: 'app-login', standalone: true,\n  imports: [ReactiveFormsModule],\n  template: '\u003cform [formGroup]=\"form\">\u003cinput formControlName=\"username\">\u003csmall [hidden]=\"form.controls.username.valid\">Required\u003c/small>\u003c/form>'\n})\nexport class LoginComponent {\n  form = new FormGroup({\n    username: new FormControl('', { nonNullable: true, validators: Validators.required })\n  });\n}","result":"An empty username control is invalid and displays Required; entering a value makes it valid.","edge":"Import FormGroup, FormControl, Validators, and ReactiveFormsModule from @angular/forms. Add touch/submission state if the message should appear only after user interaction."},{"id":"angular-06","n":6,"level":"Intermediate","topic":"RxJS and HTTP","title":"Load data with HttpClient and display the response stream.","purpose":"Use Angular's HTTP service to make a request and expose its result as an Observable.","explanation":"HttpClient.get returns an Observable that emits the parsed response. AsyncPipe subscribes when the view is rendered and unsubscribes when the view is destroyed. Provide HttpClient with provideHttpClient in application configuration.","sample":"GET /api/items returns [{id: 1, name: 'Book'}].","code":"@Component({ selector: 'app-items', standalone: true,\n  imports: [AsyncPipe],\n  template: '\u003cpre>{{ items$ | async | json }}\u003c/pre>' })\nexport class ItemsComponent {\n  items$ = inject(HttpClient).get\u003cItem[]>('/api/items');\n}\n\n// Application providers:\nprovideHttpClient()","result":"The template displays the response after the request succeeds.","edge":"Handle HTTP errors and loading states. AsyncPipe handles subscription cleanup, but a manual subscribe requires explicit lifecycle management when necessary."},{"id":"angular-07","n":7,"level":"Advanced","topic":"Routing","title":"Configure a route to render a standalone page component.","purpose":"Map a URL path to a component in the Angular router.","explanation":"Routes pairs a path with a component. provideRouter registers the route configuration, and RouterOutlet renders the active route. RouterLink creates a client-side navigation link.","sample":"URL /about should display AboutComponent.","code":"export const routes: Routes = [\n  { path: 'about', component: AboutComponent },\n  { path: '', redirectTo: 'about', pathMatch: 'full' }\n];\n\nbootstrapApplication(AppComponent, {\n  providers: [provideRouter(routes)]\n});\n\n// App template: \u003crouter-outlet />","result":"Navigating to /about renders AboutComponent in the router outlet.","edge":"The server must be configured to serve the application entry point for client-side routes. Add guards or resolvers when access or data loading requires them."},{"id":"angular-08","n":8,"level":"Advanced","topic":"Observable cancellation","title":"Cancel stale search requests with switchMap.","purpose":"Ensure only the latest search term drives the displayed result.","explanation":"valueChanges emits each input value. switchMap unsubscribes from the prior inner Observable when a new term arrives; HttpClient aborts the underlying request on unsubscription. debounceTime and distinctUntilChanged reduce unnecessary requests.","sample":"Search emits 'an' then 'angular'; only the latest request result is used.","code":"results$ = this.search.valueChanges.pipe(\n  debounceTime(250),\n  distinctUntilChanged(),\n  switchMap(term => this.http.get\u003cResult[]>('/api/search', {\n    params: { q: term ?? '' }\n  }))\n);","result":"After the debounce period, the UI receives results for the latest term.","edge":"switchMap is suitable when prior results are obsolete. Use concatMap or mergeMap when every request must be processed."}];
 
-    const levelInfo = [{"name":"Beginner","className":"beginner","icon":"🌱","summary":"Components, templates, and data binding."},{"name":"Intermediate","className":"intermediate","icon":"🧩","summary":"Services, forms, routing, and reactive streams."},{"name":"Advanced","className":"advanced","icon":"🚀","summary":"Signals, change detection, and application design."}];
+    const levelInfo = [{"name":"Beginner","className":"beginner","icon":"🌱","summary":"Components, templates, and data binding."},{"name":"Intermediate","className":"intermediate","icon":"🧩","summary":"Services, forms, routing, and reactive streams."},{"name":"Advanced","className":"advanced","icon":"🚀","summary":"Signals, enterprise architecture, performance, and UI Architect interviews."}];
+    const additionalQuestions = [
+      {
+        id: "angular-09", n: 9, level: "Beginner", topic: "Catalogues and lists",
+        title: "Render a product catalogue with an empty state.",
+        purpose: "Display changing collections without losing each item's DOM identity.",
+        explanation: "Angular's built-in @for block renders each product and tracks it by its stable id. The @if block shows a useful empty state when the collection has no entries.",
+        sample: "The catalogue contains two products. An empty API response should show the empty-state message.",
+        code: `interface Product { id: number; name: string; }
+
+@Component({
+  selector: 'app-catalogue',
+  standalone: true,
+  template: '<h2>Products</h2> @if (products.length) { <ul> @for (product of products; track product.id) { <li>{{ product.name }}</li> } </ul> } @else { <p>No products are available.</p> }'
+})
+export class CatalogueComponent {
+  products: Product[] = [
+    { id: 1, name: 'Notebook' },
+    { id: 2, name: 'Desk lamp' }
+  ];
+}`,
+        result: "The page lists Notebook and Desk lamp. If products is empty, it displays No products are available.",
+        edge: "Built-in @if and @for control flow requires Angular 17 or newer. Track by a stable unique key rather than the array index when items can be inserted or reordered."
+      },
+      {
+        id: "angular-10", n: 10, level: "Beginner", topic: "Component communication",
+        title: "Send a selected product from a child card to its parent.",
+        purpose: "Keep a reusable product card separate from the page that owns the cart.",
+        explanation: "The parent passes a Product through an input. The child emits the selected product through an output, and the parent handles the event to update its cart.",
+        sample: "The child displays a Desk lamp product. Clicking Add invokes the parent's addToCart method with that product.",
+        code: `interface Product { id: number; name: string; }
+
+@Component({
+  selector: 'app-product-card',
+  standalone: true,
+  template: '<h3>{{ product.name }}</h3><button (click)="add.emit(product)">Add</button>'
+})
+export class ProductCardComponent {
+  @Input({ required: true }) product!: Product;
+  @Output() add = new EventEmitter<Product>();
+}
+
+@Component({
+  selector: 'app-shop',
+  standalone: true,
+  imports: [ProductCardComponent],
+  template: '<app-product-card [product]="selected" (add)="addToCart($event)" />'
+})
+export class ShopComponent {
+  selected: Product = { id: 2, name: 'Desk lamp' };
+  cart: Product[] = [];
+
+  addToCart(product: Product) {
+    this.cart = [...this.cart, product];
+  }
+}`,
+        result: "Clicking Add emits the selected product and the parent adds it to its cart.",
+        edge: "Import the child in the standalone parent's imports. Replace the non-null assertion if the child can validly render before receiving its required input."
+      },
+      {
+        id: "angular-11", n: 11, level: "Beginner", topic: "Formatting and pipes",
+        title: "Show a product price with the currency pipe.",
+        purpose: "Format numeric prices for users instead of exposing raw numbers.",
+        explanation: "CurrencyPipe formats a numeric value according to the requested currency and locale. A standalone component imports the pipe it uses directly.",
+        sample: "price is 1234.5 and the requested currency is USD.",
+        code: `@Component({
+  selector: 'app-price',
+  standalone: true,
+  imports: [CurrencyPipe],
+  template: '<span>{{ price | currency: "USD" }}</span>'
+})
+export class PriceComponent {
+  price = 1234.5;
+}`,
+        result: "In an en-US locale the value is rendered as $1,234.50.",
+        edge: "The displayed symbol, separators, and decimal formatting depend on the active locale. Register and configure a locale when the application needs formatting other than its default."
+      },
+      {
+        id: "angular-12", n: 12, level: "Beginner", topic: "Form submission",
+        title: "Prevent an invalid customer form from being submitted.",
+        purpose: "Block incomplete customer records and show validation feedback.",
+        explanation: "The form group owns the control and its required and email validators. The submit button stays disabled while invalid, and the handler checks validity again before saving.",
+        sample: "Email starts empty; entering a valid email enables Save.",
+        code: `@Component({
+  selector: 'app-customer-form',
+  standalone: true,
+  imports: [ReactiveFormsModule],
+  template: '<form [formGroup]="form" (ngSubmit)="save()"><label>Email <input formControlName="email"></label><button type="submit" [disabled]="form.invalid">Save</button></form>'
+})
+export class CustomerFormComponent {
+  form = new FormGroup({
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email]
+    })
+  });
+
+  save() {
+    if (this.form.invalid) return;
+    console.log('Saving customer', this.form.getRawValue());
+  }
+}`,
+        result: "Save is disabled for an empty or malformed email and enabled for a valid address.",
+        edge: "Client-side validation improves feedback but does not replace server-side validation. Show errors after interaction or submission so a pristine form is not noisy."
+      },
+      {
+        id: "angular-13", n: 13, level: "Intermediate", topic: "Authentication and routing",
+        title: "Redirect unauthenticated users away from a protected route.",
+        purpose: "Apply an authentication check before activating a route.",
+        explanation: "A functional CanActivate guard reads the auth service through inject. It returns true for an authenticated user or a UrlTree for router-managed navigation to the sign-in page.",
+        sample: "A signed-out user opens /account and should be sent to /login.",
+        code: `export const authGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+
+  return auth.isAuthenticated()
+    ? true
+    : router.createUrlTree(['/login']);
+};
+
+export const routes: Routes = [
+  { path: 'account', component: AccountComponent, canActivate: [authGuard] },
+  { path: 'login', component: LoginComponent }
+];`,
+        result: "Authenticated users enter /account; other users are redirected to /login.",
+        edge: "A client-side guard is a navigation and UX control, not an authorization boundary. The server must authorize every protected API request."
+      },
+      {
+        id: "angular-14", n: 14, level: "Intermediate", topic: "HTTP interceptors",
+        title: "Attach an access token to outgoing API requests.",
+        purpose: "Centralize authentication headers instead of repeating them in each service.",
+        explanation: "The functional interceptor clones requests because HttpRequest is immutable. It adds a bearer header only when a token exists, then passes the request to the next handler.",
+        sample: "When AuthService has token abc123, a request to the API includes an Authorization header.",
+        code: `export const authInterceptor: HttpInterceptorFn = (request, next) => {
+  const token = inject(AuthService).accessToken();
+  const authorized = token
+    ? request.clone({ setHeaders: { Authorization: 'Bearer ' + token } })
+    : request;
+
+  return next(authorized);
+};
+
+bootstrapApplication(AppComponent, {
+  providers: [
+    provideHttpClient(withInterceptors([authInterceptor]))
+  ]
+});`,
+        result: "Requests carry the current bearer token; requests made without a token are left unchanged.",
+        edge: "Avoid attaching credentials to unrelated third-party URLs. Use an API-origin check if the app sends requests outside its trusted backend."
+      },
+      {
+        id: "angular-15", n: 15, level: "Intermediate", topic: "Asynchronous validation",
+        title: "Check username availability after the user stops typing.",
+        purpose: "Validate a username against the server without sending a request for every keystroke.",
+        explanation: "The validator factory receives its service dependency explicitly. A short timer debounces validation, the API response maps to either null or a validation error, and take(1) completes the check.",
+        sample: "The API reports that sam is already registered and alex is available.",
+        code: `function usernameAvailable(api: AccountsApi): AsyncValidatorFn {
+  return control => {
+    const username = String(control.value ?? '').trim();
+    if (!username) return of(null);
+
+    return timer(300).pipe(
+      switchMap(() => api.isAvailable(username)),
+      map(available => available ? null : { usernameTaken: true }),
+      catchError(() => of({ validationUnavailable: true })),
+      take(1)
+    );
+  };
+}
+
+@Component({
+  selector: 'app-signup',
+  standalone: true,
+  imports: [ReactiveFormsModule],
+  template: '<input [formControl]="username"><small>@if (username.pending) { Checking availability... }</small>'
+})
+export class SignupComponent {
+  private api = inject(AccountsApi);
+  username = new FormControl('', {
+    nonNullable: true,
+    asyncValidators: [usernameAvailable(this.api)],
+    updateOn: 'change'
+  });
+}`,
+        result: "sam becomes invalid with usernameTaken; an available username passes after the API responds.",
+        edge: "The service error is surfaced as a separate validation error rather than silently accepting the username. Add a visible message for usernameTaken and validationUnavailable in the real template."
+      },
+      {
+        id: "angular-16", n: 16, level: "Intermediate", topic: "File uploads",
+        title: "Report upload progress for a document submission.",
+        purpose: "Let users see whether a large document is still uploading.",
+        explanation: "FormData carries the file. HttpClient emits upload events when reportProgress and observe: 'events' are set; the component turns the loaded and total byte counts into a percentage.",
+        sample: "A 2 MB PDF upload emits progress events and then a response containing its file URL.",
+        code: `@Component({ selector: 'app-upload', standalone: true, template: '<p>{{ progress }}%</p>@if (error) { <p role="alert">{{ error }}</p> }' })
+export class UploadComponent {
+  private http = inject(HttpClient);
+  progress = 0;
+  fileUrl: string | null = null;
+  error = '';
+
+  upload(file: File) {
+    const body = new FormData();
+    body.append('file', file);
+
+    this.http.post<{ url: string }>('/api/files', body, {
+      observe: 'events',
+      reportProgress: true
+    }).subscribe({
+      next: event => {
+        if (event.type === HttpEventType.UploadProgress && event.total) {
+          this.progress = Math.round(event.loaded * 100 / event.total);
+        }
+        if (event instanceof HttpResponse) {
+          this.fileUrl = event.body?.url ?? null;
+        }
+      },
+      error: () => {
+        this.fileUrl = null;
+        this.error = 'Upload failed. Try again.';
+      }
+    });
+  }
+}`,
+        result: "The percentage advances as bytes are sent and fileUrl is set when the server responds.",
+        edge: "Upload progress depends on the configured HTTP backend; Angular's fetch backend does not report upload progress. Use a backend that supports upload progress when this UX is required, and display failures to the user."
+      },
+      {
+        id: "angular-17", n: 17, level: "Intermediate", topic: "HTTP caching",
+        title: "Share a product request between multiple components.",
+        purpose: "Avoid duplicate concurrent GET requests when several parts of a page need the same catalogue.",
+        explanation: "shareReplay shares the latest emitted response with active subscribers. Keeping the observable in a provided service gives components a common request source.",
+        sample: "A product list and a cart summary subscribe to products$ at the same time.",
+        code: `@Injectable({ providedIn: 'root' })
+export class ProductsApi {
+  private http = inject(HttpClient);
+
+  products$ = this.http.get<Product[]>('/api/products').pipe(
+    shareReplay({ bufferSize: 1, refCount: true })
+  );
+}`,
+        result: "Concurrent subscribers share one HTTP response instead of starting separate requests.",
+        edge: "With refCount: true, the shared source can be torn down after its last subscriber leaves, so a later subscriber may cause a new request. This is not a persistent cache or a substitute for HTTP cache headers."
+      },
+      {
+        id: "angular-18", n: 18, level: "Intermediate", topic: "Dependent form fields",
+        title: "Load city options when the selected country changes.",
+        purpose: "Keep a dependent select synchronized with the user's country selection.",
+        explanation: "startWith loads the initial selection. switchMap replaces a stale city request when the country changes, and AsyncPipe manages the template subscription.",
+        sample: "Changing country from CA to US should show US cities, not a late response for CA.",
+        code: `@Component({
+  selector: 'app-address',
+  standalone: true,
+  imports: [ReactiveFormsModule, AsyncPipe],
+  template: '<form [formGroup]="form"><select formControlName="country"><option value="CA">Canada</option><option value="US">United States</option></select><select formControlName="city">@for (city of cities$ | async; track city.id) { <option [value]="city.id">{{ city.name }}</option> }</select></form>'
+})
+export class AddressComponent {
+  private api = inject(LocationsApi);
+  form = new FormGroup({
+    country: new FormControl('CA', { nonNullable: true }),
+    city: new FormControl<number | null>(null)
+  });
+
+  cities$ = this.form.controls.country.valueChanges.pipe(
+    startWith(this.form.controls.country.value),
+    distinctUntilChanged(),
+    switchMap(country => this.api.getCities(country))
+  );
+}`,
+        result: "The city options refresh for the selected country; a slow response for an older selection is unsubscribed.",
+        edge: "Reset or revalidate the city control when its country changes. Handle request errors and loading states so a failed lookup is distinguishable from an empty city list."
+      },
+      {
+        id: "angular-19", n: 19, level: "Intermediate", topic: "Server-side pagination",
+        title: "Fetch a new page when the user changes pages.",
+        purpose: "Request only the current slice of a large data set.",
+        explanation: "toObservable converts the page signal into a stream. switchMap requests the selected page and cancels an obsolete in-flight request after a quick page change.",
+        sample: "The user moves from page 1 to page 2; the API returns items and a total page count.",
+        code: `@Component({
+  selector: 'app-orders',
+  standalone: true,
+  imports: [AsyncPipe],
+  template: '<button (click)="page.update(p => p - 1)" [disabled]="page() === 1">Previous</button><button (click)="page.update(p => p + 1)" [disabled]="page() >= totalPages()">Next</button>@for (order of orders$ | async; track order.id) { <p>{{ order.reference }}</p> }'
+})
+export class OrdersComponent {
+  private api = inject(OrdersApi);
+  page = signal(1);
+  totalPages = signal(1);
+  orders$ = toObservable(this.page).pipe(
+    distinctUntilChanged(),
+    switchMap(page => this.api.getPage(page).pipe(
+      tap(result => this.totalPages.set(result.totalPages)),
+      map(result => result.items)
+    ))
+  );
+}`,
+        result: "Changing the page requests its data and the template renders the returned orders.",
+        edge: "Disable Next on the last page and Previous on the first. Keep page state in the URL when users should be able to bookmark or share the current page."
+      },
+      {
+        id: "angular-20", n: 20, level: "Advanced", topic: "Derived signal state",
+        title: "Calculate a shopping cart total from reactive state.",
+        purpose: "Keep subtotal, tax, and total consistent when cart items change.",
+        explanation: "computed derives values from the items signal. Angular tracks the dependency, so totals update after items is replaced without manually synchronizing separate fields.",
+        sample: "Two items cost 12.50 and 8.00; tax is 10 percent.",
+        code: `interface CartItem { name: string; price: number; quantity: number; }
+
+@Component({ selector: 'app-cart', standalone: true, imports: [CurrencyPipe], template: '<p>Subtotal: {{ subtotal() | currency }}</p><p>Total: {{ total() | currency }}</p>' })
+export class CartComponent {
+  items = signal<CartItem[]>([
+    { name: 'Notebook', price: 12.5, quantity: 1 },
+    { name: 'Pen set', price: 8, quantity: 1 }
+  ]);
+  subtotal = computed(() =>
+    this.items().reduce((sum, item) => sum + item.price * item.quantity, 0)
+  );
+  total = computed(() => this.subtotal() * 1.1);
+}`,
+        result: "The subtotal is 20.50 and the total with 10 percent tax is 22.55.",
+        edge: "This example uses a fixed tax rate and does not address currency precision, discounts, shipping, or jurisdiction-specific tax rules. Use integer minor units or a decimal-money strategy for financial calculations."
+      },
+      {
+        id: "angular-21", n: 21, level: "Advanced", topic: "Unsaved form protection",
+        title: "Confirm navigation away from a dirty edit form.",
+        purpose: "Prevent accidental loss of unsaved profile changes.",
+        explanation: "CanDeactivate checks the component's form dirty state before the router leaves. Returning false keeps the user on the current route; a clean form can navigate normally.",
+        sample: "The user edits a profile field and clicks another route.",
+        code: `export class EditProfileComponent {
+  form = new FormGroup({
+    displayName: new FormControl('', { nonNullable: true })
+  });
+}
+
+export const confirmDiscardGuard: CanDeactivateFn<EditProfileComponent> = component =>
+  !component.form.dirty || confirm('Discard unsaved changes?');
+
+export const routes: Routes = [
+  {
+    path: 'profile/edit',
+    component: EditProfileComponent,
+    canDeactivate: [confirmDiscardGuard]
+  }
+];`,
+        result: "A clean form leaves immediately. A dirty form leaves only after the user confirms.",
+        edge: "Use an accessible in-app confirmation dialog instead of the browser confirm dialog for a production design system. Mark the form pristine only after a successful save."
+      },
+      {
+        id: "angular-22", n: 22, level: "Advanced", topic: "Optimistic updates",
+        title: "Update a favourite immediately and roll it back if saving fails.",
+        purpose: "Make a like button feel responsive without hiding a failed server update.",
+        explanation: "The component stores the previous value, updates the signal optimistically, then restores the previous value and exposes an error if the request fails.",
+        sample: "A product is not a favourite. Clicking the button updates the UI; a simulated API error restores the original state.",
+        code: `@Component({
+  selector: 'app-favourite',
+  standalone: true,
+  template: '<button [disabled]="saving()" (click)="toggle()">{{ favourite() ? "Saved" : "Save" }}</button>@if (error()) { <p role="alert">{{ error() }}</p> }'
+})
+export class FavouriteComponent {
+  private api = inject(FavouritesApi);
+  favourite = signal(false);
+  saving = signal(false);
+  error = signal('');
+
+  toggle() {
+    if (this.saving()) return;
+    const previous = this.favourite();
+    const next = !previous;
+    this.favourite.set(next);
+    this.saving.set(true);
+    this.error.set('');
+
+    this.api.setFavourite(next).pipe(
+      catchError(() => {
+        this.favourite.set(previous);
+        this.error.set('Could not save the change. Try again.');
+        return EMPTY;
+      }),
+      finalize(() => this.saving.set(false))
+    ).subscribe();
+  }
+}`,
+        result: "The button changes immediately. On request failure the previous value returns and an alert message appears.",
+        edge: "Prevent overlapping updates or associate responses with request versions; otherwise an older failure could roll back a newer user action. The server remains the source of truth."
+      },
+      {
+        id: "angular-23", n: 23, level: "Advanced", topic: "Route data loading",
+        title: "Resolve product details before activating a detail route.",
+        purpose: "Ensure a product page receives its required record as part of navigation.",
+        explanation: "The functional resolver reads the route id, requests the product, and supplies it under the product key. The router activates the component after resolution succeeds.",
+        sample: "Opening /products/42 loads product 42 before rendering its detail page.",
+        code: `export const productResolver: ResolveFn<Product> = route => {
+  const id = route.paramMap.get('id');
+  if (!id) throw new Error('Product id is required');
+  return inject(ProductsApi).getProduct(id);
+};
+
+export const routes: Routes = [
+  {
+    path: 'products/:id',
+    component: ProductDetailComponent,
+    resolve: { product: productResolver }
+  }
+];
+
+@Component({ selector: 'app-product-detail', standalone: true, template: '<h1>{{ product.name }}</h1>' })
+export class ProductDetailComponent {
+  private route = inject(ActivatedRoute);
+  product = this.route.snapshot.data['product'] as Product;
+}`,
+        result: "The route waits for the product request and then renders the resolved product name.",
+        edge: "Handle resolver failures with router error handling or a redirect to a not-found page. A resolver is best for data required to render the route, not every optional background request."
+      },
+      {
+        id: "angular-24", n: 24, level: "Advanced", topic: "Subscription lifecycle",
+        title: "Stop a component subscription when the component is destroyed.",
+        purpose: "Avoid a long-lived search stream retaining a component after navigation.",
+        explanation: "takeUntilDestroyed completes the pipeline when its DestroyRef is destroyed. Passing the injected DestroyRef explicitly makes the lifecycle boundary clear inside ngOnInit.",
+        sample: "The user navigates away while the search control is still subscribed to value changes.",
+        code: `@Component({
+  selector: 'app-live-search',
+  standalone: true,
+  imports: [ReactiveFormsModule],
+  template: '<input [formControl]="query">@if (error()) { <p role="alert">{{ error() }}</p> }'
+})
+export class LiveSearchComponent implements OnInit {
+  private destroyRef = inject(DestroyRef);
+  private api = inject(SearchApi);
+  error = signal('');
+  query = new FormControl('', { nonNullable: true });
+
+  ngOnInit() {
+    this.query.valueChanges.pipe(
+      debounceTime(250),
+      distinctUntilChanged(),
+      switchMap(term => this.api.search(term)),
+      catchError(() => {
+        this.error.set('Search failed. Try again.');
+        return EMPTY;
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe();
+  }
+}`,
+        result: "The search stream remains active while the component exists and is completed when Angular destroys it.",
+        edge: "Prefer AsyncPipe or toSignal when the result is only rendered in a template. Keep explicit subscriptions for imperative side effects and handle their errors."
+      }
+    ];
+    questions.push(...additionalQuestions);
+
+    const architectQuestions = [{"id":"angular-architect-001","n":25,"level":"Advanced","topic":"Angular Architecture","title":"How would you architect a large-scale enterprise Angular application with 100+ features?","purpose":"UI Architect interview question bank position 1 of 220.","code":"","questionOnly":true,"sourceNumber":1,"guideTopicIndex":0},{"id":"angular-architect-002","n":26,"level":"Advanced","topic":"Angular Architecture","title":"How would you structure an Angular application for multiple development teams?","purpose":"UI Architect interview question bank position 2 of 220.","code":"","questionOnly":true,"sourceNumber":2,"guideTopicIndex":0},{"id":"angular-architect-003","n":27,"level":"Advanced","topic":"Angular Architecture","title":"How do you design a scalable, maintainable Angular application?","purpose":"UI Architect interview question bank position 3 of 220.","code":"","questionOnly":true,"sourceNumber":3,"guideTopicIndex":0},{"id":"angular-architect-004","n":28,"level":"Advanced","topic":"Angular Architecture","title":"How do you implement feature-based architecture in Angular?","purpose":"UI Architect interview question bank position 4 of 220.","code":"","questionOnly":true,"sourceNumber":4,"guideTopicIndex":0},{"id":"angular-architect-005","n":29,"level":"Advanced","topic":"Angular Architecture","title":"How do you decide between monolithic frontend architecture and Micro Frontends?","purpose":"UI Architect interview question bank position 5 of 220.","code":"","questionOnly":true,"sourceNumber":5,"guideTopicIndex":0},{"id":"angular-architect-006","n":30,"level":"Advanced","topic":"Angular Architecture","title":"What are the responsibilities of Core, Shared, Shell and Feature layers?","purpose":"UI Architect interview question bank position 6 of 220.","code":"","questionOnly":true,"sourceNumber":6,"guideTopicIndex":0},{"id":"angular-architect-007","n":31,"level":"Advanced","topic":"Angular Architecture","title":"How do you establish architectural boundaries between Angular features?","purpose":"UI Architect interview question bank position 7 of 220.","code":"","questionOnly":true,"sourceNumber":7,"guideTopicIndex":0},{"id":"angular-architect-008","n":32,"level":"Advanced","topic":"Angular Architecture","title":"How do you prevent circular dependencies in a large Angular application?","purpose":"UI Architect interview question bank position 8 of 220.","code":"","questionOnly":true,"sourceNumber":8,"guideTopicIndex":0},{"id":"angular-architect-009","n":33,"level":"Advanced","topic":"Angular Architecture","title":"How would you architect an Angular application supporting multiple business domains?","purpose":"UI Architect interview question bank position 9 of 220.","code":"","questionOnly":true,"sourceNumber":9,"guideTopicIndex":0},{"id":"angular-architect-010","n":34,"level":"Advanced","topic":"Angular Architecture","title":"What architectural challenges arise in Angular applications after several years of development?","purpose":"UI Architect interview question bank position 10 of 220.","code":"","questionOnly":true,"sourceNumber":10,"guideTopicIndex":0},{"id":"angular-architect-011","n":35,"level":"Advanced","topic":"Angular Internals","title":"Explain Angular change detection in detail.","purpose":"UI Architect interview question bank position 11 of 220.","code":"","questionOnly":true,"sourceNumber":11,"guideTopicIndex":1},{"id":"angular-architect-012","n":36,"level":"Advanced","topic":"Angular Internals","title":"How does Angular change detection work internally?","purpose":"UI Architect interview question bank position 12 of 220.","code":"","questionOnly":true,"sourceNumber":12,"guideTopicIndex":1},{"id":"angular-architect-013","n":37,"level":"Advanced","topic":"Angular Internals","title":"What is the difference between Default and OnPush change detection?","purpose":"UI Architect interview question bank position 13 of 220.","code":"","questionOnly":true,"sourceNumber":13,"guideTopicIndex":1},{"id":"angular-architect-014","n":38,"level":"Advanced","topic":"Angular Internals","title":"How does OnPush change detection work?","purpose":"UI Architect interview question bank position 14 of 220.","code":"","questionOnly":true,"sourceNumber":14,"guideTopicIndex":1},{"id":"angular-architect-015","n":39,"level":"Advanced","topic":"Angular Internals","title":"What are the common reasons an OnPush component fails to update?","purpose":"UI Architect interview question bank position 15 of 220.","code":"","questionOnly":true,"sourceNumber":15,"guideTopicIndex":1},{"id":"angular-architect-016","n":40,"level":"Advanced","topic":"Angular Internals","title":"Explain Angular Signals and their internal reactive model.","purpose":"UI Architect interview question bank position 16 of 220.","code":"","questionOnly":true,"sourceNumber":16,"guideTopicIndex":1},{"id":"angular-architect-017","n":41,"level":"Advanced","topic":"Angular Internals","title":"How do Signals interact with Angular change detection?","purpose":"UI Architect interview question bank position 17 of 220.","code":"","questionOnly":true,"sourceNumber":17,"guideTopicIndex":1},{"id":"angular-architect-018","n":42,"level":"Advanced","topic":"Angular Internals","title":"What is the difference between Signals and RxJS?","purpose":"UI Architect interview question bank position 18 of 220.","code":"","questionOnly":true,"sourceNumber":18,"guideTopicIndex":1},{"id":"angular-architect-019","n":43,"level":"Advanced","topic":"Angular Internals","title":"Explain Angular component lifecycle hooks.","purpose":"UI Architect interview question bank position 19 of 220.","code":"","questionOnly":true,"sourceNumber":19,"guideTopicIndex":1},{"id":"angular-architect-020","n":44,"level":"Advanced","topic":"Angular Internals","title":"What is the difference between ngOnInit, ngAfterViewInit and ngOnChanges?","purpose":"UI Architect interview question bank position 20 of 220.","code":"","questionOnly":true,"sourceNumber":20,"guideTopicIndex":1},{"id":"angular-architect-021","n":45,"level":"Advanced","topic":"Angular Internals","title":"What is Zone.js and how does it work in Angular?","purpose":"UI Architect interview question bank position 21 of 220.","code":"","questionOnly":true,"sourceNumber":21,"guideTopicIndex":1},{"id":"angular-architect-022","n":46,"level":"Advanced","topic":"Angular Internals","title":"What is zoneless Angular?","purpose":"UI Architect interview question bank position 22 of 220.","code":"","questionOnly":true,"sourceNumber":22,"guideTopicIndex":1},{"id":"angular-architect-023","n":47,"level":"Advanced","topic":"Angular Internals","title":"How does Angular dependency injection work internally?","purpose":"UI Architect interview question bank position 23 of 220.","code":"","questionOnly":true,"sourceNumber":23,"guideTopicIndex":1},{"id":"angular-architect-024","n":48,"level":"Advanced","topic":"Angular Internals","title":"Explain hierarchical dependency injection in Angular.","purpose":"UI Architect interview question bank position 24 of 220.","code":"","questionOnly":true,"sourceNumber":24,"guideTopicIndex":1},{"id":"angular-architect-025","n":49,"level":"Advanced","topic":"Angular Internals","title":"What is the difference between providedIn: 'root', component providers and route providers?","purpose":"UI Architect interview question bank position 25 of 220.","code":"","questionOnly":true,"sourceNumber":25,"guideTopicIndex":1},{"id":"angular-architect-026","n":50,"level":"Advanced","topic":"Angular Performance","title":"How would you optimize a large Angular application?","purpose":"UI Architect interview question bank position 26 of 220.","code":"","questionOnly":true,"sourceNumber":26,"guideTopicIndex":2},{"id":"angular-architect-027","n":51,"level":"Advanced","topic":"Angular Performance","title":"How would you improve initial page load performance?","purpose":"UI Architect interview question bank position 27 of 220.","code":"","questionOnly":true,"sourceNumber":27,"guideTopicIndex":2},{"id":"angular-architect-028","n":52,"level":"Advanced","topic":"Angular Performance","title":"How do you reduce Angular bundle size?","purpose":"UI Architect interview question bank position 28 of 220.","code":"","questionOnly":true,"sourceNumber":28,"guideTopicIndex":2},{"id":"angular-architect-029","n":53,"level":"Advanced","topic":"Angular Performance","title":"How do you implement lazy loading?","purpose":"UI Architect interview question bank position 29 of 220.","code":"","questionOnly":true,"sourceNumber":29,"guideTopicIndex":2},{"id":"angular-architect-030","n":54,"level":"Advanced","topic":"Angular Performance","title":"What is preloading strategy in Angular?","purpose":"UI Architect interview question bank position 30 of 220.","code":"","questionOnly":true,"sourceNumber":30,"guideTopicIndex":2},{"id":"angular-architect-031","n":55,"level":"Advanced","topic":"Angular Performance","title":"How do you optimize Angular applications containing thousands of records?","purpose":"UI Architect interview question bank position 31 of 220.","code":"","questionOnly":true,"sourceNumber":31,"guideTopicIndex":2},{"id":"angular-architect-032","n":56,"level":"Advanced","topic":"Angular Performance","title":"What is virtual scrolling and when would you use it?","purpose":"UI Architect interview question bank position 32 of 220.","code":"","questionOnly":true,"sourceNumber":32,"guideTopicIndex":2},{"id":"angular-architect-033","n":57,"level":"Advanced","topic":"Angular Performance","title":"How do you prevent unnecessary change detection?","purpose":"UI Architect interview question bank position 33 of 220.","code":"","questionOnly":true,"sourceNumber":33,"guideTopicIndex":2},{"id":"angular-architect-034","n":58,"level":"Advanced","topic":"Angular Performance","title":"How do you identify memory leaks in Angular?","purpose":"UI Architect interview question bank position 34 of 220.","code":"","questionOnly":true,"sourceNumber":34,"guideTopicIndex":2},{"id":"angular-architect-035","n":59,"level":"Advanced","topic":"Angular Performance","title":"How do you optimize large and complex Angular components?","purpose":"UI Architect interview question bank position 35 of 220.","code":"","questionOnly":true,"sourceNumber":35,"guideTopicIndex":2},{"id":"angular-architect-036","n":60,"level":"Advanced","topic":"Angular Performance","title":"How do you optimize rendering of dynamic lists?","purpose":"UI Architect interview question bank position 36 of 220.","code":"","questionOnly":true,"sourceNumber":36,"guideTopicIndex":2},{"id":"angular-architect-037","n":61,"level":"Advanced","topic":"Angular Performance","title":"What is trackBy and how does it improve performance?","purpose":"UI Architect interview question bank position 37 of 220.","code":"","questionOnly":true,"sourceNumber":37,"guideTopicIndex":2},{"id":"angular-architect-038","n":62,"level":"Advanced","topic":"Angular Performance","title":"How do you analyze Angular bundle sizes?","purpose":"UI Architect interview question bank position 38 of 220.","code":"","questionOnly":true,"sourceNumber":38,"guideTopicIndex":2},{"id":"angular-architect-039","n":63,"level":"Advanced","topic":"Angular Performance","title":"How do you optimize Core Web Vitals in Angular?","purpose":"UI Architect interview question bank position 39 of 220.","code":"","questionOnly":true,"sourceNumber":39,"guideTopicIndex":2},{"id":"angular-architect-040","n":64,"level":"Advanced","topic":"Angular Performance","title":"How would you investigate an Angular application that is slow in production?","purpose":"UI Architect interview question bank position 40 of 220.","code":"","questionOnly":true,"sourceNumber":40,"guideTopicIndex":2},{"id":"angular-architect-041","n":65,"level":"Advanced","topic":"Angular State Management","title":"How would you design state management for a large Angular enterprise application?","purpose":"UI Architect interview question bank position 41 of 220.","code":"","questionOnly":true,"sourceNumber":41,"guideTopicIndex":3},{"id":"angular-architect-042","n":66,"level":"Advanced","topic":"Angular State Management","title":"What is the difference between local state, feature state and global state?","purpose":"UI Architect interview question bank position 42 of 220.","code":"","questionOnly":true,"sourceNumber":42,"guideTopicIndex":3},{"id":"angular-architect-043","n":67,"level":"Advanced","topic":"Angular State Management","title":"When would you use NgRx?","purpose":"UI Architect interview question bank position 43 of 220.","code":"","questionOnly":true,"sourceNumber":43,"guideTopicIndex":3},{"id":"angular-architect-044","n":68,"level":"Advanced","topic":"Angular State Management","title":"When would you use Angular Signals instead of NgRx?","purpose":"UI Architect interview question bank position 44 of 220.","code":"","questionOnly":true,"sourceNumber":44,"guideTopicIndex":3},{"id":"angular-architect-045","n":69,"level":"Advanced","topic":"Angular State Management","title":"What are the advantages and disadvantages of NgRx?","purpose":"UI Architect interview question bank position 45 of 220.","code":"","questionOnly":true,"sourceNumber":45,"guideTopicIndex":3},{"id":"angular-architect-046","n":70,"level":"Advanced","topic":"Angular State Management","title":"Explain NgRx Store, Actions, Reducers, Selectors and Effects.","purpose":"UI Architect interview question bank position 46 of 220.","code":"","questionOnly":true,"sourceNumber":46,"guideTopicIndex":3},{"id":"angular-architect-047","n":71,"level":"Advanced","topic":"Angular State Management","title":"How do you manage state between multiple Angular features?","purpose":"UI Architect interview question bank position 47 of 220.","code":"","questionOnly":true,"sourceNumber":47,"guideTopicIndex":3},{"id":"angular-architect-048","n":72,"level":"Advanced","topic":"Angular State Management","title":"How do you avoid unnecessary global state?","purpose":"UI Architect interview question bank position 48 of 220.","code":"","questionOnly":true,"sourceNumber":48,"guideTopicIndex":3},{"id":"angular-architect-049","n":73,"level":"Advanced","topic":"Angular State Management","title":"How would you implement state persistence?","purpose":"UI Architect interview question bank position 49 of 220.","code":"","questionOnly":true,"sourceNumber":49,"guideTopicIndex":3},{"id":"angular-architect-050","n":74,"level":"Advanced","topic":"Angular State Management","title":"How do you handle server state versus client state?","purpose":"UI Architect interview question bank position 50 of 220.","code":"","questionOnly":true,"sourceNumber":50,"guideTopicIndex":3},{"id":"angular-architect-051","n":75,"level":"Advanced","topic":"RxJS & Reactive Programming","title":"Explain the difference between switchMap, mergeMap, concatMap and exhaustMap.","purpose":"UI Architect interview question bank position 51 of 220.","code":"","questionOnly":true,"sourceNumber":51,"guideTopicIndex":4},{"id":"angular-architect-052","n":76,"level":"Advanced","topic":"RxJS & Reactive Programming","title":"What is the difference between Subject, BehaviorSubject and ReplaySubject?","purpose":"UI Architect interview question bank position 52 of 220.","code":"","questionOnly":true,"sourceNumber":52,"guideTopicIndex":4},{"id":"angular-architect-053","n":77,"level":"Advanced","topic":"RxJS & Reactive Programming","title":"What is the difference between Observable and Promise?","purpose":"UI Architect interview question bank position 53 of 220.","code":"","questionOnly":true,"sourceNumber":53,"guideTopicIndex":4},{"id":"angular-architect-054","n":78,"level":"Advanced","topic":"RxJS & Reactive Programming","title":"How do you prevent RxJS memory leaks?","purpose":"UI Architect interview question bank position 54 of 220.","code":"","questionOnly":true,"sourceNumber":54,"guideTopicIndex":4},{"id":"angular-architect-055","n":79,"level":"Advanced","topic":"RxJS & Reactive Programming","title":"What is takeUntilDestroyed()?","purpose":"UI Architect interview question bank position 55 of 220.","code":"","questionOnly":true,"sourceNumber":55,"guideTopicIndex":4},{"id":"angular-architect-056","n":80,"level":"Advanced","topic":"RxJS & Reactive Programming","title":"How do you handle API request cancellation?","purpose":"UI Architect interview question bank position 56 of 220.","code":"","questionOnly":true,"sourceNumber":56,"guideTopicIndex":4},{"id":"angular-architect-057","n":81,"level":"Advanced","topic":"RxJS & Reactive Programming","title":"How would you handle multiple dependent API calls?","purpose":"UI Architect interview question bank position 57 of 220.","code":"","questionOnly":true,"sourceNumber":57,"guideTopicIndex":4},{"id":"angular-architect-058","n":82,"level":"Advanced","topic":"RxJS & Reactive Programming","title":"How do you handle parallel API requests?","purpose":"UI Architect interview question bank position 58 of 220.","code":"","questionOnly":true,"sourceNumber":58,"guideTopicIndex":4},{"id":"angular-architect-059","n":83,"level":"Advanced","topic":"RxJS & Reactive Programming","title":"How do you implement retry and error handling using RxJS?","purpose":"UI Architect interview question bank position 59 of 220.","code":"","questionOnly":true,"sourceNumber":59,"guideTopicIndex":4},{"id":"angular-architect-060","n":84,"level":"Advanced","topic":"RxJS & Reactive Programming","title":"How do you handle autocomplete/search scenarios using RxJS?","purpose":"UI Architect interview question bank position 60 of 220.","code":"","questionOnly":true,"sourceNumber":60,"guideTopicIndex":4},{"id":"angular-architect-061","n":85,"level":"Advanced","topic":"RxJS & Reactive Programming","title":"What is shareReplay and when would you use it?","purpose":"UI Architect interview question bank position 61 of 220.","code":"","questionOnly":true,"sourceNumber":61,"guideTopicIndex":4},{"id":"angular-architect-062","n":86,"level":"Advanced","topic":"RxJS & Reactive Programming","title":"How do you avoid duplicate HTTP requests?","purpose":"UI Architect interview question bank position 62 of 220.","code":"","questionOnly":true,"sourceNumber":62,"guideTopicIndex":4},{"id":"angular-architect-063","n":87,"level":"Advanced","topic":"RxJS & Reactive Programming","title":"How do you manage subscriptions in Angular?","purpose":"UI Architect interview question bank position 63 of 220.","code":"","questionOnly":true,"sourceNumber":63,"guideTopicIndex":4},{"id":"angular-architect-064","n":88,"level":"Advanced","topic":"RxJS & Reactive Programming","title":"How do you handle complex reactive workflows?","purpose":"UI Architect interview question bank position 64 of 220.","code":"","questionOnly":true,"sourceNumber":64,"guideTopicIndex":4},{"id":"angular-architect-065","n":89,"level":"Advanced","topic":"RxJS & Reactive Programming","title":"How do you debug complex RxJS streams?","purpose":"UI Architect interview question bank position 65 of 220.","code":"","questionOnly":true,"sourceNumber":65,"guideTopicIndex":4},{"id":"angular-architect-066","n":90,"level":"Advanced","topic":"Angular Component Architecture","title":"How do you design reusable Angular components?","purpose":"UI Architect interview question bank position 66 of 220.","code":"","questionOnly":true,"sourceNumber":66,"guideTopicIndex":5},{"id":"angular-architect-067","n":91,"level":"Advanced","topic":"Angular Component Architecture","title":"How do you determine component boundaries?","purpose":"UI Architect interview question bank position 67 of 220.","code":"","questionOnly":true,"sourceNumber":67,"guideTopicIndex":5},{"id":"angular-architect-068","n":92,"level":"Advanced","topic":"Angular Component Architecture","title":"How do you avoid creating overly generic reusable components?","purpose":"UI Architect interview question bank position 68 of 220.","code":"","questionOnly":true,"sourceNumber":68,"guideTopicIndex":5},{"id":"angular-architect-069","n":93,"level":"Advanced","topic":"Angular Component Architecture","title":"What is the difference between smart and dumb components?","purpose":"UI Architect interview question bank position 69 of 220.","code":"","questionOnly":true,"sourceNumber":69,"guideTopicIndex":5},{"id":"angular-architect-070","n":94,"level":"Advanced","topic":"Angular Component Architecture","title":"How do you implement content projection?","purpose":"UI Architect interview question bank position 70 of 220.","code":"","questionOnly":true,"sourceNumber":70,"guideTopicIndex":5},{"id":"angular-architect-071","n":95,"level":"Advanced","topic":"Angular Component Architecture","title":"Explain single-slot and multi-slot content projection.","purpose":"UI Architect interview question bank position 71 of 220.","code":"","questionOnly":true,"sourceNumber":71,"guideTopicIndex":5},{"id":"angular-architect-072","n":96,"level":"Advanced","topic":"Angular Component Architecture","title":"What is ViewChild and ContentChild?","purpose":"UI Architect interview question bank position 72 of 220.","code":"","questionOnly":true,"sourceNumber":72,"guideTopicIndex":5},{"id":"angular-architect-073","n":97,"level":"Advanced","topic":"Angular Component Architecture","title":"What is the difference between ViewChildren and ContentChildren?","purpose":"UI Architect interview question bank position 73 of 220.","code":"","questionOnly":true,"sourceNumber":73,"guideTopicIndex":5},{"id":"angular-architect-074","n":98,"level":"Advanced","topic":"Angular Component Architecture","title":"How do you implement dynamic components?","purpose":"UI Architect interview question bank position 74 of 220.","code":"","questionOnly":true,"sourceNumber":74,"guideTopicIndex":5},{"id":"angular-architect-075","n":99,"level":"Advanced","topic":"Angular Component Architecture","title":"How do you build a reusable enterprise data grid?","purpose":"UI Architect interview question bank position 75 of 220.","code":"","questionOnly":true,"sourceNumber":75,"guideTopicIndex":5},{"id":"angular-architect-076","n":100,"level":"Advanced","topic":"Angular Component Architecture","title":"How do you build reusable modal and dialog components?","purpose":"UI Architect interview question bank position 76 of 220.","code":"","questionOnly":true,"sourceNumber":76,"guideTopicIndex":5},{"id":"angular-architect-077","n":101,"level":"Advanced","topic":"Angular Component Architecture","title":"How do you design reusable dropdown, autocomplete and multi-select components?","purpose":"UI Architect interview question bank position 77 of 220.","code":"","questionOnly":true,"sourceNumber":77,"guideTopicIndex":5},{"id":"angular-architect-078","n":102,"level":"Advanced","topic":"Angular Component Architecture","title":"How do you implement ControlValueAccessor?","purpose":"UI Architect interview question bank position 78 of 220.","code":"","questionOnly":true,"sourceNumber":78,"guideTopicIndex":5},{"id":"angular-architect-079","n":103,"level":"Advanced","topic":"Angular Component Architecture","title":"How do you create custom Angular form controls?","purpose":"UI Architect interview question bank position 79 of 220.","code":"","questionOnly":true,"sourceNumber":79,"guideTopicIndex":5},{"id":"angular-architect-080","n":104,"level":"Advanced","topic":"Angular Component Architecture","title":"How do you manage component communication in large applications?","purpose":"UI Architect interview question bank position 80 of 220.","code":"","questionOnly":true,"sourceNumber":80,"guideTopicIndex":5},{"id":"angular-architect-081","n":105,"level":"Advanced","topic":"Angular Forms","title":"What is the difference between Template-driven and Reactive Forms?","purpose":"UI Architect interview question bank position 81 of 220.","code":"","questionOnly":true,"sourceNumber":81,"guideTopicIndex":6},{"id":"angular-architect-082","n":106,"level":"Advanced","topic":"Angular Forms","title":"Why would you choose Reactive Forms for enterprise applications?","purpose":"UI Architect interview question bank position 82 of 220.","code":"","questionOnly":true,"sourceNumber":82,"guideTopicIndex":6},{"id":"angular-architect-083","n":107,"level":"Advanced","topic":"Angular Forms","title":"How do you implement dynamic forms?","purpose":"UI Architect interview question bank position 83 of 220.","code":"","questionOnly":true,"sourceNumber":83,"guideTopicIndex":6},{"id":"angular-architect-084","n":108,"level":"Advanced","topic":"Angular Forms","title":"How do you create reusable form field components?","purpose":"UI Architect interview question bank position 84 of 220.","code":"","questionOnly":true,"sourceNumber":84,"guideTopicIndex":6},{"id":"angular-architect-085","n":109,"level":"Advanced","topic":"Angular Forms","title":"How do you implement custom validators?","purpose":"UI Architect interview question bank position 85 of 220.","code":"","questionOnly":true,"sourceNumber":85,"guideTopicIndex":6},{"id":"angular-architect-086","n":110,"level":"Advanced","topic":"Angular Forms","title":"How do you implement asynchronous validators?","purpose":"UI Architect interview question bank position 86 of 220.","code":"","questionOnly":true,"sourceNumber":86,"guideTopicIndex":6},{"id":"angular-architect-087","n":111,"level":"Advanced","topic":"Angular Forms","title":"How do you manage complex nested forms?","purpose":"UI Architect interview question bank position 87 of 220.","code":"","questionOnly":true,"sourceNumber":87,"guideTopicIndex":6},{"id":"angular-architect-088","n":112,"level":"Advanced","topic":"Angular Forms","title":"How do you implement FormArray?","purpose":"UI Architect interview question bank position 88 of 220.","code":"","questionOnly":true,"sourceNumber":88,"guideTopicIndex":6},{"id":"angular-architect-089","n":113,"level":"Advanced","topic":"Angular Forms","title":"How do you manage validation for large forms?","purpose":"UI Architect interview question bank position 89 of 220.","code":"","questionOnly":true,"sourceNumber":89,"guideTopicIndex":6},{"id":"angular-architect-090","n":114,"level":"Advanced","topic":"Angular Forms","title":"How do you handle form state persistence?","purpose":"UI Architect interview question bank position 90 of 220.","code":"","questionOnly":true,"sourceNumber":90,"guideTopicIndex":6},{"id":"angular-architect-091","n":115,"level":"Advanced","topic":"Angular Forms","title":"How do you optimize performance in complex Angular forms?","purpose":"UI Architect interview question bank position 91 of 220.","code":"","questionOnly":true,"sourceNumber":91,"guideTopicIndex":6},{"id":"angular-architect-092","n":116,"level":"Advanced","topic":"Angular Forms","title":"How do you build a dynamic form engine driven by configuration?","purpose":"UI Architect interview question bank position 92 of 220.","code":"","questionOnly":true,"sourceNumber":92,"guideTopicIndex":6},{"id":"angular-architect-093","n":117,"level":"Advanced","topic":"Angular Routing","title":"How do you design routing architecture for a large enterprise Angular application?","purpose":"UI Architect interview question bank position 93 of 220.","code":"","questionOnly":true,"sourceNumber":93,"guideTopicIndex":7},{"id":"angular-architect-094","n":118,"level":"Advanced","topic":"Angular Routing","title":"What are Angular route guards?","purpose":"UI Architect interview question bank position 94 of 220.","code":"","questionOnly":true,"sourceNumber":94,"guideTopicIndex":7},{"id":"angular-architect-095","n":119,"level":"Advanced","topic":"Angular Routing","title":"Explain CanActivate, CanActivateChild, CanDeactivate and CanMatch.","purpose":"UI Architect interview question bank position 95 of 220.","code":"","questionOnly":true,"sourceNumber":95,"guideTopicIndex":7},{"id":"angular-architect-096","n":120,"level":"Advanced","topic":"Angular Routing","title":"What is the difference between CanMatch and CanActivate?","purpose":"UI Architect interview question bank position 96 of 220.","code":"","questionOnly":true,"sourceNumber":96,"guideTopicIndex":7},{"id":"angular-architect-097","n":121,"level":"Advanced","topic":"Angular Routing","title":"How do you implement role-based routing?","purpose":"UI Architect interview question bank position 97 of 220.","code":"","questionOnly":true,"sourceNumber":97,"guideTopicIndex":7},{"id":"angular-architect-098","n":122,"level":"Advanced","topic":"Angular Routing","title":"How do you implement permission-based routing?","purpose":"UI Architect interview question bank position 98 of 220.","code":"","questionOnly":true,"sourceNumber":98,"guideTopicIndex":7},{"id":"angular-architect-099","n":123,"level":"Advanced","topic":"Angular Routing","title":"How do you implement lazy-loaded routes?","purpose":"UI Architect interview question bank position 99 of 220.","code":"","questionOnly":true,"sourceNumber":99,"guideTopicIndex":7},{"id":"angular-architect-100","n":124,"level":"Advanced","topic":"Angular Routing","title":"How do you manage dynamic routing?","purpose":"UI Architect interview question bank position 100 of 220.","code":"","questionOnly":true,"sourceNumber":100,"guideTopicIndex":7},{"id":"angular-architect-101","n":125,"level":"Advanced","topic":"Angular Routing","title":"How do you handle route-level data?","purpose":"UI Architect interview question bank position 101 of 220.","code":"","questionOnly":true,"sourceNumber":101,"guideTopicIndex":7},{"id":"angular-architect-102","n":126,"level":"Advanced","topic":"Angular Routing","title":"How do you implement route resolvers?","purpose":"UI Architect interview question bank position 102 of 220.","code":"","questionOnly":true,"sourceNumber":102,"guideTopicIndex":7},{"id":"angular-architect-103","n":127,"level":"Advanced","topic":"Angular Routing","title":"How do you prevent unauthorized navigation?","purpose":"UI Architect interview question bank position 103 of 220.","code":"","questionOnly":true,"sourceNumber":103,"guideTopicIndex":7},{"id":"angular-architect-104","n":128,"level":"Advanced","topic":"Angular Routing","title":"How do you implement nested routing in Angular?","purpose":"UI Architect interview question bank position 104 of 220.","code":"","questionOnly":true,"sourceNumber":104,"guideTopicIndex":7},{"id":"angular-architect-105","n":129,"level":"Advanced","topic":"Angular Routing","title":"How do you manage routing in Micro Frontend architecture?","purpose":"UI Architect interview question bank position 105 of 220.","code":"","questionOnly":true,"sourceNumber":105,"guideTopicIndex":7},{"id":"angular-architect-106","n":130,"level":"Advanced","topic":"Angular Security","title":"How do you secure an Angular application?","purpose":"UI Architect interview question bank position 106 of 220.","code":"","questionOnly":true,"sourceNumber":106,"guideTopicIndex":8},{"id":"angular-architect-107","n":131,"level":"Advanced","topic":"Angular Security","title":"How does Angular protect against XSS?","purpose":"UI Architect interview question bank position 107 of 220.","code":"","questionOnly":true,"sourceNumber":107,"guideTopicIndex":8},{"id":"angular-architect-108","n":132,"level":"Advanced","topic":"Angular Security","title":"What is DomSanitizer?","purpose":"UI Architect interview question bank position 108 of 220.","code":"","questionOnly":true,"sourceNumber":108,"guideTopicIndex":8},{"id":"angular-architect-109","n":133,"level":"Advanced","topic":"Angular Security","title":"What are the security risks of bypassSecurityTrustHtml?","purpose":"UI Architect interview question bank position 109 of 220.","code":"","questionOnly":true,"sourceNumber":109,"guideTopicIndex":8},{"id":"angular-architect-110","n":134,"level":"Advanced","topic":"Angular Security","title":"How do you implement authentication in Angular?","purpose":"UI Architect interview question bank position 110 of 220.","code":"","questionOnly":true,"sourceNumber":110,"guideTopicIndex":8},{"id":"angular-architect-111","n":135,"level":"Advanced","topic":"Angular Security","title":"How do you implement JWT authentication?","purpose":"UI Architect interview question bank position 111 of 220.","code":"","questionOnly":true,"sourceNumber":111,"guideTopicIndex":8},{"id":"angular-architect-112","n":136,"level":"Advanced","topic":"Angular Security","title":"How do you handle token expiration?","purpose":"UI Architect interview question bank position 112 of 220.","code":"","questionOnly":true,"sourceNumber":112,"guideTopicIndex":8},{"id":"angular-architect-113","n":137,"level":"Advanced","topic":"Angular Security","title":"How do you implement HTTP interceptors?","purpose":"UI Architect interview question bank position 113 of 220.","code":"","questionOnly":true,"sourceNumber":113,"guideTopicIndex":8},{"id":"angular-architect-114","n":138,"level":"Advanced","topic":"Angular Security","title":"How do you implement refresh token handling?","purpose":"UI Architect interview question bank position 114 of 220.","code":"","questionOnly":true,"sourceNumber":114,"guideTopicIndex":8},{"id":"angular-architect-115","n":139,"level":"Advanced","topic":"Angular Security","title":"How do you prevent multiple simultaneous token refresh requests?","purpose":"UI Architect interview question bank position 115 of 220.","code":"","questionOnly":true,"sourceNumber":115,"guideTopicIndex":8},{"id":"angular-architect-116","n":140,"level":"Advanced","topic":"Angular Security","title":"How do you implement role-based authorization?","purpose":"UI Architect interview question bank position 116 of 220.","code":"","questionOnly":true,"sourceNumber":116,"guideTopicIndex":8},{"id":"angular-architect-117","n":141,"level":"Advanced","topic":"Angular Security","title":"Can Angular route guards provide complete security?","purpose":"UI Architect interview question bank position 117 of 220.","code":"","questionOnly":true,"sourceNumber":117,"guideTopicIndex":8},{"id":"angular-architect-118","n":142,"level":"Advanced","topic":"Angular Security","title":"How do you protect sensitive data in Angular?","purpose":"UI Architect interview question bank position 118 of 220.","code":"","questionOnly":true,"sourceNumber":118,"guideTopicIndex":8},{"id":"angular-architect-119","n":143,"level":"Advanced","topic":"Angular Security","title":"How do you prevent CSRF attacks?","purpose":"UI Architect interview question bank position 119 of 220.","code":"","questionOnly":true,"sourceNumber":119,"guideTopicIndex":8},{"id":"angular-architect-120","n":144,"level":"Advanced","topic":"Angular Security","title":"How would you implement secure authentication in an enterprise Angular application?","purpose":"UI Architect interview question bank position 120 of 220.","code":"","questionOnly":true,"sourceNumber":120,"guideTopicIndex":8},{"id":"angular-architect-121","n":145,"level":"Advanced","topic":"Angular HTTP & API Architecture","title":"How do you design an API communication layer in Angular?","purpose":"UI Architect interview question bank position 121 of 220.","code":"","questionOnly":true,"sourceNumber":121,"guideTopicIndex":9},{"id":"angular-architect-122","n":146,"level":"Advanced","topic":"Angular HTTP & API Architecture","title":"Why should components not directly contain API communication logic?","purpose":"UI Architect interview question bank position 122 of 220.","code":"","questionOnly":true,"sourceNumber":122,"guideTopicIndex":9},{"id":"angular-architect-123","n":147,"level":"Advanced","topic":"Angular HTTP & API Architecture","title":"How do you design reusable API services?","purpose":"UI Architect interview question bank position 123 of 220.","code":"","questionOnly":true,"sourceNumber":123,"guideTopicIndex":9},{"id":"angular-architect-124","n":148,"level":"Advanced","topic":"Angular HTTP & API Architecture","title":"How do you implement HTTP interceptors?","purpose":"UI Architect interview question bank position 124 of 220.","code":"","questionOnly":true,"sourceNumber":124,"guideTopicIndex":9},{"id":"angular-architect-125","n":149,"level":"Advanced","topic":"Angular HTTP & API Architecture","title":"How do you handle global API errors?","purpose":"UI Architect interview question bank position 125 of 220.","code":"","questionOnly":true,"sourceNumber":125,"guideTopicIndex":9},{"id":"angular-architect-126","n":150,"level":"Advanced","topic":"Angular HTTP & API Architecture","title":"How do you implement request and response transformations?","purpose":"UI Architect interview question bank position 126 of 220.","code":"","questionOnly":true,"sourceNumber":126,"guideTopicIndex":9},{"id":"angular-architect-127","n":151,"level":"Advanced","topic":"Angular HTTP & API Architecture","title":"How do you handle API timeout and retry?","purpose":"UI Architect interview question bank position 127 of 220.","code":"","questionOnly":true,"sourceNumber":127,"guideTopicIndex":9},{"id":"angular-architect-128","n":152,"level":"Advanced","topic":"Angular HTTP & API Architecture","title":"How do you handle API versioning on the frontend?","purpose":"UI Architect interview question bank position 128 of 220.","code":"","questionOnly":true,"sourceNumber":128,"guideTopicIndex":9},{"id":"angular-architect-129","n":153,"level":"Advanced","topic":"Angular HTTP & API Architecture","title":"How do you handle backend API contract changes?","purpose":"UI Architect interview question bank position 129 of 220.","code":"","questionOnly":true,"sourceNumber":129,"guideTopicIndex":9},{"id":"angular-architect-130","n":154,"level":"Advanced","topic":"Angular HTTP & API Architecture","title":"How do you implement caching for API responses?","purpose":"UI Architect interview question bank position 130 of 220.","code":"","questionOnly":true,"sourceNumber":130,"guideTopicIndex":9},{"id":"angular-architect-131","n":155,"level":"Advanced","topic":"Angular Design System & UI Architecture","title":"How would you build an enterprise Angular design system?","purpose":"UI Architect interview question bank position 131 of 220.","code":"","questionOnly":true,"sourceNumber":131,"guideTopicIndex":10},{"id":"angular-architect-132","n":156,"level":"Advanced","topic":"Angular Design System & UI Architecture","title":"How do you design reusable UI component libraries?","purpose":"UI Architect interview question bank position 132 of 220.","code":"","questionOnly":true,"sourceNumber":132,"guideTopicIndex":10},{"id":"angular-architect-133","n":157,"level":"Advanced","topic":"Angular Design System & UI Architecture","title":"How do you implement design tokens in Angular?","purpose":"UI Architect interview question bank position 133 of 220.","code":"","questionOnly":true,"sourceNumber":133,"guideTopicIndex":10},{"id":"angular-architect-134","n":158,"level":"Advanced","topic":"Angular Design System & UI Architecture","title":"How do you implement light and dark themes?","purpose":"UI Architect interview question bank position 134 of 220.","code":"","questionOnly":true,"sourceNumber":134,"guideTopicIndex":10},{"id":"angular-architect-135","n":159,"level":"Advanced","topic":"Angular Design System & UI Architecture","title":"How do you implement multiple themes?","purpose":"UI Architect interview question bank position 135 of 220.","code":"","questionOnly":true,"sourceNumber":135,"guideTopicIndex":10},{"id":"angular-architect-136","n":160,"level":"Advanced","topic":"Angular Design System & UI Architecture","title":"How do you maintain consistency across 50+ application screens?","purpose":"UI Architect interview question bank position 136 of 220.","code":"","questionOnly":true,"sourceNumber":136,"guideTopicIndex":10},{"id":"angular-architect-137","n":161,"level":"Advanced","topic":"Angular Design System & UI Architecture","title":"How do you implement centralized UI standards?","purpose":"UI Architect interview question bank position 137 of 220.","code":"","questionOnly":true,"sourceNumber":137,"guideTopicIndex":10},{"id":"angular-architect-138","n":162,"level":"Advanced","topic":"Angular Design System & UI Architecture","title":"How do you manage component library versioning?","purpose":"UI Architect interview question bank position 138 of 220.","code":"","questionOnly":true,"sourceNumber":138,"guideTopicIndex":10},{"id":"angular-architect-139","n":163,"level":"Advanced","topic":"Angular Design System & UI Architecture","title":"How do you prevent breaking changes in shared UI components?","purpose":"UI Architect interview question bank position 139 of 220.","code":"","questionOnly":true,"sourceNumber":139,"guideTopicIndex":10},{"id":"angular-architect-140","n":164,"level":"Advanced","topic":"Angular Design System & UI Architecture","title":"How do you implement responsive UI architecture?","purpose":"UI Architect interview question bank position 140 of 220.","code":"","questionOnly":true,"sourceNumber":140,"guideTopicIndex":10},{"id":"angular-architect-141","n":165,"level":"Advanced","topic":"Angular Design System & UI Architecture","title":"How do you ensure accessibility in Angular applications?","purpose":"UI Architect interview question bank position 141 of 220.","code":"","questionOnly":true,"sourceNumber":141,"guideTopicIndex":10},{"id":"angular-architect-142","n":166,"level":"Advanced","topic":"Angular Design System & UI Architecture","title":"How do you implement WCAG standards?","purpose":"UI Architect interview question bank position 142 of 220.","code":"","questionOnly":true,"sourceNumber":142,"guideTopicIndex":10},{"id":"angular-architect-143","n":167,"level":"Advanced","topic":"Angular Design System & UI Architecture","title":"How do you design a UI framework that can be reused across multiple applications?","purpose":"UI Architect interview question bank position 143 of 220.","code":"","questionOnly":true,"sourceNumber":143,"guideTopicIndex":10},{"id":"angular-architect-144","n":168,"level":"Advanced","topic":"Angular Design System & UI Architecture","title":"How do you establish design system governance?","purpose":"UI Architect interview question bank position 144 of 220.","code":"","questionOnly":true,"sourceNumber":144,"guideTopicIndex":10},{"id":"angular-architect-145","n":169,"level":"Advanced","topic":"Angular Design System & UI Architecture","title":"How do you evaluate Angular Material versus a custom component library?","purpose":"UI Architect interview question bank position 145 of 220.","code":"","questionOnly":true,"sourceNumber":145,"guideTopicIndex":10},{"id":"angular-architect-146","n":170,"level":"Advanced","topic":"Micro Frontends","title":"What are Micro Frontends?","purpose":"UI Architect interview question bank position 146 of 220.","code":"","questionOnly":true,"sourceNumber":146,"guideTopicIndex":11},{"id":"angular-architect-147","n":171,"level":"Advanced","topic":"Micro Frontends","title":"When would you choose Micro Frontends?","purpose":"UI Architect interview question bank position 147 of 220.","code":"","questionOnly":true,"sourceNumber":147,"guideTopicIndex":11},{"id":"angular-architect-148","n":172,"level":"Advanced","topic":"Micro Frontends","title":"What are the disadvantages of Micro Frontends?","purpose":"UI Architect interview question bank position 148 of 220.","code":"","questionOnly":true,"sourceNumber":148,"guideTopicIndex":11},{"id":"angular-architect-149","n":173,"level":"Advanced","topic":"Micro Frontends","title":"How do you implement Micro Frontends using Webpack Module Federation?","purpose":"UI Architect interview question bank position 149 of 220.","code":"","questionOnly":true,"sourceNumber":149,"guideTopicIndex":11},{"id":"angular-architect-150","n":174,"level":"Advanced","topic":"Micro Frontends","title":"How does Module Federation work?","purpose":"UI Architect interview question bank position 150 of 220.","code":"","questionOnly":true,"sourceNumber":150,"guideTopicIndex":11},{"id":"angular-architect-151","n":175,"level":"Advanced","topic":"Micro Frontends","title":"How do you share Angular dependencies across Micro Frontends?","purpose":"UI Architect interview question bank position 151 of 220.","code":"","questionOnly":true,"sourceNumber":151,"guideTopicIndex":11},{"id":"angular-architect-152","n":176,"level":"Advanced","topic":"Micro Frontends","title":"How do you prevent duplicate Angular runtime instances?","purpose":"UI Architect interview question bank position 152 of 220.","code":"","questionOnly":true,"sourceNumber":152,"guideTopicIndex":11},{"id":"angular-architect-153","n":177,"level":"Advanced","topic":"Micro Frontends","title":"How do Micro Frontends communicate with each other?","purpose":"UI Architect interview question bank position 153 of 220.","code":"","questionOnly":true,"sourceNumber":153,"guideTopicIndex":11},{"id":"angular-architect-154","n":178,"level":"Advanced","topic":"Micro Frontends","title":"How do you manage shared authentication?","purpose":"UI Architect interview question bank position 154 of 220.","code":"","questionOnly":true,"sourceNumber":154,"guideTopicIndex":11},{"id":"angular-architect-155","n":179,"level":"Advanced","topic":"Micro Frontends","title":"How do you implement shared navigation?","purpose":"UI Architect interview question bank position 155 of 220.","code":"","questionOnly":true,"sourceNumber":155,"guideTopicIndex":11},{"id":"angular-architect-156","n":180,"level":"Advanced","topic":"Micro Frontends","title":"How do you manage deployment of Micro Frontends?","purpose":"UI Architect interview question bank position 156 of 220.","code":"","questionOnly":true,"sourceNumber":156,"guideTopicIndex":11},{"id":"angular-architect-157","n":181,"level":"Advanced","topic":"Micro Frontends","title":"How do you manage version compatibility between Micro Frontends?","purpose":"UI Architect interview question bank position 157 of 220.","code":"","questionOnly":true,"sourceNumber":157,"guideTopicIndex":11},{"id":"angular-architect-158","n":182,"level":"Advanced","topic":"Micro Frontends","title":"How do you implement Micro Frontends without tightly coupling applications?","purpose":"UI Architect interview question bank position 158 of 220.","code":"","questionOnly":true,"sourceNumber":158,"guideTopicIndex":11},{"id":"angular-architect-159","n":183,"level":"Advanced","topic":"Micro Frontends","title":"How do you handle failures in a remote Micro Frontend?","purpose":"UI Architect interview question bank position 159 of 220.","code":"","questionOnly":true,"sourceNumber":159,"guideTopicIndex":11},{"id":"angular-architect-160","n":184,"level":"Advanced","topic":"Micro Frontends","title":"How would you architect a Micro Frontend platform for 10 development teams?","purpose":"UI Architect interview question bank position 160 of 220.","code":"","questionOnly":true,"sourceNumber":160,"guideTopicIndex":11},{"id":"angular-architect-161","n":185,"level":"Advanced","topic":"SSR, Hydration & Rendering","title":"What is Angular SSR?","purpose":"UI Architect interview question bank position 161 of 220.","code":"","questionOnly":true,"sourceNumber":161,"guideTopicIndex":12},{"id":"angular-architect-162","n":186,"level":"Advanced","topic":"SSR, Hydration & Rendering","title":"What is the difference between CSR, SSR and SSG?","purpose":"UI Architect interview question bank position 162 of 220.","code":"","questionOnly":true,"sourceNumber":162,"guideTopicIndex":12},{"id":"angular-architect-163","n":187,"level":"Advanced","topic":"SSR, Hydration & Rendering","title":"When would you use SSR?","purpose":"UI Architect interview question bank position 163 of 220.","code":"","questionOnly":true,"sourceNumber":163,"guideTopicIndex":12},{"id":"angular-architect-164","n":188,"level":"Advanced","topic":"SSR, Hydration & Rendering","title":"What are the advantages and disadvantages of SSR?","purpose":"UI Architect interview question bank position 164 of 220.","code":"","questionOnly":true,"sourceNumber":164,"guideTopicIndex":12},{"id":"angular-architect-165","n":189,"level":"Advanced","topic":"SSR, Hydration & Rendering","title":"What is hydration?","purpose":"UI Architect interview question bank position 165 of 220.","code":"","questionOnly":true,"sourceNumber":165,"guideTopicIndex":12},{"id":"angular-architect-166","n":190,"level":"Advanced","topic":"SSR, Hydration & Rendering","title":"How does Angular hydration work?","purpose":"UI Architect interview question bank position 166 of 220.","code":"","questionOnly":true,"sourceNumber":166,"guideTopicIndex":12},{"id":"angular-architect-167","n":191,"level":"Advanced","topic":"SSR, Hydration & Rendering","title":"What are hydration errors?","purpose":"UI Architect interview question bank position 167 of 220.","code":"","questionOnly":true,"sourceNumber":167,"guideTopicIndex":12},{"id":"angular-architect-168","n":192,"level":"Advanced","topic":"SSR, Hydration & Rendering","title":"How do you avoid DOM manipulation issues during SSR?","purpose":"UI Architect interview question bank position 168 of 220.","code":"","questionOnly":true,"sourceNumber":168,"guideTopicIndex":12},{"id":"angular-architect-169","n":193,"level":"Advanced","topic":"SSR, Hydration & Rendering","title":"How do you optimize SSR performance?","purpose":"UI Architect interview question bank position 169 of 220.","code":"","questionOnly":true,"sourceNumber":169,"guideTopicIndex":12},{"id":"angular-architect-170","n":194,"level":"Advanced","topic":"SSR, Hydration & Rendering","title":"How would you architect an Angular application requiring SEO and performance?","purpose":"UI Architect interview question bank position 170 of 220.","code":"","questionOnly":true,"sourceNumber":170,"guideTopicIndex":12},{"id":"angular-architect-171","n":195,"level":"Advanced","topic":"Angular Migration & Modernization","title":"How would you migrate AngularJS to modern Angular?","purpose":"UI Architect interview question bank position 171 of 220.","code":"","questionOnly":true,"sourceNumber":171,"guideTopicIndex":13},{"id":"angular-architect-172","n":196,"level":"Advanced","topic":"Angular Migration & Modernization","title":"How would you migrate an old Angular application to the latest Angular version?","purpose":"UI Architect interview question bank position 172 of 220.","code":"","questionOnly":true,"sourceNumber":172,"guideTopicIndex":13},{"id":"angular-architect-173","n":197,"level":"Advanced","topic":"Angular Migration & Modernization","title":"How would you migrate NgModules to standalone components?","purpose":"UI Architect interview question bank position 173 of 220.","code":"","questionOnly":true,"sourceNumber":173,"guideTopicIndex":13},{"id":"angular-architect-174","n":198,"level":"Advanced","topic":"Angular Migration & Modernization","title":"How would you modernize an Angular application incrementally?","purpose":"UI Architect interview question bank position 174 of 220.","code":"","questionOnly":true,"sourceNumber":174,"guideTopicIndex":13},{"id":"angular-architect-175","n":199,"level":"Advanced","topic":"Angular Migration & Modernization","title":"How do you migrate without impacting existing business functionality?","purpose":"UI Architect interview question bank position 175 of 220.","code":"","questionOnly":true,"sourceNumber":175,"guideTopicIndex":13},{"id":"angular-architect-176","n":200,"level":"Advanced","topic":"Angular Migration & Modernization","title":"How would you identify migration risks?","purpose":"UI Architect interview question bank position 176 of 220.","code":"","questionOnly":true,"sourceNumber":176,"guideTopicIndex":13},{"id":"angular-architect-177","n":201,"level":"Advanced","topic":"Angular Migration & Modernization","title":"How do you handle deprecated Angular APIs?","purpose":"UI Architect interview question bank position 177 of 220.","code":"","questionOnly":true,"sourceNumber":177,"guideTopicIndex":13},{"id":"angular-architect-178","n":202,"level":"Advanced","topic":"Angular Migration & Modernization","title":"How would you migrate a legacy UI design system?","purpose":"UI Architect interview question bank position 178 of 220.","code":"","questionOnly":true,"sourceNumber":178,"guideTopicIndex":13},{"id":"angular-architect-179","n":203,"level":"Advanced","topic":"Angular Migration & Modernization","title":"How do you manage technical debt during modernization?","purpose":"UI Architect interview question bank position 179 of 220.","code":"","questionOnly":true,"sourceNumber":179,"guideTopicIndex":13},{"id":"angular-architect-180","n":204,"level":"Advanced","topic":"Angular Migration & Modernization","title":"How would you prepare a migration roadmap for an enterprise Angular application?","purpose":"UI Architect interview question bank position 180 of 220.","code":"","questionOnly":true,"sourceNumber":180,"guideTopicIndex":13},{"id":"angular-architect-181","n":205,"level":"Advanced","topic":"Testing & Quality Engineering","title":"What is your Angular testing strategy?","purpose":"UI Architect interview question bank position 181 of 220.","code":"","questionOnly":true,"sourceNumber":181,"guideTopicIndex":14},{"id":"angular-architect-182","n":206,"level":"Advanced","topic":"Testing & Quality Engineering","title":"How do you test Angular components?","purpose":"UI Architect interview question bank position 182 of 220.","code":"","questionOnly":true,"sourceNumber":182,"guideTopicIndex":14},{"id":"angular-architect-183","n":207,"level":"Advanced","topic":"Testing & Quality Engineering","title":"How do you test Angular services?","purpose":"UI Architect interview question bank position 183 of 220.","code":"","questionOnly":true,"sourceNumber":183,"guideTopicIndex":14},{"id":"angular-architect-184","n":208,"level":"Advanced","topic":"Testing & Quality Engineering","title":"How do you test HTTP services?","purpose":"UI Architect interview question bank position 184 of 220.","code":"","questionOnly":true,"sourceNumber":184,"guideTopicIndex":14},{"id":"angular-architect-185","n":209,"level":"Advanced","topic":"Testing & Quality Engineering","title":"How do you test Reactive Forms?","purpose":"UI Architect interview question bank position 185 of 220.","code":"","questionOnly":true,"sourceNumber":185,"guideTopicIndex":14},{"id":"angular-architect-186","n":210,"level":"Advanced","topic":"Testing & Quality Engineering","title":"How do you test route guards?","purpose":"UI Architect interview question bank position 186 of 220.","code":"","questionOnly":true,"sourceNumber":186,"guideTopicIndex":14},{"id":"angular-architect-187","n":211,"level":"Advanced","topic":"Testing & Quality Engineering","title":"How do you test HTTP interceptors?","purpose":"UI Architect interview question bank position 187 of 220.","code":"","questionOnly":true,"sourceNumber":187,"guideTopicIndex":14},{"id":"angular-architect-188","n":212,"level":"Advanced","topic":"Testing & Quality Engineering","title":"How do you mock dependencies in Angular tests?","purpose":"UI Architect interview question bank position 188 of 220.","code":"","questionOnly":true,"sourceNumber":188,"guideTopicIndex":14},{"id":"angular-architect-189","n":213,"level":"Advanced","topic":"Testing & Quality Engineering","title":"How do you implement integration testing?","purpose":"UI Architect interview question bank position 189 of 220.","code":"","questionOnly":true,"sourceNumber":189,"guideTopicIndex":14},{"id":"angular-architect-190","n":214,"level":"Advanced","topic":"Testing & Quality Engineering","title":"How do you implement end-to-end testing?","purpose":"UI Architect interview question bank position 190 of 220.","code":"","questionOnly":true,"sourceNumber":190,"guideTopicIndex":14},{"id":"angular-architect-191","n":215,"level":"Advanced","topic":"Testing & Quality Engineering","title":"How do you reduce flaky frontend tests?","purpose":"UI Architect interview question bank position 191 of 220.","code":"","questionOnly":true,"sourceNumber":191,"guideTopicIndex":14},{"id":"angular-architect-192","n":216,"level":"Advanced","topic":"Testing & Quality Engineering","title":"How do you establish quality gates for Angular projects?","purpose":"UI Architect interview question bank position 192 of 220.","code":"","questionOnly":true,"sourceNumber":192,"guideTopicIndex":14},{"id":"angular-architect-193","n":217,"level":"Advanced","topic":"Testing & Quality Engineering","title":"How do you implement visual regression testing?","purpose":"UI Architect interview question bank position 193 of 220.","code":"","questionOnly":true,"sourceNumber":193,"guideTopicIndex":14},{"id":"angular-architect-194","n":218,"level":"Advanced","topic":"Testing & Quality Engineering","title":"How do you test accessibility?","purpose":"UI Architect interview question bank position 194 of 220.","code":"","questionOnly":true,"sourceNumber":194,"guideTopicIndex":14},{"id":"angular-architect-195","n":219,"level":"Advanced","topic":"Testing & Quality Engineering","title":"How do you ensure code quality across multiple Angular teams?","purpose":"UI Architect interview question bank position 195 of 220.","code":"","questionOnly":true,"sourceNumber":195,"guideTopicIndex":14},{"id":"angular-architect-196","n":220,"level":"Advanced","topic":"DevOps & Frontend Delivery","title":"How do you build CI/CD pipelines for Angular applications?","purpose":"UI Architect interview question bank position 196 of 220.","code":"","questionOnly":true,"sourceNumber":196,"guideTopicIndex":15},{"id":"angular-architect-197","n":221,"level":"Advanced","topic":"DevOps & Frontend Delivery","title":"How do you manage Angular environment configurations?","purpose":"UI Architect interview question bank position 197 of 220.","code":"","questionOnly":true,"sourceNumber":197,"guideTopicIndex":15},{"id":"angular-architect-198","n":222,"level":"Advanced","topic":"DevOps & Frontend Delivery","title":"How do you deploy Angular applications using Docker?","purpose":"UI Architect interview question bank position 198 of 220.","code":"","questionOnly":true,"sourceNumber":198,"guideTopicIndex":15},{"id":"angular-architect-199","n":223,"level":"Advanced","topic":"DevOps & Frontend Delivery","title":"How do you serve Angular applications using Nginx?","purpose":"UI Architect interview question bank position 199 of 220.","code":"","questionOnly":true,"sourceNumber":199,"guideTopicIndex":15},{"id":"angular-architect-200","n":224,"level":"Advanced","topic":"DevOps & Frontend Delivery","title":"How do you manage environment-specific configuration without rebuilding the application?","purpose":"UI Architect interview question bank position 200 of 220.","code":"","questionOnly":true,"sourceNumber":200,"guideTopicIndex":15},{"id":"angular-architect-201","n":225,"level":"Advanced","topic":"DevOps & Frontend Delivery","title":"How do you optimize frontend deployment?","purpose":"UI Architect interview question bank position 201 of 220.","code":"","questionOnly":true,"sourceNumber":201,"guideTopicIndex":15},{"id":"angular-architect-202","n":226,"level":"Advanced","topic":"DevOps & Frontend Delivery","title":"How do you implement rollback strategies?","purpose":"UI Architect interview question bank position 202 of 220.","code":"","questionOnly":true,"sourceNumber":202,"guideTopicIndex":15},{"id":"angular-architect-203","n":227,"level":"Advanced","topic":"DevOps & Frontend Delivery","title":"How do you manage application versioning?","purpose":"UI Architect interview question bank position 203 of 220.","code":"","questionOnly":true,"sourceNumber":203,"guideTopicIndex":15},{"id":"angular-architect-204","n":228,"level":"Advanced","topic":"DevOps & Frontend Delivery","title":"How do you monitor Angular applications in production?","purpose":"UI Architect interview question bank position 204 of 220.","code":"","questionOnly":true,"sourceNumber":204,"guideTopicIndex":15},{"id":"angular-architect-205","n":229,"level":"Advanced","topic":"DevOps & Frontend Delivery","title":"How do you implement frontend logging and error monitoring?","purpose":"UI Architect interview question bank position 205 of 220.","code":"","questionOnly":true,"sourceNumber":205,"guideTopicIndex":15},{"id":"angular-architect-206","n":230,"level":"Advanced","topic":"UI Architect Scenario-Based Questions","title":"How would you architect an Angular application with 100+ screens and 20 developers?","purpose":"UI Architect interview question bank position 206 of 220.","code":"","questionOnly":true,"sourceNumber":206,"guideTopicIndex":16},{"id":"angular-architect-207","n":231,"level":"Advanced","topic":"UI Architect Scenario-Based Questions","title":"Your Angular application is slow. How would you investigate and solve the problem?","purpose":"UI Architect interview question bank position 207 of 220.","code":"","questionOnly":true,"sourceNumber":207,"guideTopicIndex":16},{"id":"angular-architect-208","n":232,"level":"Advanced","topic":"UI Architect Scenario-Based Questions","title":"Your Angular application has inconsistent UI across multiple teams. How would you solve it?","purpose":"UI Architect interview question bank position 208 of 220.","code":"","questionOnly":true,"sourceNumber":208,"guideTopicIndex":16},{"id":"angular-architect-209","n":233,"level":"Advanced","topic":"UI Architect Scenario-Based Questions","title":"Developers are frequently breaking shared components. How would you introduce governance?","purpose":"UI Architect interview question bank position 209 of 220.","code":"","questionOnly":true,"sourceNumber":209,"guideTopicIndex":16},{"id":"angular-architect-210","n":234,"level":"Advanced","topic":"UI Architect Scenario-Based Questions","title":"How would you architect a frontend platform for multiple enterprise applications?","purpose":"UI Architect interview question bank position 210 of 220.","code":"","questionOnly":true,"sourceNumber":210,"guideTopicIndex":16},{"id":"angular-architect-211","n":235,"level":"Advanced","topic":"UI Architect Scenario-Based Questions","title":"How would you decide between building a custom component and using an existing UI library?","purpose":"UI Architect interview question bank position 211 of 220.","code":"","questionOnly":true,"sourceNumber":211,"guideTopicIndex":16},{"id":"angular-architect-212","n":236,"level":"Advanced","topic":"UI Architect Scenario-Based Questions","title":"How would you handle a complex frontend requirement with poor backend API design?","purpose":"UI Architect interview question bank position 212 of 220.","code":"","questionOnly":true,"sourceNumber":212,"guideTopicIndex":16},{"id":"angular-architect-213","n":237,"level":"Advanced","topic":"UI Architect Scenario-Based Questions","title":"How would you balance performance, maintainability, accessibility and delivery speed?","purpose":"UI Architect interview question bank position 213 of 220.","code":"","questionOnly":true,"sourceNumber":213,"guideTopicIndex":16},{"id":"angular-architect-214","n":238,"level":"Advanced","topic":"UI Architect Scenario-Based Questions","title":"How would you establish Angular architectural standards across an organization?","purpose":"UI Architect interview question bank position 214 of 220.","code":"","questionOnly":true,"sourceNumber":214,"guideTopicIndex":16},{"id":"angular-architect-215","n":239,"level":"Advanced","topic":"UI Architect Scenario-Based Questions","title":"How would you mentor developers to follow architecture standards?","purpose":"UI Architect interview question bank position 215 of 220.","code":"","questionOnly":true,"sourceNumber":215,"guideTopicIndex":16},{"id":"angular-architect-216","n":240,"level":"Advanced","topic":"UI Architect Scenario-Based Questions","title":"How would you manage technical debt in a large Angular application?","purpose":"UI Architect interview question bank position 216 of 220.","code":"","questionOnly":true,"sourceNumber":216,"guideTopicIndex":16},{"id":"angular-architect-217","n":241,"level":"Advanced","topic":"UI Architect Scenario-Based Questions","title":"How would you handle a frontend architecture that has become tightly coupled?","purpose":"UI Architect interview question bank position 217 of 220.","code":"","questionOnly":true,"sourceNumber":217,"guideTopicIndex":16},{"id":"angular-architect-218","n":242,"level":"Advanced","topic":"UI Architect Scenario-Based Questions","title":"How would you implement a common authentication and authorization framework for multiple Angular applications?","purpose":"UI Architect interview question bank position 218 of 220.","code":"","questionOnly":true,"sourceNumber":218,"guideTopicIndex":16},{"id":"angular-architect-219","n":243,"level":"Advanced","topic":"UI Architect Scenario-Based Questions","title":"How would you design an Angular application supporting multiple tenants?","purpose":"UI Architect interview question bank position 219 of 220.","code":"","questionOnly":true,"sourceNumber":219,"guideTopicIndex":16},{"id":"angular-architect-220","n":244,"level":"Advanced","topic":"UI Architect Scenario-Based Questions","title":"How would you design an Angular application that supports different business workflows without duplicating UI code?","purpose":"UI Architect interview question bank position 220 of 220.","code":"","questionOnly":true,"sourceNumber":220,"guideTopicIndex":16}];
+    questions.push(...architectQuestions);
     let viewMode = "card";
     let activeQuestion = null;
     const nav = document.getElementById("navContent");
@@ -257,14 +709,19 @@
       document.getElementById("listView").hidden = true;
       const detail = document.getElementById("detail");
       detail.hidden = false;
-      detail.innerHTML =
+      const header =
         '<button class="back" onclick="showAll()">← All questions</button>' +
-        '<header><div class="eyebrow">' + escapeHtml(question.level) + ' · ' + escapeHtml(question.topic) + '</div><h1>' + escapeHtml(question.title) + '</h1></header>' +
-        '<section class="detail-section"><h3>Explanation</h3><p><b>Purpose:</b> ' + escapeHtml(question.purpose) + '</p><p style="margin-top:8px"><b>How it works:</b> ' + escapeHtml(question.explanation) + '</p></section>' +
-        '<section class="detail-section"><h3>Sample data / context</h3><div class="sample-box">' + escapeHtml(question.sample) + '</div></section>' +
-        '<section class="detail-section"><h3>Angular / TypeScript code</h3><pre><code>' + escapeHtml(question.code) + '</code></pre></section>' +
-        '<section class="detail-section"><h3>Expected output or effect</h3><div class="sample-box">' + escapeHtml(question.result) + '</div><p class="result-note">Examples are illustrative and have not been executed against your production systems.</p></section>' +
-        '<section class="detail-section"><h3>Assumptions and edge cases</h3><p>' + escapeHtml(question.edge) + '</p></section>';
+        '<header><div class="eyebrow">' + escapeHtml(question.level) + ' · ' + escapeHtml(question.topic) + '</div><h1>' + escapeHtml(question.title) + '</h1></header>';
+      const content = question.questionOnly
+        ? '<section class="detail-section"><h3>UI Architect interview question</h3><div class="sample-box">Question bank position ' + String(question.sourceNumber).padStart(3, "0") + ' of ' + String(architectQuestions.length) + '. This prompt is included as provided.</div>' +
+          '<p class="detail-meta">Open the topic guide for its summary, detailed explanation, real-world scenario, and practical example.</p>' +
+          '<a class="guide-link" href="angular_ui_architect_guide.html#topic-' + String(question.guideTopicIndex) + '">Open topic explanation and example</a></section>'
+        : '<section class="detail-section"><h3>Explanation</h3><p><b>Purpose:</b> ' + escapeHtml(question.purpose) + '</p><p style="margin-top:8px"><b>How it works:</b> ' + escapeHtml(question.explanation) + '</p></section>' +
+          '<section class="detail-section"><h3>Sample data / context</h3><div class="sample-box">' + escapeHtml(question.sample) + '</div></section>' +
+          '<section class="detail-section"><h3>Angular / TypeScript code</h3><pre><code>' + escapeHtml(question.code) + '</code></pre></section>' +
+          '<section class="detail-section"><h3>Expected output or effect</h3><div class="sample-box">' + escapeHtml(question.result) + '</div><p class="result-note">Examples are illustrative and have not been executed against your production systems.</p></section>' +
+          '<section class="detail-section"><h3>Assumptions and edge cases</h3><p>' + escapeHtml(question.edge) + '</p></section>';
+      detail.innerHTML = header + content;
       window.scrollTo({top:0,behavior:"smooth"});
     }
 
@@ -295,6 +752,7 @@
     search.addEventListener("input", render);
     document.getElementById("sidebarCount").textContent = questions.length;
     document.getElementById("totalCount").textContent = questions.length;
+    document.getElementById("guideLinkCount").textContent = questions.length;
     render();
   </script>
 </body>

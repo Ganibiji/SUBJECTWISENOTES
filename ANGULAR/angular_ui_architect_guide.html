@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fb">
+  <title>Angular UI Architect Field Guide</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #242424;
+      --muted: #616161;
+      --line: #d1d1d1;
+      --brand: #0f6cbd;
+      --brand-dark: #115ea3;
+      --canvas: #f5f8fb;
+      --surface: #fff;
+      --soft-blue: #eef6fc;
+      --font: "Segoe UI Variable", "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font: 14px/1.55 var(--font); }
+    button, input { font: inherit; }
+    button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--brand); outline-offset: 2px;
+    }
+    .sidebar {
+      position: fixed; inset: 0 auto 0 0; z-index: 4; width: 310px; display: flex; flex-direction: column;
+      padding: 20px 14px 14px; background: var(--surface); border-right: 1px solid #e1e6ee;
+    }
+    .brand { color: var(--brand); font-size: 19px; font-weight: 650; letter-spacing: -.25px; }
+    .subbrand { margin: 2px 0 13px; color: var(--muted); font-size: 12px; }
+    .search { width: 100%; min-height: 39px; padding: 8px 11px; border: 1px solid #8a8886; border-radius: 5px; background: #fff; }
+    .search:focus { border-color: var(--brand); }
+    .nav-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 10px 0; }
+    .nav-tools button, .mobile-topics {
+      min-height: 34px; border: 1px solid var(--line); border-radius: 5px; background: #fff; cursor: pointer; color: var(--ink); font-weight: 600;
+    }
+    button:hover { background: #f5f5f5; }
+    .nav-meta { margin: 0 0 7px; color: var(--muted); font-size: 11px; }
+    .tree { min-height: 0; overflow: auto; padding: 0 3px 14px 0; }
+    .tree-group { margin: 2px 0; }
+    .tree-group > summary {
+      display: flex; align-items: flex-start; gap: 6px; padding: 7px 6px; border-radius: 5px;
+      color: #333; cursor: pointer; font-size: 12px; font-weight: 650; list-style: none;
+    }
+    .tree-group > summary::-webkit-details-marker { display: none; }
+    .tree-group > summary::before { content: "▸"; flex: 0 0 13px; color: var(--brand); }
+    .tree-group[open] > summary::before { content: "▾"; }
+    .tree-group > summary:hover, .tree-question:hover { background: #f3f6f9; }
+    .topic-count { margin-left: auto; color: #707070; font-size: 10px; font-weight: 400; white-space: nowrap; }
+    .tree-children { margin: 0 0 5px 15px; padding-left: 9px; border-left: 1px solid #d9e3eb; }
+    .tree-topic, .tree-question {
+      display: block; width: 100%; padding: 5px 7px; border: 0; border-radius: 4px; background: transparent;
+      color: #424242; cursor: pointer; text-align: left; font-size: 11px; line-height: 1.4;
+    }
+    .tree-topic { color: var(--brand-dark); font-weight: 600; }
+    .tree-question { padding-left: 12px; }
+    .tree-question::before { content: "·"; margin-right: 6px; color: #8a8886; }
+    .mobile-topics { display: none; width: 100%; margin-top: 9px; text-align: left; padding: 5px 9px; }
+    main { max-width: 1500px; margin-left: 310px; padding: 26px 30px 60px; }
+    .hero {
+      display: flex; align-items: center; justify-content: space-between; gap: 22px; margin-bottom: 20px; padding: 25px 27px;
+      border: 1px solid #c8dff1; border-radius: 9px; background: linear-gradient(110deg, #f0f7fc, #f8fbfd 64%, #e8f3fa);
+    }
+    .eyebrow { color: var(--brand); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    h1 { margin: 4px 0 6px; font-size: 28px; font-weight: 620; letter-spacing: -.5px; line-height: 1.25; }
+    .hero p { max-width: 790px; margin: 0; color: #424242; }
+    .stats { display: flex; gap: 8px; }
+    .stat { min-width: 92px; padding: 9px 12px; border: 1px solid #d6e5f0; border-radius: 6px; background: rgba(255,255,255,.85); }
+    .stat strong { display: block; color: var(--brand); font-size: 20px; font-weight: 650; }
+    .stat span { color: var(--muted); font-size: 10px; }
+    .intro-note { margin: 0 0 16px; padding: 12px 15px; border-left: 3px solid var(--brand); border-radius: 4px; background: #fff; color: #424242; }
+    .topic-section {
+      scroll-margin-top: 18px; margin: 14px 0; padding: 20px 22px; border: 1px solid #dce3e9; border-radius: 9px; background: #fff;
+    }
+    .topic-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding-bottom: 13px; border-bottom: 1px solid #e6e9ec; }
+    .topic-heading h2 { margin: 2px 0 2px; font-size: 21px; font-weight: 630; line-height: 1.3; }
+    .topic-heading p { max-width: 900px; margin: 5px 0 0; color: #505050; }
+    .count-badge { flex: 0 0 auto; padding: 4px 9px; border: 1px solid #d3e4f2; border-radius: 99px; background: var(--soft-blue); color: #174e7a; font-size: 11px; white-space: nowrap; }
+    .content-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .92fr); gap: 15px; margin-top: 15px; }
+    .content-box { min-width: 0; padding: 15px; border: 1px solid #e2e5e8; border-radius: 7px; background: #fcfcfc; }
+    .content-box h3 { margin: 0 0 8px; font-size: 14px; font-weight: 650; }
+    .content-box p { margin: 0; color: #424242; }
+    .content-box p + p { margin-top: 9px; }
+    .use-label { display: inline-block; margin: 13px 0 6px; color: var(--brand-dark); font-size: 11px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; }
+    .example-intro { margin: 10px 0 8px !important; color: var(--muted) !important; font-size: 12px; }
+    pre { max-width: 100%; overflow: auto; margin: 0; padding: 13px 14px; border-radius: 6px; background: #1b1a19; color: #f3f2f1; font: 12px/1.65 Consolas, "Cascadia Code", monospace; tab-size: 2; }
+    code { font-family: Consolas, "Cascadia Code", monospace; }
+    .notes { margin: 12px 0 0; padding: 10px 12px; border: 1px solid #e9dfc7; border-radius: 5px; background: #fffcf4; color: #51452d; font-size: 12px; }
+    .question-list { margin-top: 15px; border: 1px solid #e2e5e8; border-radius: 7px; }
+    .question-list > summary { padding: 11px 14px; border-radius: 7px; background: #f8fafb; color: #333; cursor: pointer; font-weight: 650; }
+    .question-list[open] > summary { border-bottom: 1px solid #e2e5e8; border-radius: 7px 7px 0 0; }
+    .question-items { margin: 0; padding: 7px 15px 11px 40px; }
+    .question-items li { padding: 5px 4px; color: #3c3c3c; scroll-margin-top: 18px; }
+    .question-items li:target { border-radius: 4px; background: #e8f3fc; }
+    .question-number { display: inline-block; min-width: 32px; color: var(--brand); font-size: 11px; font-weight: 700; }
+    .empty { padding: 24px; border: 1px dashed #c8c6c4; border-radius: 7px; color: var(--muted); text-align: center; background: #fff; }
+    .footer-note { padding: 18px 4px; color: var(--muted); font-size: 11px; }
+    @media (max-width: 1080px) {
+      .content-grid { grid-template-columns: 1fr; }
+      .topic-section { padding: 17px; }
+    }
+    @media (max-width: 760px) {
+      .sidebar { position: relative; inset: auto; width: auto; max-height: none; padding: 13px 14px; border-right: 0; border-bottom: 1px solid #e1e6ee; }
+      .mobile-topics { display: block; }
+      .tree { display: none; max-height: 290px; }
+      .tree.open { display: block; }
+      main { margin: 0; padding: 15px 13px 40px; }
+      .hero { display: block; padding: 19px; }
+      .stats { margin-top: 13px; }
+      .stat { flex: 1; }
+      .topic-heading h2 { font-size: 19px; }
+    }
+    @media (max-width: 480px) {
+      h1 { font-size: 23px; }
+      .topic-section { padding: 14px; }
+      .topic-heading { display: block; }
+      .count-badge { display: inline-block; margin-top: 8px; }
+      .content-box { padding: 12px; }
+      .question-items { padding-left: 27px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">Angular UI Architect Guide</div>
+    <div class="subbrand"><span id="sideCounts">17 topics · 220 questions</span></div>
+    <label for="search" class="eyebrow">Search guide</label>
+    <input id="search" class="search" type="search" placeholder="Search a topic or interview question" autocomplete="off">
+    <button class="mobile-topics" id="mobileTopics" aria-expanded="false">Browse topic tree</button>
+    <div class="nav-tools">
+      <button id="expandAll" type="button">Expand all</button>
+      <button id="collapseAll" type="button">Collapse all</button>
+    </div>
+    <div class="nav-meta" id="navMeta" aria-live="polite"></div>
+    <nav id="tree" class="tree" aria-label="Angular architecture topics and questions"></nav>
+  </aside>
+  <main>
+    <header class="hero">
+      <div>
+        <div class="eyebrow">Senior Angular · UI Architecture · Real-world patterns</div>
+        <h1>Angular UI Architect Field Guide</h1>
+        <p>Understand the ideas behind each subject, see where teams use them in production, and explore practical implementation patterns. The original interview prompts are preserved in the tree and at the end of each topic.</p>
+      </div>
+      <div class="stats" aria-label="Guide contents">
+        <div class="stat"><strong id="topicCount">17</strong><span>topic areas</span></div>
+        <div class="stat"><strong id="questionCount">220</strong><span>source questions</span></div>
+      </div>
+    </header>
+    <p class="intro-note">Examples are illustrative patterns, not drop-in production systems. Adapt API contracts, security controls, Angular version, accessibility, and operational requirements to your application.</p>
+    <div id="sections"></div>
+    <footer class="footer-note">Question prompts are retained from the supplied UI Architect interview list. Code samples are focused examples intended to show the pattern and its real-world fit.</footer>
+  </main>
+  <script>
+    const guides = [
+      {
+        title: "Angular Architecture",
+        summary: "Organize a large application around business capabilities, stable boundaries, and clear ownership rather than a flat collection of technical folders.",
+        explanation: "A scalable architecture separates application startup and cross-cutting infrastructure from domain features. Feature areas should expose small public APIs, own their routes and state, and depend on lower-level shared contracts rather than importing another feature's internals. Core is for app-wide infrastructure, Shared for genuinely generic UI/utilities, Shell for application framing, and Features for business workflows. Start as a modular monolith; add separately deployed micro frontends only when independent release and team ownership justify their operational cost.",
+        realtime: "A banking portal with Accounts, Payments, and Statements teams can assign each team its feature routes and tests. The shell owns global navigation and session setup; each domain owns its screens and API-facing models.",
+        code: `// app.routes.ts: shell routes lazy-load business areas
+export const routes: Routes = [
+  {
+    path: 'accounts',
+    loadChildren: () =>
+      import('./features/accounts/accounts.routes')
+        .then(m => m.ACCOUNTS_ROUTES)
+  },
+  {
+    path: 'payments',
+    loadChildren: () =>
+      import('./features/payments/payments.routes')
+        .then(m => m.PAYMENT_ROUTES)
+  }
+];`,
+        use: "Use feature-first folders, explicit public entry points, dependency rules in lint/build tooling, and ADRs for decisions that affect multiple teams.",
+        caution: "Do not move to micro frontends just to solve folder organization. They add deployment coordination, shared dependency, observability, and failure-handling work."
+      },
+      {
+        title: "Angular Internals",
+        summary: "Know how Angular tracks changes, schedules rendering, runs lifecycle hooks, and resolves dependencies so architecture choices remain predictable.",
+        explanation: "Angular updates views when its reactive inputs change and the framework schedules rendering. OnPush narrows when a component subtree needs checking; immutable input replacement, template events, async emissions, and signal updates are common triggers. Signals track synchronous reads and notify dependent computations. RxJS models asynchronous streams and operators. Dependency injection resolves providers through an injector hierarchy, so provider location determines instance scope and lifetime.",
+        realtime: "A dashboard with frequently changing stock prices can isolate price rows with OnPush and signals, while a shared service at route scope owns the current watchlist and is destroyed when the feature exits.",
+        code: `@Component({
+  selector: 'app-price',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<span>{{ price() | currency }}</span>'
+})
+export class PriceComponent {
+  readonly price = signal(0);
+
+  updatePrice(next: number) {
+    this.price.set(next);
+  }
+}`,
+        use: "Use this knowledge when diagnosing stale views, choosing provider scope, reducing unnecessary checks, or migrating toward zoneless execution.",
+        caution: "OnPush is not a guarantee that a component never checks. Avoid mutating an object input in place; pass a new reference or update state through a tracked signal/observable."
+      },
+      {
+        title: "Angular Performance",
+        summary: "Measure user-visible performance, then reduce startup work, rendering cost, network payloads, and memory retention at the actual bottleneck.",
+        explanation: "Performance work begins with a production-like trace, not a blanket optimization. Separate initial JavaScript cost from API wait time and repeated rendering. Lazy-load routes, analyze budgets and bundle composition, use stable list identity, virtualize very large viewports, and avoid expensive template computations. Track Core Web Vitals and compare before/after measurements on representative devices and data.",
+        realtime: "An operations screen rendering tens of thousands of events can request server-side pages, virtualize the visible rows, and defer analytics panels until opened. Measure Largest Contentful Paint and interaction latency on a throttled mobile profile.",
+        code: `@Component({
+  selector: 'app-event-list',
+  imports: [ScrollingModule],
+  template: \`
+    <cdk-virtual-scroll-viewport itemSize="44" class="viewport">
+      <div *cdkVirtualFor="let event of events; trackBy: trackId">
+        {{ event.createdAt }} · {{ event.summary }}
+      </div>
+    </cdk-virtual-scroll-viewport>
+  \`
+})
+export class EventListComponent {
+  events: EventRow[] = [];
+  trackId = (_: number, row: EventRow) => row.id;
+}`,
+        use: "Use virtual scrolling for long, mostly uniform lists; combine it with server pagination or filtering when the full data set is large.",
+        caution: "Virtual scrolling reduces rendered DOM, not the cost of downloading or retaining every record. Avoid adding it to small lists without evidence."
+      },
+      {
+        title: "Angular State Management",
+        summary: "Choose the smallest state scope that supports the feature: component-local, route/feature state, or intentionally shared application state.",
+        explanation: "UI state such as an open menu belongs near its component. A multi-step feature workflow may need route-scoped state. Cross-feature state should be limited to durable shared concepts, with clear ownership and update rules. NgRx is useful where explicit actions, reducers, effects, replayable transitions, and team-wide conventions pay for their ceremony. Signals can represent local or service-owned synchronous state; server state still needs loading, error, freshness, and invalidation policies.",
+        realtime: "An insurance quote flow keeps draft answers in feature state while the authenticated user's profile is shared. On successful submission, invalidate or refresh the quote summary rather than copying all server data into global state.",
+        code: `@Injectable()
+export class QuoteDraftStore {
+  readonly answers = signal<Record<string, string>>({});
+  readonly completion = computed(() => {
+    const values = Object.values(this.answers());
+    return values.length ? values.filter(Boolean).length / values.length : 0;
+  });
+
+  setAnswer(key: string, value: string) {
+    this.answers.update(current => ({ ...current, [key]: value }));
+  }
+}`,
+        use: "Use a route-level provider for state whose lifetime matches one workflow. Use a global store only when independent features truly coordinate on the same state transitions.",
+        caution: "Persist only what is safe and necessary. Browser storage is readable by scripts running in the origin and should not hold secrets or sensitive data by default."
+      },
+      {
+        title: "RxJS & Reactive Programming",
+        summary: "Model asynchronous events as streams and select operators by the business rule for concurrency, cancellation, ordering, and errors.",
+        explanation: "switchMap replaces an obsolete in-flight inner stream, mergeMap allows concurrent work, concatMap queues work in order, and exhaustMap ignores new triggers while work is active. Subjects multicast values; BehaviorSubject keeps a current value; ReplaySubject replays a configured history. Observables can represent multiple values over time and are usually lazy until subscribed, unlike a Promise's single eventual result. Prefer AsyncPipe or takeUntilDestroyed for component lifetimes.",
+        realtime: "In a customer search box, old results become irrelevant when a newer term arrives. Debounce input, suppress identical terms, and use switchMap so the latest request wins.",
+        code: `readonly results$ = this.search.valueChanges.pipe(
+  map(value => (value ?? '').trim()),
+  debounceTime(250),
+  distinctUntilChanged(),
+  switchMap(term => term
+    ? this.http.get<Customer[]>('/api/customers', {
+        params: { q: term }
+      }).pipe(catchError(() => of([])))
+    : of([])
+  )
+);`,
+        use: "Use switchMap for replaceable reads, concatMap for ordered writes, mergeMap for independent bounded concurrency, and exhaustMap for submit buttons that should ignore repeated clicks.",
+        caution: "The example converts a failed search to an empty list for a simple UI; production UX should distinguish 'no matches' from network failure and expose retry or error feedback."
+      },
+      {
+        title: "Angular Component Architecture",
+        summary: "Give components focused responsibilities and explicit inputs/outputs; build reusable UI around stable user needs, not hypothetical flexibility.",
+        explanation: "A screen/page component coordinates route data and feature actions. Presentational components render supplied state and emit user intent. Split when a boundary improves reuse, testing, ownership, or change isolation, not merely to reduce line count. Content projection supports caller-owned content slots. View queries inspect a component's own template; content queries inspect projected content. ControlValueAccessor adapts custom controls to Angular Forms.",
+        realtime: "A shared customer selector can own keyboard navigation, accessible labels, and selection display while its consuming feature supplies customer options and handles the selected ID.",
+        code: `@Component({
+  selector: 'app-status-badge',
+  standalone: true,
+  template: '<span class="badge" [class]="tone">{{ label }}</span>'
+})
+export class StatusBadgeComponent {
+  @Input({ required: true }) label = '';
+  @Input() tone: 'info' | 'success' | 'warning' = 'info';
+}`,
+        use: "Put visual primitives and well-tested interaction patterns in a shared library. Keep domain-specific orchestration inside the owning feature.",
+        caution: "A generic component with many boolean flags often becomes harder to maintain than a few focused variants. Include keyboard behavior and accessible semantics in reusable controls."
+      },
+      {
+        title: "Angular Forms",
+        summary: "Use Reactive Forms when form structure, validation, dynamic fields, or state transitions need to be explicit and testable.",
+        explanation: "Reactive Forms represent controls and groups as a model in TypeScript. Validators compose synchronous rules; async validators can query a service and should be triggered at an appropriate update boundary. FormArray models repeated rows. For complex forms, separate sections, validate at useful boundaries, and persist only a deliberate draft representation. A configuration-driven form engine still needs typed field definitions, validation rules, and accessible rendering.",
+        realtime: "A supplier onboarding form can group company, contacts, and tax details; use FormArray for multiple contacts and an async validator to check a registration number without sending a request on every keystroke.",
+        code: `readonly form = new FormGroup({
+  companyName: new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.required, Validators.maxLength(120)]
+  }),
+  contacts: new FormArray<FormGroup>([])
+});
+
+addContact() {
+  this.form.controls.contacts.push(new FormGroup({
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email]
+    })
+  }));
+}`,
+        use: "Use FormArray for repeatable fields, custom validators for domain rules, and ControlValueAccessor for a reusable control that should participate in forms.",
+        caution: "Client-side validation improves usability but is not a security boundary. The server must validate every submitted value independently."
+      },
+      {
+        title: "Angular Routing",
+        summary: "Treat routes as feature entry points with lazy boundaries, route data, loading strategy, and navigation policy.",
+        explanation: "The router maps URLs to rendered components and can lazy-load feature route definitions. Guards control client navigation but cannot protect backend resources. CanMatch can prevent a route configuration from matching (for example, feature availability), while CanActivate checks a matched route before activation. Resolvers are useful when a route should render only after required data is ready; otherwise, explicit loading states can make navigation feel faster.",
+        realtime: "A support console loads the ticket feature only when visited, checks whether the user may enter the support area, and fetches the ticket before rendering a detail route when an empty shell would be confusing.",
+        code: `export const routes: Routes = [
+  {
+    path: 'tickets/:id',
+    canActivate: [signedInGuard],
+    resolve: { ticket: ticketResolver },
+    loadComponent: () => import('./ticket-page.component')
+      .then(m => m.TicketPageComponent)
+  }
+];`,
+        use: "Keep route definitions close to the feature, use route data for titles/breadcrumb metadata, and choose resolvers only when pre-navigation loading is part of the desired UX.",
+        caution: "A route guard is not authorization. Enforce access on the API and handle direct URL access and server-side rendering consistently."
+      },
+      {
+        title: "Angular Security",
+        summary: "Use Angular's safe defaults, avoid trust-bypass APIs, and enforce authentication and authorization on trusted server endpoints.",
+        explanation: "Angular sanitizes many template-bound HTML and URL contexts to reduce injection risks. DomSanitizer bypass methods mark values trusted; they do not clean untrusted input. Authentication should follow the identity provider and backend threat model, with token storage and CSRF controls chosen deliberately. Route guards are a UX gate only. Never embed credentials or rely on hidden client code to protect sensitive data.",
+        realtime: "An enterprise admin portal uses the identity provider for sign-in, the API to enforce role/tenant permissions on every operation, and an interceptor for attaching the approved access credential. The UI hides unavailable actions but treats the API as authoritative.",
+        code: `export const authInterceptor: HttpInterceptorFn = (request, next) => {
+  const apiOrigin = new URL(inject(API_BASE_URL)).origin;
+  const requestUrl = new URL(request.url, apiOrigin);
+  if (requestUrl.origin !== apiOrigin) return next(request);
+
+  const session = inject(SessionService);
+  const token = session.accessToken();
+
+  const authorized = token
+    ? request.clone({ setHeaders: { Authorization: \`Bearer \${token}\` } })
+    : request;
+
+  return next(authorized);
+};`,
+        use: "Use vetted identity libraries and server-defined authorization. Keep security review, CSP, dependency updates, and safe handling of user-generated content in the delivery process.",
+        caution: "Token transport/storage decisions are application-specific. Protect cookie-based sessions against CSRF as required; avoid storing long-lived sensitive credentials in localStorage."
+      },
+      {
+        title: "Angular HTTP & API Architecture",
+        summary: "Centralize transport concerns in API services and interceptors while keeping components focused on user workflows.",
+        explanation: "A thin API layer provides typed request methods and isolates endpoint details from views. Interceptors are appropriate for cross-cutting concerns such as correlation IDs, approved authentication headers, and consistent error reporting. They should not conceal domain-specific behavior. Retry only safe/retryable operations under explicit policy; transform backend contracts at a boundary and surface failures rather than silently returning success-shaped defaults.",
+        realtime: "A logistics dashboard calls order, route, and depot endpoints. Feature services map API DTOs into view models; an interceptor adds a request ID so support can trace a failed request across client and server logs.",
+        code: `export const requestIdInterceptor: HttpInterceptorFn = (req, next) => {
+  const requestId = crypto.randomUUID();
+  return next(req.clone({
+    setHeaders: { 'X-Request-Id': requestId }
+  })).pipe(
+    tap({
+      error: error => console.error('API request failed', {
+        requestId, status: error.status
+      })
+    })
+  );
+};`,
+        use: "Keep endpoint construction and DTO typing in feature API services. Configure interceptors centrally and use explicit error types/UX for expected failures.",
+        caution: "Do not automatically retry non-idempotent writes without an idempotency strategy. Avoid logging tokens, personal data, or full request bodies."
+      },
+      {
+        title: "Angular Design System & UI Architecture",
+        summary: "Provide reusable, accessible visual primitives and contribution rules so multiple teams can deliver a consistent product.",
+        explanation: "A design system combines design tokens, components, accessibility behavior, documentation, release policy, and governance. Tokens represent semantic roles such as surface, text, spacing, and focus rather than hardcoding brand colors in every component. Themes map tokens to values. A shared library needs versioning, migration guidance, visual regression coverage, and a clear process for changes.",
+        realtime: "A suite of internal finance apps shares buttons, form fields, tables, and high-contrast themes through a versioned Angular library. Product teams contribute through review and release notes rather than copying components.",
+        code: `:root {
+  --color-action: #0f6cbd;
+  --color-text: #242424;
+  --color-surface: #ffffff;
+  --focus-ring: 0 0 0 2px #fff, 0 0 0 4px #0f6cbd;
+}
+
+[data-theme="dark"] {
+  --color-text: #f5f5f5;
+  --color-surface: #202020;
+}`,
+        use: "Start with tokens and a small set of high-use components. Publish accessibility contracts, support policy, examples, and deprecation timelines.",
+        caution: "A component library alone does not ensure consistent UI. Avoid overly broad components whose APIs encode every product team's special case."
+      },
+      {
+        title: "Micro Frontends",
+        summary: "Split a frontend into independently owned and deployed parts only when team autonomy and release boundaries outweigh integration complexity.",
+        explanation: "Micro frontends compose separate UI applications behind a host or at the edge. Module Federation is one possible runtime composition mechanism, not the architecture itself. Teams must agree on shared dependencies, routing, authentication, design system compatibility, contracts, observability, and what happens if a remote fails. Keep cross-app communication narrow and versioned; avoid shared mutable global state.",
+        realtime: "A retailer with separate checkout and catalog teams may deploy those high-change areas independently, while a host owns global shell, navigation, identity context, and fallback behavior.",
+        code: `// Host-side route example (exact setup depends on federation tooling)
+export const routes: Routes = [
+  {
+    path: 'catalog',
+    loadChildren: () =>
+      loadRemoteModule({
+        type: 'module',
+        remoteEntry: environment.catalogRemote,
+        exposedModule: './Routes'
+      }).then(m => m.CATALOG_ROUTES)
+  }
+];`,
+        use: "Adopt when teams need independent deploys and have platform capacity for runtime integration, compatibility tests, deployment health, and monitoring.",
+        caution: "Federation configuration varies by Angular and builder versions. Define remote failure UX, compatible Angular versions, and fallback behavior; do not assume dependencies are shared safely by default."
+      },
+      {
+        title: "SSR, Hydration & Rendering",
+        summary: "Choose client rendering, server rendering, or static generation according to SEO, first-content, personalization, and operational needs.",
+        explanation: "CSR renders most UI in the browser. SSR returns HTML from a server for each request; SSG pre-renders at build time where content permits. Hydration attaches client behavior to server-rendered markup. SSR introduces server execution constraints: browser-only APIs, request-specific data, caching, and rendering cost must be considered. Stable initial data and matching markup help prevent hydration mismatches.",
+        realtime: "Public product pages benefit from crawlable HTML and faster initial content, while a private, highly personalized dashboard may remain client-rendered. Shared server/client data loading can avoid duplicate API calls during hydration.",
+        code: `@Injectable({ providedIn: 'root' })
+export class ThemeService {
+  private readonly platformId = inject(PLATFORM_ID);
+
+  loadSavedTheme() {
+    if (isPlatformBrowser(this.platformId)) {
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme) applyTheme(savedTheme);
+    }
+  }
+}`,
+        use: "Use SSR for public pages where search indexing or perceived first render matters; benchmark server latency, CDN caching, and hydration behavior with real routes.",
+        caution: "Never assume window, document, or localStorage exists during server rendering. Do not cache personalized HTML in a shared cache without correct variation and privacy controls."
+      },
+      {
+        title: "Angular Migration & Modernization",
+        summary: "Modernize in increments, preserve business behavior, and use automated checks to keep each migration step reversible.",
+        explanation: "Start with an inventory of Angular versions, dependencies, tests, build pipelines, and critical workflows. Upgrade through supported paths, remove deprecated APIs deliberately, and migrate NgModules or legacy patterns by bounded feature slices. AngularJS-to-Angular transitions may use a staged coexistence strategy, but the boundary should have an exit plan. Track compatibility and user-impact risks alongside code changes.",
+        realtime: "A decade-old claims portal can first establish end-to-end coverage for claim submission, upgrade Angular and dependencies in supported increments, then migrate one stable feature to standalone components before broad adoption.",
+        code: `// Example migration seam: keep a stable feature route contract.
+export const claimsRoutes: Routes = [
+  {
+    path: '',
+    loadComponent: () => import('./claims-page.component')
+      .then(m => m.ClaimsPageComponent)
+  }
+];
+
+// Migrate the feature behind its route without changing the URL contract.`,
+        use: "Create a staged roadmap with owners, test gates, compatibility checks, user-facing milestones, and rollback options for risky releases.",
+        caution: "Do not combine a major framework upgrade, redesign, and business-rule rewrite into one unreviewable change. Verify behavior through tests and production monitoring."
+      },
+      {
+        title: "Testing & Quality Engineering",
+        summary: "Build confidence from focused unit tests through integration and browser-level coverage of critical user journeys.",
+        explanation: "Test components through observable behavior, services through their contracts, HTTP clients with controlled requests, and routing/guards with representative navigation. Integration tests catch wiring issues; end-to-end tests validate high-value workflows. Accessibility and visual checks complement behavior tests. Stable selectors, controlled time/network, and clear test ownership reduce flakiness. Quality gates should enforce meaningful standards without encouraging brittle test-count targets.",
+        realtime: "For an online payment flow, unit-test amount validation, integration-test payment request/error handling, then use a small number of E2E tests for checkout, cancellation, and recovery from a declined payment.",
+        code: `it('sends the selected account to the API', () => {
+  const service = TestBed.inject(AccountApi);
+  const http = TestBed.inject(HttpTestingController);
+
+  service.getAccount('A-17').subscribe(account =>
+    expect(account.id).toBe('A-17')
+  );
+
+  const request = http.expectOne('/api/accounts/A-17');
+  expect(request.request.method).toBe('GET');
+  request.flush({ id: 'A-17', name: 'Operating' });
+  http.verify();
+});`,
+        use: "Prioritize tests around business risk and architectural seams. Add automated accessibility checks, visual regression for shared components, and CI quality gates.",
+        caution: "A passing unit suite does not prove browser integration, server authorization, or accessible interaction. Avoid assertions against private implementation details."
+      },
+      {
+        title: "DevOps & Frontend Delivery",
+        summary: "Make builds repeatable, deliver immutable artifacts safely, and make deployed frontend behavior observable and recoverable.",
+        explanation: "A frontend pipeline should install from a lockfile, run static checks and tests, build with explicit configuration, scan dependencies, and publish versioned artifacts. Prefer serving the same artifact across environments with runtime configuration where appropriate. Static assets need cache policies that support safe releases; HTML should refresh promptly while hashed bundles can be immutable. Monitoring should capture client errors and release context without leaking sensitive information.",
+        realtime: "A team deploys the same Angular bundle to staging and production, loads a public runtime config at startup, serves fingerprinted files from a CDN, and rolls back by switching the active release pointer.",
+        code: `// runtime-config.ts: validate the public config before app startup
+export interface RuntimeConfig {
+  apiBaseUrl: string;
+  release: string;
+}
+
+export async function loadRuntimeConfig(): Promise<RuntimeConfig> {
+  const response = await fetch('/runtime-config.json', { cache: 'no-store' });
+  if (!response.ok) throw new Error('Runtime configuration unavailable');
+  const config = await response.json() as RuntimeConfig;
+  if (!config.apiBaseUrl) throw new Error('apiBaseUrl is required');
+  return config;
+}`,
+        use: "Use CI for repeatable validation, content-hashed assets for caching, health checks and release markers for diagnosis, and a tested rollback process.",
+        caution: "Runtime configuration is public client data, never a place for secrets. Do not serve stale HTML that points to bundles already removed from the CDN."
+      },
+      {
+        title: "UI Architect Scenario-Based Questions",
+        summary: "Apply architecture principles to constraints: scale, team ownership, poor dependencies, delivery deadlines, accessibility, and long-term change.",
+        explanation: "A strong scenario response clarifies users and non-functional requirements, identifies constraints and risks, proposes a smallest viable architecture, and describes trade-offs, rollout, observability, and success measures. For large screens and teams, set domain boundaries and ownership first. For performance complaints, reproduce and profile before optimizing. For inconsistent or breaking shared UI, pair governance with migration support and compatibility tests rather than relying on rules alone.",
+        realtime: "For a multi-tenant operations platform with 100 screens and 20 developers, first map bounded business domains and critical workflows; define shell, shared design-system and API contracts; establish team ownership and CI boundaries; then roll out tenant-aware access enforced by backend services.",
+        code: `// Restrict tenant context to the trusted API origin.
+export interface TenantContext {
+  tenantId: string;
+}
+
+export const tenantHeaderInterceptor: HttpInterceptorFn = (req, next) => {
+  const apiOrigin = new URL(inject(API_BASE_URL)).origin;
+  const requestUrl = new URL(req.url, apiOrigin);
+  if (requestUrl.origin !== apiOrigin) return next(req);
+
+  const context = inject(TenantContextService).current();
+  if (!context) throw new Error('Tenant context is required');
+
+  return next(req.clone({
+    setHeaders: { 'X-Tenant-Id': context.tenantId }
+  }));
+};`,
+        use: "Structure answers as: clarify constraints → propose boundaries → explain data/security flow → cover failure modes → plan incremental rollout → define measurable outcomes.",
+        caution: "A tenant header is context, not proof of authorization. The server must validate the tenant against the authenticated principal for every request."
+      }
+    ];
+
+    const questionSets = [{"title":"Angular Architecture","questions":[{"number":1,"id":"question-001","text":"How would you architect a large-scale enterprise Angular application with 100+ features?"},{"number":2,"id":"question-002","text":"How would you structure an Angular application for multiple development teams?"},{"number":3,"id":"question-003","text":"How do you design a scalable, maintainable Angular application?"},{"number":4,"id":"question-004","text":"How do you implement feature-based architecture in Angular?"},{"number":5,"id":"question-005","text":"How do you decide between monolithic frontend architecture and Micro Frontends?"},{"number":6,"id":"question-006","text":"What are the responsibilities of Core, Shared, Shell and Feature layers?"},{"number":7,"id":"question-007","text":"How do you establish architectural boundaries between Angular features?"},{"number":8,"id":"question-008","text":"How do you prevent circular dependencies in a large Angular application?"},{"number":9,"id":"question-009","text":"How would you architect an Angular application supporting multiple business domains?"},{"number":10,"id":"question-010","text":"What architectural challenges arise in Angular applications after several years of development?"}]},{"title":"Angular Internals","questions":[{"number":11,"id":"question-011","text":"Explain Angular change detection in detail."},{"number":12,"id":"question-012","text":"How does Angular change detection work internally?"},{"number":13,"id":"question-013","text":"What is the difference between Default and OnPush change detection?"},{"number":14,"id":"question-014","text":"How does OnPush change detection work?"},{"number":15,"id":"question-015","text":"What are the common reasons an OnPush component fails to update?"},{"number":16,"id":"question-016","text":"Explain Angular Signals and their internal reactive model."},{"number":17,"id":"question-017","text":"How do Signals interact with Angular change detection?"},{"number":18,"id":"question-018","text":"What is the difference between Signals and RxJS?"},{"number":19,"id":"question-019","text":"Explain Angular component lifecycle hooks."},{"number":20,"id":"question-020","text":"What is the difference between ngOnInit, ngAfterViewInit and ngOnChanges?"},{"number":21,"id":"question-021","text":"What is Zone.js and how does it work in Angular?"},{"number":22,"id":"question-022","text":"What is zoneless Angular?"},{"number":23,"id":"question-023","text":"How does Angular dependency injection work internally?"},{"number":24,"id":"question-024","text":"Explain hierarchical dependency injection in Angular."},{"number":25,"id":"question-025","text":"What is the difference between providedIn: 'root', component providers and route providers?"}]},{"title":"Angular Performance","questions":[{"number":26,"id":"question-026","text":"How would you optimize a large Angular application?"},{"number":27,"id":"question-027","text":"How would you improve initial page load performance?"},{"number":28,"id":"question-028","text":"How do you reduce Angular bundle size?"},{"number":29,"id":"question-029","text":"How do you implement lazy loading?"},{"number":30,"id":"question-030","text":"What is preloading strategy in Angular?"},{"number":31,"id":"question-031","text":"How do you optimize Angular applications containing thousands of records?"},{"number":32,"id":"question-032","text":"What is virtual scrolling and when would you use it?"},{"number":33,"id":"question-033","text":"How do you prevent unnecessary change detection?"},{"number":34,"id":"question-034","text":"How do you identify memory leaks in Angular?"},{"number":35,"id":"question-035","text":"How do you optimize large and complex Angular components?"},{"number":36,"id":"question-036","text":"How do you optimize rendering of dynamic lists?"},{"number":37,"id":"question-037","text":"What is trackBy and how does it improve performance?"},{"number":38,"id":"question-038","text":"How do you analyze Angular bundle sizes?"},{"number":39,"id":"question-039","text":"How do you optimize Core Web Vitals in Angular?"},{"number":40,"id":"question-040","text":"How would you investigate an Angular application that is slow in production?"}]},{"title":"Angular State Management","questions":[{"number":41,"id":"question-041","text":"How would you design state management for a large Angular enterprise application?"},{"number":42,"id":"question-042","text":"What is the difference between local state, feature state and global state?"},{"number":43,"id":"question-043","text":"When would you use NgRx?"},{"number":44,"id":"question-044","text":"When would you use Angular Signals instead of NgRx?"},{"number":45,"id":"question-045","text":"What are the advantages and disadvantages of NgRx?"},{"number":46,"id":"question-046","text":"Explain NgRx Store, Actions, Reducers, Selectors and Effects."},{"number":47,"id":"question-047","text":"How do you manage state between multiple Angular features?"},{"number":48,"id":"question-048","text":"How do you avoid unnecessary global state?"},{"number":49,"id":"question-049","text":"How would you implement state persistence?"},{"number":50,"id":"question-050","text":"How do you handle server state versus client state?"}]},{"title":"RxJS & Reactive Programming","questions":[{"number":51,"id":"question-051","text":"Explain the difference between switchMap, mergeMap, concatMap and exhaustMap."},{"number":52,"id":"question-052","text":"What is the difference between Subject, BehaviorSubject and ReplaySubject?"},{"number":53,"id":"question-053","text":"What is the difference between Observable and Promise?"},{"number":54,"id":"question-054","text":"How do you prevent RxJS memory leaks?"},{"number":55,"id":"question-055","text":"What is takeUntilDestroyed()?"},{"number":56,"id":"question-056","text":"How do you handle API request cancellation?"},{"number":57,"id":"question-057","text":"How would you handle multiple dependent API calls?"},{"number":58,"id":"question-058","text":"How do you handle parallel API requests?"},{"number":59,"id":"question-059","text":"How do you implement retry and error handling using RxJS?"},{"number":60,"id":"question-060","text":"How do you handle autocomplete/search scenarios using RxJS?"},{"number":61,"id":"question-061","text":"What is shareReplay and when would you use it?"},{"number":62,"id":"question-062","text":"How do you avoid duplicate HTTP requests?"},{"number":63,"id":"question-063","text":"How do you manage subscriptions in Angular?"},{"number":64,"id":"question-064","text":"How do you handle complex reactive workflows?"},{"number":65,"id":"question-065","text":"How do you debug complex RxJS streams?"}]},{"title":"Angular Component Architecture","questions":[{"number":66,"id":"question-066","text":"How do you design reusable Angular components?"},{"number":67,"id":"question-067","text":"How do you determine component boundaries?"},{"number":68,"id":"question-068","text":"How do you avoid creating overly generic reusable components?"},{"number":69,"id":"question-069","text":"What is the difference between smart and dumb components?"},{"number":70,"id":"question-070","text":"How do you implement content projection?"},{"number":71,"id":"question-071","text":"Explain single-slot and multi-slot content projection."},{"number":72,"id":"question-072","text":"What is ViewChild and ContentChild?"},{"number":73,"id":"question-073","text":"What is the difference between ViewChildren and ContentChildren?"},{"number":74,"id":"question-074","text":"How do you implement dynamic components?"},{"number":75,"id":"question-075","text":"How do you build a reusable enterprise data grid?"},{"number":76,"id":"question-076","text":"How do you build reusable modal and dialog components?"},{"number":77,"id":"question-077","text":"How do you design reusable dropdown, autocomplete and multi-select components?"},{"number":78,"id":"question-078","text":"How do you implement ControlValueAccessor?"},{"number":79,"id":"question-079","text":"How do you create custom Angular form controls?"},{"number":80,"id":"question-080","text":"How do you manage component communication in large applications?"}]},{"title":"Angular Forms","questions":[{"number":81,"id":"question-081","text":"What is the difference between Template-driven and Reactive Forms?"},{"number":82,"id":"question-082","text":"Why would you choose Reactive Forms for enterprise applications?"},{"number":83,"id":"question-083","text":"How do you implement dynamic forms?"},{"number":84,"id":"question-084","text":"How do you create reusable form field components?"},{"number":85,"id":"question-085","text":"How do you implement custom validators?"},{"number":86,"id":"question-086","text":"How do you implement asynchronous validators?"},{"number":87,"id":"question-087","text":"How do you manage complex nested forms?"},{"number":88,"id":"question-088","text":"How do you implement FormArray?"},{"number":89,"id":"question-089","text":"How do you manage validation for large forms?"},{"number":90,"id":"question-090","text":"How do you handle form state persistence?"},{"number":91,"id":"question-091","text":"How do you optimize performance in complex Angular forms?"},{"number":92,"id":"question-092","text":"How do you build a dynamic form engine driven by configuration?"}]},{"title":"Angular Routing","questions":[{"number":93,"id":"question-093","text":"How do you design routing architecture for a large enterprise Angular application?"},{"number":94,"id":"question-094","text":"What are Angular route guards?"},{"number":95,"id":"question-095","text":"Explain CanActivate, CanActivateChild, CanDeactivate and CanMatch."},{"number":96,"id":"question-096","text":"What is the difference between CanMatch and CanActivate?"},{"number":97,"id":"question-097","text":"How do you implement role-based routing?"},{"number":98,"id":"question-098","text":"How do you implement permission-based routing?"},{"number":99,"id":"question-099","text":"How do you implement lazy-loaded routes?"},{"number":100,"id":"question-100","text":"How do you manage dynamic routing?"},{"number":101,"id":"question-101","text":"How do you handle route-level data?"},{"number":102,"id":"question-102","text":"How do you implement route resolvers?"},{"number":103,"id":"question-103","text":"How do you prevent unauthorized navigation?"},{"number":104,"id":"question-104","text":"How do you implement nested routing in Angular?"},{"number":105,"id":"question-105","text":"How do you manage routing in Micro Frontend architecture?"}]},{"title":"Angular Security","questions":[{"number":106,"id":"question-106","text":"How do you secure an Angular application?"},{"number":107,"id":"question-107","text":"How does Angular protect against XSS?"},{"number":108,"id":"question-108","text":"What is DomSanitizer?"},{"number":109,"id":"question-109","text":"What are the security risks of bypassSecurityTrustHtml?"},{"number":110,"id":"question-110","text":"How do you implement authentication in Angular?"},{"number":111,"id":"question-111","text":"How do you implement JWT authentication?"},{"number":112,"id":"question-112","text":"How do you handle token expiration?"},{"number":113,"id":"question-113","text":"How do you implement HTTP interceptors?"},{"number":114,"id":"question-114","text":"How do you implement refresh token handling?"},{"number":115,"id":"question-115","text":"How do you prevent multiple simultaneous token refresh requests?"},{"number":116,"id":"question-116","text":"How do you implement role-based authorization?"},{"number":117,"id":"question-117","text":"Can Angular route guards provide complete security?"},{"number":118,"id":"question-118","text":"How do you protect sensitive data in Angular?"},{"number":119,"id":"question-119","text":"How do you prevent CSRF attacks?"},{"number":120,"id":"question-120","text":"How would you implement secure authentication in an enterprise Angular application?"}]},{"title":"Angular HTTP & API Architecture","questions":[{"number":121,"id":"question-121","text":"How do you design an API communication layer in Angular?"},{"number":122,"id":"question-122","text":"Why should components not directly contain API communication logic?"},{"number":123,"id":"question-123","text":"How do you design reusable API services?"},{"number":124,"id":"question-124","text":"How do you implement HTTP interceptors?"},{"number":125,"id":"question-125","text":"How do you handle global API errors?"},{"number":126,"id":"question-126","text":"How do you implement request and response transformations?"},{"number":127,"id":"question-127","text":"How do you handle API timeout and retry?"},{"number":128,"id":"question-128","text":"How do you handle API versioning on the frontend?"},{"number":129,"id":"question-129","text":"How do you handle backend API contract changes?"},{"number":130,"id":"question-130","text":"How do you implement caching for API responses?"}]},{"title":"Angular Design System & UI Architecture","questions":[{"number":131,"id":"question-131","text":"How would you build an enterprise Angular design system?"},{"number":132,"id":"question-132","text":"How do you design reusable UI component libraries?"},{"number":133,"id":"question-133","text":"How do you implement design tokens in Angular?"},{"number":134,"id":"question-134","text":"How do you implement light and dark themes?"},{"number":135,"id":"question-135","text":"How do you implement multiple themes?"},{"number":136,"id":"question-136","text":"How do you maintain consistency across 50+ application screens?"},{"number":137,"id":"question-137","text":"How do you implement centralized UI standards?"},{"number":138,"id":"question-138","text":"How do you manage component library versioning?"},{"number":139,"id":"question-139","text":"How do you prevent breaking changes in shared UI components?"},{"number":140,"id":"question-140","text":"How do you implement responsive UI architecture?"},{"number":141,"id":"question-141","text":"How do you ensure accessibility in Angular applications?"},{"number":142,"id":"question-142","text":"How do you implement WCAG standards?"},{"number":143,"id":"question-143","text":"How do you design a UI framework that can be reused across multiple applications?"},{"number":144,"id":"question-144","text":"How do you establish design system governance?"},{"number":145,"id":"question-145","text":"How do you evaluate Angular Material versus a custom component library?"}]},{"title":"Micro Frontends","questions":[{"number":146,"id":"question-146","text":"What are Micro Frontends?"},{"number":147,"id":"question-147","text":"When would you choose Micro Frontends?"},{"number":148,"id":"question-148","text":"What are the disadvantages of Micro Frontends?"},{"number":149,"id":"question-149","text":"How do you implement Micro Frontends using Webpack Module Federation?"},{"number":150,"id":"question-150","text":"How does Module Federation work?"},{"number":151,"id":"question-151","text":"How do you share Angular dependencies across Micro Frontends?"},{"number":152,"id":"question-152","text":"How do you prevent duplicate Angular runtime instances?"},{"number":153,"id":"question-153","text":"How do Micro Frontends communicate with each other?"},{"number":154,"id":"question-154","text":"How do you manage shared authentication?"},{"number":155,"id":"question-155","text":"How do you implement shared navigation?"},{"number":156,"id":"question-156","text":"How do you manage deployment of Micro Frontends?"},{"number":157,"id":"question-157","text":"How do you manage version compatibility between Micro Frontends?"},{"number":158,"id":"question-158","text":"How do you implement Micro Frontends without tightly coupling applications?"},{"number":159,"id":"question-159","text":"How do you handle failures in a remote Micro Frontend?"},{"number":160,"id":"question-160","text":"How would you architect a Micro Frontend platform for 10 development teams?"}]},{"title":"SSR, Hydration & Rendering","questions":[{"number":161,"id":"question-161","text":"What is Angular SSR?"},{"number":162,"id":"question-162","text":"What is the difference between CSR, SSR and SSG?"},{"number":163,"id":"question-163","text":"When would you use SSR?"},{"number":164,"id":"question-164","text":"What are the advantages and disadvantages of SSR?"},{"number":165,"id":"question-165","text":"What is hydration?"},{"number":166,"id":"question-166","text":"How does Angular hydration work?"},{"number":167,"id":"question-167","text":"What are hydration errors?"},{"number":168,"id":"question-168","text":"How do you avoid DOM manipulation issues during SSR?"},{"number":169,"id":"question-169","text":"How do you optimize SSR performance?"},{"number":170,"id":"question-170","text":"How would you architect an Angular application requiring SEO and performance?"}]},{"title":"Angular Migration & Modernization","questions":[{"number":171,"id":"question-171","text":"How would you migrate AngularJS to modern Angular?"},{"number":172,"id":"question-172","text":"How would you migrate an old Angular application to the latest Angular version?"},{"number":173,"id":"question-173","text":"How would you migrate NgModules to standalone components?"},{"number":174,"id":"question-174","text":"How would you modernize an Angular application incrementally?"},{"number":175,"id":"question-175","text":"How do you migrate without impacting existing business functionality?"},{"number":176,"id":"question-176","text":"How would you identify migration risks?"},{"number":177,"id":"question-177","text":"How do you handle deprecated Angular APIs?"},{"number":178,"id":"question-178","text":"How would you migrate a legacy UI design system?"},{"number":179,"id":"question-179","text":"How do you manage technical debt during modernization?"},{"number":180,"id":"question-180","text":"How would you prepare a migration roadmap for an enterprise Angular application?"}]},{"title":"Testing & Quality Engineering","questions":[{"number":181,"id":"question-181","text":"What is your Angular testing strategy?"},{"number":182,"id":"question-182","text":"How do you test Angular components?"},{"number":183,"id":"question-183","text":"How do you test Angular services?"},{"number":184,"id":"question-184","text":"How do you test HTTP services?"},{"number":185,"id":"question-185","text":"How do you test Reactive Forms?"},{"number":186,"id":"question-186","text":"How do you test route guards?"},{"number":187,"id":"question-187","text":"How do you test HTTP interceptors?"},{"number":188,"id":"question-188","text":"How do you mock dependencies in Angular tests?"},{"number":189,"id":"question-189","text":"How do you implement integration testing?"},{"number":190,"id":"question-190","text":"How do you implement end-to-end testing?"},{"number":191,"id":"question-191","text":"How do you reduce flaky frontend tests?"},{"number":192,"id":"question-192","text":"How do you establish quality gates for Angular projects?"},{"number":193,"id":"question-193","text":"How do you implement visual regression testing?"},{"number":194,"id":"question-194","text":"How do you test accessibility?"},{"number":195,"id":"question-195","text":"How do you ensure code quality across multiple Angular teams?"}]},{"title":"DevOps & Frontend Delivery","questions":[{"number":196,"id":"question-196","text":"How do you build CI/CD pipelines for Angular applications?"},{"number":197,"id":"question-197","text":"How do you manage Angular environment configurations?"},{"number":198,"id":"question-198","text":"How do you deploy Angular applications using Docker?"},{"number":199,"id":"question-199","text":"How do you serve Angular applications using Nginx?"},{"number":200,"id":"question-200","text":"How do you manage environment-specific configuration without rebuilding the application?"},{"number":201,"id":"question-201","text":"How do you optimize frontend deployment?"},{"number":202,"id":"question-202","text":"How do you implement rollback strategies?"},{"number":203,"id":"question-203","text":"How do you manage application versioning?"},{"number":204,"id":"question-204","text":"How do you monitor Angular applications in production?"},{"number":205,"id":"question-205","text":"How do you implement frontend logging and error monitoring?"}]},{"title":"UI Architect Scenario-Based Questions","questions":[{"number":206,"id":"question-206","text":"How would you architect an Angular application with 100+ screens and 20 developers?"},{"number":207,"id":"question-207","text":"Your Angular application is slow. How would you investigate and solve the problem?"},{"number":208,"id":"question-208","text":"Your Angular application has inconsistent UI across multiple teams. How would you solve it?"},{"number":209,"id":"question-209","text":"Developers are frequently breaking shared components. How would you introduce governance?"},{"number":210,"id":"question-210","text":"How would you architect a frontend platform for multiple enterprise applications?"},{"number":211,"id":"question-211","text":"How would you decide between building a custom component and using an existing UI library?"},{"number":212,"id":"question-212","text":"How would you handle a complex frontend requirement with poor backend API design?"},{"number":213,"id":"question-213","text":"How would you balance performance, maintainability, accessibility and delivery speed?"},{"number":214,"id":"question-214","text":"How would you establish Angular architectural standards across an organization?"},{"number":215,"id":"question-215","text":"How would you mentor developers to follow architecture standards?"},{"number":216,"id":"question-216","text":"How would you manage technical debt in a large Angular application?"},{"number":217,"id":"question-217","text":"How would you handle a frontend architecture that has become tightly coupled?"},{"number":218,"id":"question-218","text":"How would you implement a common authentication and authorization framework for multiple Angular applications?"},{"number":219,"id":"question-219","text":"How would you design an Angular application supporting multiple tenants?"},{"number":220,"id":"question-220","text":"How would you design an Angular application that supports different business workflows without duplicating UI code?"}]}];
+    const search = document.getElementById("search");
+    const tree = document.getElementById("tree");
+    const sections = document.getElementById("sections");
+    const normalize = value => String(value).toLocaleLowerCase();
+    const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+
+    function render() {
+      const term = normalize(search.value.trim());
+      const available = guides.map((guide, index) => {
+        const questions = questionSets[index].questions;
+        const matchingQuestions = questions.filter(question =>
+          !term || normalize(question.text).includes(term)
+        );
+        const guideMatch = !term || [
+          guide.title, guide.summary, guide.explanation, guide.realtime,
+          guide.use, guide.caution, ...questions.map(question => question.text)
+        ].some(value => normalize(value).includes(term));
+        return { guide, index, questions, matchingQuestions, visible: guideMatch };
+      }).filter(item => item.visible);
+
+      tree.innerHTML = available.map(item => {
+        const questionNodes = item.matchingQuestions.map(question =>
+          `<button class="tree-question" type="button" data-target="${question.id}">${String(question.number).padStart(3, "0")} · ${escapeHtml(question.text)}</button>`
+        ).join("");
+        return `<details class="tree-group"${term ? " open" : ""}>
+          <summary><span>${escapeHtml(item.guide.title)}</span><span class="topic-count">${item.matchingQuestions.length}/${item.questions.length}</span></summary>
+          <div class="tree-children">
+            <button type="button" class="tree-topic" data-topic="${item.index}">Topic summary and example</button>
+            ${questionNodes}
+          </div>
+        </details>`;
+      }).join("") || '<div class="empty">No topics or questions match your search.</div>';
+
+      sections.innerHTML = available.map(item => {
+        const g = item.guide;
+        const questions = item.matchingQuestions.map(q =>
+          `<li id="${q.id}"><span class="question-number">Q${String(q.number).padStart(3, "0")}</span>${escapeHtml(q.text)}</li>`
+        ).join("");
+        return `<section class="topic-section" id="topic-${item.index}">
+          <header class="topic-heading">
+            <div>
+              <div class="eyebrow">Topic ${String(item.index + 1).padStart(2, "0")} · Real-world architecture</div>
+              <h2>${escapeHtml(g.title)}</h2>
+              <p>${escapeHtml(g.summary)}</p>
+            </div>
+            <span class="count-badge">${item.questions.length} questions</span>
+          </header>
+          <div class="content-grid">
+            <section class="content-box">
+              <h3>Detailed explanation</h3>
+              <p>${escapeHtml(g.explanation)}</p>
+              <span class="use-label">Where this is used in real applications</span>
+              <p>${escapeHtml(g.realtime)}</p>
+            </section>
+            <section class="content-box">
+              <h3>Practical Angular example</h3>
+              <p class="example-intro">Illustrative snippet · adapt names, contracts, and providers to the application.</p>
+              <pre><code>${escapeHtml(g.code)}</code></pre>
+              <div class="notes"><strong>Usage:</strong> ${escapeHtml(g.use)}<br><br><strong>Architect note:</strong> ${escapeHtml(g.caution)}</div>
+            </section>
+          </div>
+          <details class="question-list"${term ? " open" : ""}>
+            <summary>Original interview questions · ${item.questions.length}${term && item.matchingQuestions.length !== item.questions.length ? ` · ${item.matchingQuestions.length} match search` : ""}</summary>
+            <ol class="question-items">${questions}</ol>
+          </details>
+        </section>`;
+      }).join("") || '<div class="empty">No topic content matches your search.</div>';
+      document.getElementById("navMeta").textContent = term
+        ? `${available.length} matching topics · ${available.reduce((total, item) => total + item.matchingQuestions.length, 0)} matching questions`
+        : `${guides.length} topics · ${questionSets.reduce((total, set) => total + set.questions.length, 0)} questions`;
+      document.getElementById("topicCount").textContent = guides.length;
+      document.getElementById("questionCount").textContent = questionSets.reduce((total, set) => total + set.questions.length, 0);
+      document.getElementById("sideCounts").textContent = `${guides.length} topics · ${questionSets.reduce((total, set) => total + set.questions.length, 0)} questions`;
+      tree.querySelectorAll("[data-topic]").forEach(button => button.addEventListener("click", () => {
+        document.getElementById(`topic-${button.dataset.topic}`)?.scrollIntoView({ behavior: "smooth" });
+      }));
+      tree.querySelectorAll("[data-target]").forEach(button => button.addEventListener("click", () => {
+        const target = document.getElementById(button.dataset.target);
+        const details = target?.closest(".question-list");
+        if (details) details.open = true;
+        target?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }));
+    }
+
+    document.getElementById("expandAll").addEventListener("click", () =>
+      tree.querySelectorAll(".tree-group").forEach(group => { group.open = true; })
+    );
+    document.getElementById("collapseAll").addEventListener("click", () =>
+      tree.querySelectorAll(".tree-group").forEach(group => { group.open = false; })
+    );
+    document.getElementById("mobileTopics").addEventListener("click", event => {
+      const open = tree.classList.toggle("open");
+      event.currentTarget.setAttribute("aria-expanded", String(open));
+    });
+    search.addEventListener("input", render);
+    render();
+  </script>
+</body>
+</html>

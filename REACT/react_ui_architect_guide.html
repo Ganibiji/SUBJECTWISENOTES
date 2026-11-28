@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fb">
+  <title>React UI Architect Field Guide</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #242424;
+      --muted: #616161;
+      --line: #d1d1d1;
+      --brand: #0f6cbd;
+      --brand-dark: #115ea3;
+      --canvas: #f5f8fb;
+      --surface: #fff;
+      --soft-blue: #eef6fc;
+      --font: "Segoe UI Variable", "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font: 14px/1.55 var(--font); }
+    button, input { font: inherit; }
+    button:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--brand); outline-offset: 2px;
+    }
+    .sidebar {
+      position: fixed; inset: 0 auto 0 0; z-index: 4; width: 310px; display: flex; flex-direction: column;
+      padding: 20px 14px 14px; background: var(--surface); border-right: 1px solid #e1e6ee;
+    }
+    .brand { color: var(--brand); font-size: 19px; font-weight: 650; letter-spacing: -.25px; }
+    .subbrand { margin: 2px 0 13px; color: var(--muted); font-size: 12px; }
+    .search { width: 100%; min-height: 39px; padding: 8px 11px; border: 1px solid #8a8886; border-radius: 5px; background: #fff; }
+    .search:focus { border-color: var(--brand); }
+    .nav-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 10px 0; }
+    .nav-tools button, .mobile-topics {
+      min-height: 34px; border: 1px solid var(--line); border-radius: 5px; background: #fff; cursor: pointer; color: var(--ink); font-weight: 600;
+    }
+    button:hover { background: #f5f5f5; }
+    .nav-meta { margin: 0 0 7px; color: var(--muted); font-size: 11px; }
+    .tree { min-height: 0; overflow: auto; padding: 0 3px 14px 0; }
+    .tree-group { margin: 2px 0; }
+    .tree-group > summary {
+      display: flex; align-items: flex-start; gap: 6px; padding: 7px 6px; border-radius: 5px;
+      color: #333; cursor: pointer; font-size: 12px; font-weight: 650; list-style: none;
+    }
+    .tree-group > summary::-webkit-details-marker { display: none; }
+    .tree-group > summary::before { content: "▸"; flex: 0 0 13px; color: var(--brand); }
+    .tree-group[open] > summary::before { content: "▾"; }
+    .tree-group > summary:hover, .tree-question:hover { background: #f3f6f9; }
+    .topic-count { margin-left: auto; color: #707070; font-size: 10px; font-weight: 400; white-space: nowrap; }
+    .tree-children { margin: 0 0 5px 15px; padding-left: 9px; border-left: 1px solid #d9e3eb; }
+    .tree-topic, .tree-question {
+      display: block; width: 100%; padding: 5px 7px; border: 0; border-radius: 4px; background: transparent;
+      color: #424242; cursor: pointer; text-align: left; font-size: 11px; line-height: 1.4;
+    }
+    .tree-topic { color: var(--brand-dark); font-weight: 600; }
+    .tree-question { padding-left: 12px; }
+    .tree-question::before { content: "·"; margin-right: 6px; color: #8a8886; }
+    .mobile-topics { display: none; width: 100%; margin-top: 9px; text-align: left; padding: 5px 9px; }
+    main { max-width: 1500px; margin-left: 310px; padding: 26px 30px 60px; }
+    .hero {
+      display: flex; align-items: center; justify-content: space-between; gap: 22px; margin-bottom: 20px; padding: 25px 27px;
+      border: 1px solid #c8dff1; border-radius: 9px; background: linear-gradient(110deg, #f0f7fc, #f8fbfd 64%, #e8f3fa);
+    }
+    .eyebrow { color: var(--brand); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    h1 { margin: 4px 0 6px; font-size: 28px; font-weight: 620; letter-spacing: -.5px; line-height: 1.25; }
+    .hero p { max-width: 790px; margin: 0; color: #424242; }
+    .stats { display: flex; gap: 8px; }
+    .stat { min-width: 92px; padding: 9px 12px; border: 1px solid #d6e5f0; border-radius: 6px; background: rgba(255,255,255,.85); }
+    .stat strong { display: block; color: var(--brand); font-size: 20px; font-weight: 650; }
+    .stat span { color: var(--muted); font-size: 10px; }
+    .intro-note { margin: 0 0 16px; padding: 12px 15px; border-left: 3px solid var(--brand); border-radius: 4px; background: #fff; color: #424242; }
+    .topic-section {
+      scroll-margin-top: 18px; margin: 14px 0; padding: 20px 22px; border: 1px solid #dce3e9; border-radius: 9px; background: #fff;
+    }
+    .topic-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding-bottom: 13px; border-bottom: 1px solid #e6e9ec; }
+    .topic-heading h2 { margin: 2px 0 2px; font-size: 21px; font-weight: 630; line-height: 1.3; }
+    .topic-heading p { max-width: 900px; margin: 5px 0 0; color: #505050; }
+    .count-badge { flex: 0 0 auto; padding: 4px 9px; border: 1px solid #d3e4f2; border-radius: 99px; background: var(--soft-blue); color: #174e7a; font-size: 11px; white-space: nowrap; }
+    .content-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .92fr); gap: 15px; margin-top: 15px; }
+    .content-box { min-width: 0; padding: 15px; border: 1px solid #e2e5e8; border-radius: 7px; background: #fcfcfc; }
+    .content-box h3 { margin: 0 0 8px; font-size: 14px; font-weight: 650; }
+    .content-box p { margin: 0; color: #424242; }
+    .use-label { display: inline-block; margin: 13px 0 6px; color: var(--brand-dark); font-size: 11px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; }
+    .example-intro { margin: 10px 0 8px !important; color: var(--muted) !important; font-size: 12px; }
+    pre { max-width: 100%; overflow: auto; margin: 0; padding: 13px 14px; border-radius: 6px; background: #1b1a19; color: #f3f2f1; font: 12px/1.65 Consolas, "Cascadia Code", monospace; tab-size: 2; }
+    code { font-family: Consolas, "Cascadia Code", monospace; }
+    .notes { margin: 12px 0 0; padding: 10px 12px; border: 1px solid #e9dfc7; border-radius: 5px; background: #fffcf4; color: #51452d; font-size: 12px; }
+    .question-list { margin-top: 15px; border: 1px solid #e2e5e8; border-radius: 7px; }
+    .question-list > summary { padding: 11px 14px; border-radius: 7px; background: #f8fafb; color: #333; cursor: pointer; font-weight: 650; }
+    .question-list[open] > summary { border-bottom: 1px solid #e2e5e8; border-radius: 7px 7px 0 0; }
+    .question-items { margin: 0; padding: 7px 15px 11px 40px; }
+    .question-items li { padding: 5px 4px; color: #3c3c3c; scroll-margin-top: 18px; }
+    .question-items li:target { border-radius: 4px; background: #e8f3fc; }
+    .question-number { display: inline-block; min-width: 32px; color: var(--brand); font-size: 11px; font-weight: 700; }
+    .source-detail { margin: 8px 0 4px; padding: 8px 10px; border: 1px solid #e2e5e8; border-radius: 5px; background: #fff; }
+    .source-detail summary { color: var(--brand-dark); cursor: pointer; font-size: 11px; font-weight: 650; }
+    .source-detail p { margin: 8px 0; color: #424242; font-size: 12px; }
+    .source-detail pre { margin: 8px 0; }
+    .empty { padding: 24px; border: 1px dashed #c8c6c4; border-radius: 7px; color: var(--muted); text-align: center; background: #fff; }
+    .footer-note { padding: 18px 4px; color: var(--muted); font-size: 11px; }
+    @media (max-width: 1080px) {
+      .content-grid { grid-template-columns: 1fr; }
+      .topic-section { padding: 17px; }
+    }
+    @media (max-width: 760px) {
+      .sidebar { position: relative; inset: auto; width: auto; max-height: none; padding: 13px 14px; border-right: 0; border-bottom: 1px solid #e1e6ee; }
+      .mobile-topics { display: block; }
+      .tree { display: none; max-height: 290px; }
+      .tree.open { display: block; }
+      main { margin: 0; padding: 15px 13px 40px; }
+      .hero { display: block; padding: 19px; }
+      .stats { margin-top: 13px; }
+      .stat { flex: 1; }
+      .topic-heading h2 { font-size: 19px; }
+    }
+    @media (max-width: 480px) {
+      h1 { font-size: 23px; }
+      .topic-section { padding: 14px; }
+      .topic-heading { display: block; }
+      .count-badge { display: inline-block; margin-top: 8px; }
+      .content-box { padding: 12px; }
+      .question-items { padding-left: 27px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">React UI Architect Guide</div>
+    <div class="subbrand"><span id="sideCounts">18 topics · 188 questions</span></div>
+    <label for="search" class="eyebrow">Search guide</label>
+    <input id="search" class="search" type="search" placeholder="Search a topic or interview question" autocomplete="off">
+    <button class="mobile-topics" id="mobileTopics" aria-expanded="false">Browse topic tree</button>
+    <div class="nav-tools">
+      <button id="expandAll" type="button">Expand all</button>
+      <button id="collapseAll" type="button">Collapse all</button>
+    </div>
+    <div class="nav-meta" id="navMeta" aria-live="polite"></div>
+    <nav id="tree" class="tree" aria-label="React architecture topics and questions"></nav>
+  </aside>
+  <main>
+    <header class="hero">
+      <div>
+        <div class="eyebrow">React · TypeScript · UI architecture · Real-world patterns</div>
+        <h1>React UI Architect Field Guide</h1>
+        <p>Understand the ideas behind each subject, see where teams use them in production, and explore practical React patterns. The original interview prompts are preserved in the tree and at the end of each topic.</p>
+      </div>
+      <div class="stats" aria-label="Guide contents">
+        <div class="stat"><strong id="topicCount">18</strong><span>topic areas</span></div>
+        <div class="stat"><strong id="questionCount">188</strong><span>source questions</span></div>
+      </div>
+    </header>
+    <p class="intro-note">Examples are illustrative patterns, not drop-in production systems. Adapt framework versions, API contracts, security controls, accessibility, and operational requirements to your application.</p>
+    <div id="sections"></div>
+    <footer class="footer-note">Question prompts are retained from the supplied React UI Architect interview list. Code samples are focused examples intended to show the pattern and its real-world fit.</footer>
+  </main>
+  <script>
+    const guides = [
+      {
+        title: "React Architecture & Fundamentals",
+        summary: "Structure a large React product around business capabilities, stable contracts, and deliberate ownership rather than a flat component collection.",
+        explanation: "React is a UI library whose declarative components describe the view for current props and state. Fiber is React's internal reconciliation architecture that can schedule and prioritize rendering work; applications should rely on public APIs, not its private implementation. A feature-oriented structure keeps routes, UI, data access, and tests close to the domain. Shared packages should expose stable public APIs, while dependency rules prevent unrelated features from importing one another's internals.",
+        realtime: "A financial platform with Accounts, Transfers, and Reporting teams can give each domain ownership of its routes and API clients. A small app shell owns navigation and session context, while shared packages provide accessible design-system primitives.",
+        code: `src/
+  app/                 # router, providers, app shell
+  features/
+    accounts/
+      routes.tsx
+      api/
+      components/
+      pages/
+      tests/
+    transfers/
+  shared/
+    ui/                # domain-neutral components
+    contracts/         # stable shared types`,
+        use: "Use feature-first ownership, explicit package exports, dependency-boundary linting, and architecture decision records for cross-team choices.",
+        caution: "Avoid turning every folder into a package or importing internal files across features. Start with a modular monolith; separate deployment boundaries only for clear team and release needs."
+      },
+      {
+        title: "React Rendering & Performance",
+        summary: "Profile user-visible rendering cost before using memoization, virtualization, or architectural changes.",
+        explanation: "A component can render when its state changes, its parent renders, or a consumed context changes. React reconciliation compares the new element tree with the previous one; stable keys help preserve list item identity. React.memo can skip rendering when props compare equal, while useMemo and useCallback cache values/functions for specific dependency sets. Caching has comparison and memory costs, so measure with React DevTools Profiler and realistic production-like data.",
+        realtime: "An inventory grid with many rows can combine server-side filtering and pagination with row virtualization. Profiling first can reveal that the bottleneck is repeated formatting or broad context updates rather than React itself.",
+        code: `const visibleRows = useMemo(
+  () => rows.filter(row => row.status === selectedStatus),
+  [rows, selectedStatus]
+);
+
+return visibleRows.map(row => (
+  <InventoryRow key={row.id} row={row} />
+));`,
+        use: "Use stable entity IDs as keys; virtualize long viewports; memoize only measured expensive calculations or components with stable props.",
+        caution: "Do not use array indexes as keys for reorderable lists. Memoization does not fix expensive work that still runs elsewhere and may make code harder to reason about."
+      },
+      {
+        title: "React Hooks & Component Design",
+        summary: "Use Hooks to compose stateful behavior while keeping render logic pure and effects limited to synchronization with external systems.",
+        explanation: "Hooks must be called at the top level of React function components or custom Hooks so React can associate each Hook call with its state slot consistently. Effects synchronize with subscriptions, browser APIs, or external systems after commit; their cleanup runs before re-synchronization and on unmount. Avoid effects for values that can be derived during render. Custom Hooks should encapsulate a coherent reusable behavior, not merely hide a few lines.",
+        realtime: "A live shipment screen subscribes to status updates while mounted. The effect registers a subscription and returns an unsubscribe cleanup so navigating away does not leave duplicate listeners.",
+        code: `function useShipmentStatus(shipmentId: string) {
+  const [status, setStatus] = useState<Status | null>(null);
+          const [error, setError] = useState<Error | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(\`/api/shipments/\${shipmentId}/status\`, {
+      signal: controller.signal
+    })
+      .then(response => {
+        if (!response.ok) throw new Error('Status request failed');
+        return response.json();
+      })
+      .then(value => {
+        setStatus(value);
+        setError(null);
+      })
+      .catch(error => {
+        if (error.name !== 'AbortError') setError(error);
+      });
+
+    return () => controller.abort();
+  }, [shipmentId]);
+
+  return { status, error };
+}`,
+        use: "Use effects for subscriptions, imperative APIs, and synchronization; use event handlers for user-triggered actions and render-time expressions for derived values.",
+        caution: "An unhandled rejection in this illustrative hook needs a deliberate error state or error-reporting path in production. Include every reactive dependency and avoid suppressing dependency lint rules as a shortcut."
+      },
+      {
+        title: "State Management Architecture",
+        summary: "Keep state as close as practical to its owner and separate UI state, shared client state, server state, and derived values.",
+        explanation: "Local component state is appropriate for ephemeral UI state. Context can distribute relatively stable values such as locale or theme, but changes rerender consumers. A reducer helps model multi-step transitions. Dedicated stores can help when many independent features coordinate on shared client state. Server state has freshness, request status, caching, and invalidation semantics; a query library often handles those concerns better than copying API data into a global client store.",
+        realtime: "A travel booking journey keeps date-picker visibility local, a draft itinerary in feature state, the signed-in profile in app-wide state, and flight availability in a server-state cache with explicit freshness.",
+        code: `type Draft = { destination: string; dates?: [string, string] };
+type Action =
+  | { type: 'destinationChanged'; value: string }
+  | { type: 'datesSelected'; value: [string, string] };
+
+function draftReducer(state: Draft, action: Action): Draft {
+  switch (action.type) {
+    case 'destinationChanged':
+      return { ...state, destination: action.value };
+    case 'datesSelected':
+      return { ...state, dates: action.value };
+  }
+}`,
+        use: "Choose state scope by ownership and lifetime. Use reducers for explicit workflows and a server-state library when caching, retries, deduplication, and invalidation are recurring needs.",
+        caution: "Avoid mirroring the same server entity in several stores. Persist only necessary, non-sensitive state and define how stale drafts are reconciled."
+      },
+      {
+        title: "React Component Architecture & Design Patterns",
+        summary: "Compose focused components with understandable APIs; reuse behavior and presentation without making every component universal.",
+        explanation: "Presentational components render props and emit events; route or container components coordinate data and workflows. Composition through children is usually simpler than deeply configurable components. Compound components can share implicit context for cohesive widgets such as tabs. Controlled components let a parent own the value; uncontrolled components keep it in the DOM. Render props and higher-order components remain useful in some libraries but Hooks and composition often provide simpler new designs.",
+        realtime: "A design system's Tabs can expose a cohesive Tabs, TabList, Tab, and TabPanel API while owning keyboard behavior and ARIA relationships. The product page composes those primitives with domain-specific content.",
+        code: `const TabsContext = createContext<{
+  value: string;
+  select: (next: string) => void;
+} | null>(null);
+
+function Tabs({ value, onChange, children }: TabsProps) {
+  const context = useMemo(
+    () => ({ value, select: onChange }),
+    [value, onChange]
+  );
+  return (
+    <TabsContext.Provider value={context}>
+      <div role="tablist">{children}</div>
+    </TabsContext.Provider>
+  );
+}`,
+        use: "Use composition for stable design-system primitives, controlled APIs where external state matters, and simple wrappers for domain-specific behavior.",
+        caution: "A production tab widget also needs keyboard navigation, focus management, IDs, and correct ARIA relationships. Avoid adding flags for speculative use cases."
+      },
+      {
+        title: "TypeScript & React",
+        summary: "Use types to make component contracts and data transformations clear while avoiding abstractions that obscure ordinary React code.",
+        explanation: "Type props at public component boundaries, use discriminated unions for mutually exclusive modes, and preserve generics when components transform data. API response types describe expected data but do not validate untrusted JSON at runtime. Prefer inference for local values and introduce helper types only when they improve readability and catch real mistakes.",
+        realtime: "A shared data table used by finance, support, and logistics teams can retain the row type for column access, sorting, and callbacks instead of relying on `any`.",
+        code: `type Column<T> = {
+  key: keyof T;
+  title: string;
+  render?: (row: T) => React.ReactNode;
+};
+
+type TableProps<T extends { id: string }> = {
+  rows: T[];
+  columns: Column<T>[];
+};
+
+function Table<T extends { id: string }>({
+  rows, columns
+}: TableProps<T>) {
+  return <table>
+    <tbody>{rows.map(row =>
+      <tr key={row.id}>{columns.map(column =>
+        <td key={String(column.key)}>
+          {column.render ? column.render(row) : String(row[column.key])}
+        </td>
+      )}</tr>
+    )}</tbody>
+  </table>;
+}`,
+        use: "Use generic component APIs for reusable structures such as tables and selectors, and discriminated unions for explicit variants.",
+        caution: "A TypeScript assertion does not validate network data. Validate external input at runtime and keep public types simpler than internal implementation details."
+      },
+      {
+        title: "Routing & Navigation",
+        summary: "Treat routes as feature entry points with deliberate loading, nested layouts, deep-link behavior, and navigation policy.",
+        explanation: "A router maps URL state to rendered UI and can split code by route. Nested routes let a parent layout own shared navigation while child routes render in an outlet. Protected-route UI can improve navigation experience, but actual authorization must happen on the server. Deep links require server fallback configuration and route parameters should be validated before use.",
+        realtime: "A customer-support application loads the ticket workspace only when a ticket URL is opened, preserves the selected ticket in the address bar, and allows a support agent to share a direct link.",
+        code: `const router = createBrowserRouter([
+  {
+    path: '/support',
+    element: <SupportLayout />,
+    children: [
+      { index: true, element: <QueuePage /> },
+      {
+        path: 'tickets/:ticketId',
+        lazy: () => import('./features/tickets/TicketRoute')
+      }
+    ]
+  }
+]);`,
+        use: "Keep route definitions near features, lazy-load large areas, and test refresh/direct navigation in the deployed hosting configuration.",
+        caution: "A client-side route check does not secure API data. Configure the web server to return the app entry point for valid client routes and enforce authorization on backend endpoints."
+      },
+      {
+        title: "API & Backend Integration",
+        summary: "Keep transport and server-state behavior out of view components and make loading, failure, cancellation, and freshness explicit.",
+        explanation: "A feature API module can centralize endpoint paths, request/response mapping, and error semantics. Components should express user intent and render state rather than repeat fetch logic. AbortController can cancel obsolete requests. Query libraries can deduplicate and cache server state, but their invalidation and retry policies still need product-aware choices. Do not retry writes blindly.",
+        realtime: "A claims search screen cancels its previous request as the user changes filters, presents loading and failure states, and invalidates the claim detail cache after a successful update.",
+        code: `export async function getClaim(
+  id: string,
+  signal?: AbortSignal
+): Promise<Claim> {
+  const response = await fetch(
+    \`/api/claims/\${encodeURIComponent(id)}\`,
+    { signal, headers: { Accept: 'application/json' } }
+  );
+  if (!response.ok) {
+    throw new Error(\`Claim request failed: \${response.status}\`);
+  }
+  return parseClaim(await response.json());
+}`,
+        use: "Use typed feature APIs, abortable reads, request IDs for tracing, and a query cache when several screens share server-state requirements.",
+        caution: "The `parseClaim` boundary should validate external JSON rather than merely cast it. Never log credentials or sensitive response bodies, and retry only according to operation semantics."
+      },
+      {
+        title: "Security",
+        summary: "Treat browser code and UI state as untrusted; use safe rendering defaults and enforce identity and permissions on the server.",
+        explanation: "React escapes strings rendered as text, but unsafe HTML insertion can reintroduce XSS. Validate or sanitize untrusted HTML with an approved sanitizer and avoid dangerouslySetInnerHTML where possible. Authentication should follow an approved identity flow; credential storage decisions depend on the threat model. Hiding buttons or guarding routes improves UX but is not authorization. Never ship secrets in client bundles.",
+        realtime: "A healthcare portal displays user-generated notes as plain text, relies on the API to enforce patient-record access, and uses an identity provider for sign-in. Client-side role information is used only to tailor navigation.",
+        code: `function Note({ text }: { text: string }) {
+  // React renders text as text; it does not interpret it as HTML.
+  return <p>{text}</p>;
+}
+
+// For genuinely required HTML, sanitize with an approved library:
+const safeHtml = DOMPurify.sanitize(untrustedHtml);
+return <div dangerouslySetInnerHTML={{ __html: safeHtml }} />;`,
+        use: "Use output encoding by default, vetted authentication libraries, Content Security Policy, dependency review, and server-side authorization.",
+        caution: "Sanitization configuration matters and must be kept current. Local/session storage is accessible to same-origin scripts; HttpOnly cookies reduce script access but require appropriate CSRF protections."
+      },
+      {
+        title: "Forms & Validation Architecture",
+        summary: "Model input and validation deliberately, keeping field-level behavior reusable and large workflows understandable.",
+        explanation: "Controlled inputs store their value in React state; uncontrolled inputs leave current value in the DOM and can be read through refs or form APIs. For complex forms, a form library can manage registration, touched/dirty state, validation, and field arrays. Cross-field rules belong at a form or schema boundary. Server validation remains authoritative, and its errors should map back to fields and accessible summaries.",
+        realtime: "An employee onboarding wizard validates each step, checks that start date follows offer date, preserves a recoverable draft, and maps server-side duplicate-email errors to the email field.",
+        code: `function EmailField() {
+  const [email, setEmail] = useState('');
+  const invalid = email.length > 0 &&
+    !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email);
+
+  return <div>
+    <label htmlFor="work-email">Work email</label>
+    <input id="work-email" type="email" value={email}
+      aria-invalid={invalid}
+      aria-describedby={invalid ? 'email-error' : undefined}
+      onChange={event => setEmail(event.target.value)} />
+    {invalid && <p id="email-error" role="alert">
+      Enter a valid email address.
+    </p>}
+  </div>;
+}`,
+        use: "Use controlled inputs for immediate UI coordination, form libraries for large dynamic forms, and explicit schemas for cross-field rules.",
+        caution: "Do not persist sensitive form values without an approved security design. Client validation helps users but cannot replace server validation."
+      },
+      {
+        title: "Design Systems & UI Architecture",
+        summary: "Deliver consistent visual and interaction patterns through tokens, accessible components, documentation, release policy, and governance.",
+        explanation: "A design system includes semantic design tokens, component APIs, accessibility behavior, examples, ownership, and versioning. Tokens decouple product meaning (surface, text, focus, spacing) from a specific color value. Shared libraries need compatibility tests, migration guidance, and a clear process for contributions and breaking changes.",
+        realtime: "A company with customer and internal React applications shares buttons, dialogs, tables, and theme tokens through a versioned package, while each product composes its own domain workflows.",
+        code: `:root {
+  --color-action: #0f6cbd;
+  --color-text: #242424;
+  --color-surface: #ffffff;
+  --focus-ring: 0 0 0 2px #fff, 0 0 0 4px #0f6cbd;
+}
+
+[data-theme="dark"] {
+  --color-text: #f5f5f5;
+  --color-surface: #202020;
+}`,
+        use: "Start with tokens and high-use components; document keyboard interactions and accessibility guarantees; use semantic versioning and changelogs.",
+        caution: "A component package alone does not ensure consistency. Avoid a giant configurable component whose API must accommodate every product-specific edge case."
+      },
+      {
+        title: "Micro Frontends",
+        summary: "Use independently deployable UI parts only when team autonomy and release boundaries justify runtime and operational complexity.",
+        explanation: "Micro frontends compose separate UI applications through a host, build-time packages, or runtime federation. Module Federation is one mechanism, not the architecture. Teams need contracts for shared React versions, routing, authentication, design-system compatibility, telemetry, and failure behavior. Keep communication narrow and versioned rather than sharing a mutable global store.",
+        realtime: "A retailer may let the checkout and catalog teams release on different schedules while a host owns global navigation, identity context, and graceful fallbacks if a remote bundle is unavailable.",
+        code: `const CatalogPage = lazy(() =>
+  import('catalogApp/CatalogPage')
+);
+
+function CatalogRoute() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <CatalogPage />
+    </Suspense>
+  );
+}`,
+        use: "Adopt where independent deployment and team ownership are important enough to fund integration tests, compatibility policies, observability, and platform support.",
+        caution: "Remote module configuration depends on the bundler and runtime setup. Define fallback UX and React singleton/version policy; do not assume shared dependencies are configured safely."
+      },
+      {
+        title: "Testing Architecture",
+        summary: "Test observable behavior at the right level, balancing fast unit tests with integration and end-to-end coverage of critical workflows.",
+        explanation: "Unit tests cover pure logic and focused components. Integration tests verify multiple components, providers, and API boundaries working together. End-to-end tests validate a small set of high-value user journeys in a browser. Testing Library encourages assertions about user-visible behavior. Accessibility checks, visual regression, and stable test data provide complementary signals; coverage percentages alone are not quality.",
+        realtime: "For loan applications, unit-test eligibility rules, integration-test form errors and API mapping, and keep E2E cases for a successful submission and a server rejection with recovery.",
+        code: `it('shows the server validation message', async () => {
+  const user = userEvent.setup();
+  render(<EmailForm save={async () => {
+    throw new Error('Email already registered');
+  }} />);
+
+  await user.type(
+    screen.getByLabelText(/email/i),
+    'person@example.com'
+  );
+  await user.click(screen.getByRole('button', { name: /save/i }));
+
+  expect(await screen.findByRole('alert'))
+    .toHaveTextContent('Email already registered');
+});`,
+        use: "Prioritize business-critical behavior and failure recovery. Include accessibility checks and run deterministic unit/integration suites in CI.",
+        caution: "Avoid tests coupled to private component state or implementation details. Mock external boundaries, not every internal component interaction."
+      },
+      {
+        title: "Build, Deployment & DevOps",
+        summary: "Make builds reproducible and deploy immutable frontend assets with safe caching, monitoring, and rollback paths.",
+        explanation: "A reliable pipeline installs from a lockfile, runs lint/type checks and tests, builds an artifact, and publishes versioned assets. Code splitting reduces initial downloads when routes are loaded on demand. Environment configuration should not expose secrets; public runtime config can vary deployment targets without rebuilding. Cache hashed assets immutably while ensuring HTML can discover the current release.",
+        realtime: "A React application is built once, then promoted across test and production environments. Nginx serves fingerprinted files with long cache lifetimes and falls back to the app entry point for client-side routes.",
+        code: `const ReportsPage = lazy(() =>
+  import('./features/reports/ReportsPage')
+);
+
+function AppRoutes() {
+  return <Suspense fallback={<PageSkeleton />}>
+    <Routes>
+      <Route path="/reports/*" element={<ReportsPage />} />
+    </Routes>
+  </Suspense>;
+}`,
+        use: "Use a lockfile, CI quality gates, content-hashed assets, release markers in telemetry, health checks, and a practiced rollback procedure.",
+        caution: "Client environment variables are public once bundled. Keep secrets server-side and ensure cached HTML does not reference bundles that have been deleted."
+      },
+      {
+        title: "SSR, SEO & Modern React",
+        summary: "Choose client rendering, server rendering, static generation, or incremental regeneration based on content, freshness, and personalization.",
+        explanation: "CSR renders most UI in the browser. SSR returns HTML per request; SSG pre-renders at build time; ISR-like approaches refresh generated output on a schedule or trigger. Hydration attaches React behavior to server-rendered markup, which requires the initial client render to match. Modern React frameworks integrate routing, data loading, rendering, and caching; plain React plus a bundler may be simpler for private internal apps.",
+        realtime: "A public product detail page benefits from pre-rendered content and search indexing, while a private analytics console with per-user data may use client rendering behind authentication.",
+        code: `// React DOM client hydration for server-rendered markup.
+hydrateRoot(
+  document.getElementById('root')!,
+  <App initialData={window.__INITIAL_DATA__} />
+);`,
+        use: "Choose a framework when routing, server data loading, rendering, and caching are core requirements. Benchmark end-to-end performance and crawlability on representative routes.",
+        caution: "The server and browser must render compatible initial markup. Avoid browser-only APIs during server render and do not cache personalized HTML across users."
+      },
+      {
+        title: "Accessibility & UX Engineering",
+        summary: "Build keyboard, focus, semantic, and assistive-technology behavior into components and verify it continuously.",
+        explanation: "Semantic HTML supplies accessible roles and behavior by default. Interactive controls need keyboard operation, visible focus, meaningful names, correct state, and predictable focus movement. Dialogs must contain and restore focus appropriately. Validation should identify errors in text and connect them programmatically to fields. WCAG provides testable success criteria; automated checks help but do not replace manual assistive-technology review.",
+        realtime: "A reusable modal used for destructive account actions opens with focus inside, traps keyboard focus while modal, closes with Escape where appropriate, and restores focus to the invoking control.",
+        code: `function ConfirmDialog({ open, onClose, onConfirm }: Props) {
+  const cancelRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (open) cancelRef.current?.focus();
+  }, [open]);
+
+  if (!open) return null;
+  return <div role="dialog" aria-modal="true"
+    aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Delete this record?</h2>
+    <button ref={cancelRef} onClick={onClose}>Cancel</button>
+    <button onClick={onConfirm}>Delete</button>
+  </div>;
+}`,
+        use: "Use native controls and semantic landmarks, run automated accessibility checks, and test keyboard flows and screen-reader output for critical journeys.",
+        caution: "This dialog snippet is not a complete modal: production code must manage focus containment/restoration, Escape behavior, background interaction, and portal layering."
+      },
+      {
+        title: "Enterprise Architecture & Leadership",
+        summary: "Set clear, teachable standards that protect product quality without turning architecture into a delivery bottleneck.",
+        explanation: "Architecture leadership aligns technical boundaries with business and team ownership. Establish a small set of constraints, evaluate decisions against user, reliability, security, and delivery needs, and document trade-offs. Reviews should focus on risks and cross-cutting impact. Measure architecture through change lead time, defect patterns, performance, accessibility, and team feedback rather than a single code metric.",
+        realtime: "When several product teams disagree about state management, document the use cases, compare support and migration costs, run a small representative trial, then publish a recommendation with exceptions and review criteria.",
+        code: `Decision record
+Context: three teams duplicate server-cache and retry logic.
+Decision: use one supported query library for server state.
+Constraints: domain state remains feature-owned.
+Trade-offs: added dependency; shared cache conventions.
+Review: reassess after two feature migrations.
+Owner: frontend platform group.`,
+        use: "Use lightweight ADRs for cross-team decisions, code ownership for stable boundaries, and migration paths that let teams adopt standards incrementally.",
+        caution: "Avoid standards that prescribe implementation detail without measurable benefit. Architecture rules need tooling, examples, ownership, and a way to evolve."
+      },
+      {
+        title: "Real-World UI Architect Scenarios",
+        summary: "Apply architecture principles to constraints such as scale, legacy migration, security, performance, tenants, and team autonomy.",
+        explanation: "A strong scenario answer clarifies user and non-functional requirements, maps domains and ownership, identifies data and security boundaries, proposes a smallest viable design, then explains rollout, failure handling, observability, and measurable outcomes. For a slow app, profile before optimizing. For a long-lived platform, minimize coupling and preserve contracts. For high concurrency, design backend capacity and caching too; browser architecture alone cannot deliver it.",
+        realtime: "For a multi-tenant banking platform with 100 screens, map account, payment, and reporting domains; define tenant-aware API contracts enforced by the server; build shared accessible shell components; and roll out route by route with performance and security telemetry.",
+        code: `type TenantContext = {
+  tenantId: string;
+};
+
+function tenantHeaders(context: TenantContext) {
+  return { 'X-Tenant-Id': context.tenantId };
+}`,
+
+// Attach this only to requests for the trusted API origin.
+// The server must authorize the tenant for the signed-in user.`,`,
+        use: "Structure an answer as: clarify constraints → define boundaries → explain data and security flow → cover failure modes → plan incremental rollout → define success measures.",
+        caution: "A tenant identifier in a URL or header is not authorization. The server must validate tenant access against the authenticated principal for every request."
+      }
+    ];
+
+    const questionSets = [{"title":"React Architecture & Fundamentals","questions":[{"number":1,"id":"question-001","text":"How would you design an enterprise-scale React application architecture?"},{"number":2,"id":"question-002","text":"How does React's rendering architecture work internally?"},{"number":3,"id":"question-003","text":"What is the difference between React's declarative model and imperative programming?"},{"number":4,"id":"question-004","text":"How does React Fiber work, and why was it introduced?"},{"number":5,"id":"question-005","text":"How does React reconcile the virtual DOM with the actual DOM?"},{"number":6,"id":"question-006","text":"What are the responsibilities of a UI Architect in a React-based enterprise application?"},{"number":7,"id":"question-007","text":"How do you define architectural boundaries between features and shared components?"},{"number":8,"id":"question-008","text":"How would you structure a React application for 50+ developers?"},{"number":9,"id":"question-009","text":"How do you avoid tight coupling between React components?"},{"number":10,"id":"question-010","text":"How would you design a scalable feature-based folder structure?"},{"number":181,"id":"hub-react-01","sourceLabel":"H01","text":"Build a component that renders a greeting from props.","details":{"purpose":"Pass data into a reusable function component.","explanation":"A function component receives one props object. JSX describes the returned UI; expressions go inside braces. The parent chooses the name, so the component stays reusable.","sample":"Input prop: name = 'Ava'.","code":"function Greeting({ name }) {\n  return <h1>Hello, {name}!</h1>;\n}\n\n<Greeting name=\"Ava\" />","result":"Renders a heading containing: Hello, Ava!","edge":"JSX is transformed by the build tool. Component names begin with uppercase letters so JSX treats them as components."}},{"number":188,"id":"hub-react-08","sourceLabel":"H08","text":"Create an error boundary for a failing child component.","details":{"purpose":"Prevent a render error in a descendant from replacing the entire UI tree.","explanation":"Error boundaries are class components that implement getDerivedStateFromError and optionally componentDidCatch. When a descendant throws while rendering, the boundary switches to fallback UI.","sample":"BrokenPanel throws while rendering inside PanelBoundary.","code":"class PanelBoundary extends React.Component {\n  state = { failed: false };\n  static getDerivedStateFromError() {\n    return { failed: true };\n  }\n  componentDidCatch(error, info) {\n    reportError(error, info);\n  }\n  render() {\n    return this.state.failed\n      ? <p>Panel unavailable</p>\n      : this.props.children;\n  }\n}","result":"The boundary displays Panel unavailable for a descendant render error.","edge":"Error boundaries do not catch errors in event handlers, asynchronous callbacks, or server rendering. Handle those paths separately."}}]},{"title":"React Rendering & Performance","questions":[{"number":11,"id":"question-011","text":"What causes a React component to re-render?"},{"number":12,"id":"question-012","text":"How do you identify and resolve unnecessary re-renders?"},{"number":13,"id":"question-013","text":"Explain React.memo, useMemo, and useCallback."},{"number":14,"id":"question-014","text":"When can memoization negatively impact application performance?"},{"number":15,"id":"question-015","text":"How does React reconciliation work?"},{"number":16,"id":"question-016","text":"What are keys in React, and how do they influence reconciliation?"},{"number":17,"id":"question-017","text":"How do you optimize rendering of large data grids?"},{"number":18,"id":"question-018","text":"What is list virtualization, and when would you use it?"},{"number":19,"id":"question-019","text":"How do you optimize React applications with thousands of components?"},{"number":20,"id":"question-020","text":"How would you diagnose a performance issue in a React enterprise application?"},{"number":186,"id":"hub-react-06","sourceLabel":"H06","text":"Render a list using stable keys.","details":{"purpose":"Help React match each rendered item with its prior version.","explanation":"map creates one element per item. The key identifies that item among its siblings so React can preserve the correct component state when items are inserted, removed, or reordered.","sample":"items = [{id: 1, label: 'Red'}, {id: 2, label: 'Blue'}].","code":"function ColorList({ items }) {\n  return <ul>{items.map(item =>\n    <li key={item.id}>{item.label}</li>\n  )}</ul>;\n}","result":"Renders Red and Blue list items.","edge":"Keys should be stable and unique among siblings. Array indexes can cause incorrect state association when a list can be reordered."}}]},{"title":"React Hooks & Component Design","questions":[{"number":21,"id":"question-021","text":"Explain the Rules of Hooks and why they exist."},{"number":22,"id":"question-022","text":"How does useEffect work internally at a conceptual level?"},{"number":23,"id":"question-023","text":"What are the common problems with useEffect?"},{"number":24,"id":"question-024","text":"How do you avoid stale closures in React Hooks?"},{"number":25,"id":"question-025","text":"What is the difference between useEffect and useLayoutEffect?"},{"number":26,"id":"question-026","text":"How do you design reusable custom Hooks?"},{"number":27,"id":"question-027","text":"How would you manage complex component lifecycle behavior using Hooks?"},{"number":28,"id":"question-028","text":"How do you prevent infinite loops in useEffect?"},{"number":29,"id":"question-029","text":"How do you handle cleanup in Hooks?"},{"number":30,"id":"question-030","text":"When would you use useReducer instead of useState?"},{"number":184,"id":"hub-react-04","sourceLabel":"H04","text":"Subscribe to an event and clean it up with useEffect.","details":{"purpose":"Synchronize a component with an external event source.","explanation":"The effect registers the listener after rendering. Its returned cleanup removes the same function when the component unmounts or before the effect reruns. The empty dependency list makes this a mount/unmount subscription.","sample":"The component listens for browser resize events.","code":"function WindowWidth() {\n  const [width, setWidth] = useState(window.innerWidth);\n  useEffect(() => {\n    const update = () => setWidth(window.innerWidth);\n    window.addEventListener('resize', update);\n    return () => window.removeEventListener('resize', update);\n  }, []);\n  return <p>{width}px</p>;\n}","result":"The displayed width updates on resize; listener is removed on unmount.","edge":"For server rendering, window is unavailable during server render. Effects run only on the client; consider an initial value that supports SSR."}}]},{"title":"State Management Architecture","questions":[{"number":31,"id":"question-031","text":"How would you design state management for a large React application?"},{"number":32,"id":"question-032","text":"What is the difference between local state, shared state, server state, and derived state?"},{"number":33,"id":"question-033","text":"When would you use React Context API?"},{"number":34,"id":"question-034","text":"What are the performance limitations of React Context?"},{"number":35,"id":"question-035","text":"How would you design state management without Redux?"},{"number":36,"id":"question-036","text":"How do you prevent unnecessary re-renders caused by shared state?"},{"number":37,"id":"question-037","text":"How do you manage state across multiple feature modules?"},{"number":38,"id":"question-038","text":"How do you handle state persistence?"},{"number":39,"id":"question-039","text":"How would you design a complex multi-step business workflow?"},{"number":40,"id":"question-040","text":"How do you handle state synchronization between UI and backend?"},{"number":182,"id":"hub-react-02","sourceLabel":"H02","text":"Update a counter with useState.","details":{"purpose":"Store changing UI data in component state.","explanation":"useState returns the current value and a setter. Calling the setter schedules a render with the new value; do not mutate state directly. The functional setter uses the previous value safely.","sample":"Initial count: 0. Click the button once.","code":"function Counter() {\n  const [count, setCount] = useState(0);\n  return (\n    <button onClick={() => setCount(value => value + 1)}>\n      Count: {count}\n    </button>\n  );\n}","result":"After one click, the button displays Count: 1.","edge":"State updates may be batched. Use a functional update when the next value depends on the previous value."}},{"number":187,"id":"hub-react-07","sourceLabel":"H07","text":"Provide a theme through React context.","details":{"purpose":"Share a value across a component subtree without passing it through every intermediate component.","explanation":"createContext defines the context. The Provider supplies the value to descendants, and useContext reads the nearest provider value. A value change rerenders consumers that use it.","sample":"Theme value: dark.","code":"const ThemeContext = createContext('light');\n\nfunction App() {\n  return <ThemeContext.Provider value=\"dark\">\n    <Toolbar />\n  </ThemeContext.Provider>;\n}\n\nfunction Toolbar() {\n  const theme = useContext(ThemeContext);\n  return <div data-theme={theme}>Toolbar</div>;\n}","result":"Toolbar receives data-theme=\"dark\".","edge":"Context is useful for shared values, but frequently changing broad context can rerender many consumers. Split contexts or use a state library when appropriate."}}]},{"title":"React Component Architecture & Design Patterns","questions":[{"number":41,"id":"question-041","text":"How do you design reusable enterprise UI components?"},{"number":42,"id":"question-042","text":"What is the difference between container and presentational components?"},{"number":43,"id":"question-043","text":"Explain compound component patterns."},{"number":44,"id":"question-044","text":"Explain controlled and uncontrolled components."},{"number":45,"id":"question-045","text":"How do you design component APIs that remain maintainable?"},{"number":46,"id":"question-046","text":"How do you handle component composition?"},{"number":47,"id":"question-047","text":"What are render props, and when would you use them?"},{"number":48,"id":"question-048","text":"What are Higher-Order Components, and are they still relevant?"},{"number":49,"id":"question-049","text":"How do you avoid over-engineering reusable components?"},{"number":50,"id":"question-050","text":"How would you design a reusable enterprise table component?"},{"number":183,"id":"hub-react-03","sourceLabel":"H03","text":"Render a reusable Card with children.","details":{"purpose":"Compose UI while keeping layout and content responsibilities separate.","explanation":"The children prop contains the JSX nested between Card tags. This lets Card own its container styling while callers supply different content.","sample":"Caller passes a title and a paragraph as children.","code":"function Card({ title, children }) {\n  return (\n    <section className=\"card\">\n      <h2>{title}</h2>\n      <div>{children}</div>\n    </section>\n  );\n}\n\n<Card title=\"Profile\"><p>Account details</p></Card>","result":"Renders a Profile section with Account details inside.","edge":"Props are read-only inputs. Avoid cloning arbitrary children unless the component needs to transform them."}}]},{"title":"TypeScript & React","questions":[{"number":51,"id":"question-051","text":"How do you design strongly typed React component APIs?"},{"number":52,"id":"question-052","text":"How do you use generics in React components?"},{"number":53,"id":"question-053","text":"How do you type reusable table components?"},{"number":54,"id":"question-054","text":"How do you type custom Hooks?"},{"number":55,"id":"question-055","text":"How do you handle discriminated unions in component props?"},{"number":56,"id":"question-056","text":"How do you design type-safe event handlers?"},{"number":57,"id":"question-057","text":"How do you avoid excessive type complexity in a React application?"},{"number":58,"id":"question-058","text":"How do you define types for API response models?"},{"number":59,"id":"question-059","text":"How do you handle optional and conditional props?"},{"number":60,"id":"question-060","text":"How do you design a scalable TypeScript architecture for React?"}]},{"title":"Routing & Navigation","questions":[{"number":61,"id":"question-061","text":"How would you design routing for a large enterprise application?"},{"number":62,"id":"question-062","text":"How do you implement nested routes?"},{"number":63,"id":"question-063","text":"How do you handle route-level code splitting?"},{"number":64,"id":"question-064","text":"How do you implement protected routes?"},{"number":65,"id":"question-065","text":"How do you manage role-based navigation?"},{"number":66,"id":"question-066","text":"How do you handle dynamic routing?"},{"number":67,"id":"question-067","text":"How do you implement route-based authorization?"},{"number":68,"id":"question-068","text":"How do you handle deep links?"},{"number":69,"id":"question-069","text":"How do you design navigation across feature modules?"},{"number":70,"id":"question-070","text":"How do you handle routing in a micro frontend architecture?"}]},{"title":"API & Backend Integration","questions":[{"number":71,"id":"question-071","text":"How would you design an API integration architecture for React?"},{"number":72,"id":"question-072","text":"How do you centralize HTTP communication?"},{"number":73,"id":"question-073","text":"How do you handle API errors consistently?"},{"number":74,"id":"question-074","text":"How do you implement request cancellation?"},{"number":75,"id":"question-075","text":"How do you handle concurrent API requests?"},{"number":76,"id":"question-076","text":"How do you manage loading, error, and success states?"},{"number":77,"id":"question-077","text":"How do you prevent duplicate API requests?"},{"number":78,"id":"question-078","text":"How do you handle API retries?"},{"number":79,"id":"question-079","text":"How do you design API abstraction layers?"},{"number":80,"id":"question-080","text":"How do you handle API versioning from the frontend?"}]},{"title":"Security","questions":[{"number":81,"id":"question-081","text":"What are the major security risks in React applications?"},{"number":82,"id":"question-082","text":"How do you prevent Cross-Site Scripting (XSS)?"},{"number":83,"id":"question-083","text":"What are the risks associated with dangerouslySetInnerHTML?"},{"number":84,"id":"question-084","text":"How do you implement authentication in React?"},{"number":85,"id":"question-085","text":"How do you handle JWT securely?"},{"number":86,"id":"question-086","text":"What are the differences between localStorage, sessionStorage, and HttpOnly cookies?"},{"number":87,"id":"question-087","text":"How do you handle authorization at the UI level?"},{"number":88,"id":"question-088","text":"Why should frontend authorization not be considered sufficient?"},{"number":89,"id":"question-089","text":"How do you prevent sensitive information from being exposed?"},{"number":90,"id":"question-090","text":"How would you design secure frontend architecture?"}]},{"title":"Forms & Validation Architecture","questions":[{"number":91,"id":"question-091","text":"How would you design an enterprise form architecture?"},{"number":92,"id":"question-092","text":"How do you handle complex forms with hundreds of fields?"},{"number":93,"id":"question-093","text":"How do you manage dynamic forms?"},{"number":94,"id":"question-094","text":"How do you design reusable form controls?"},{"number":95,"id":"question-095","text":"How do you implement field-level and form-level validation?"},{"number":96,"id":"question-096","text":"How do you handle cross-field validation?"},{"number":97,"id":"question-097","text":"How do you optimize form performance?"},{"number":98,"id":"question-098","text":"How do you handle server-side validation errors?"},{"number":99,"id":"question-099","text":"How do you design form state architecture without external form libraries?"},{"number":100,"id":"question-100","text":"How do you handle multi-step forms and draft persistence?"},{"number":185,"id":"hub-react-05","sourceLabel":"H05","text":"Create a controlled text input.","details":{"purpose":"Keep form value in React state and make the UI reflect that state.","explanation":"The value prop comes from state, and onChange updates it from the input event. React is the source of truth for the field value. The submit handler can then use the current state.","sample":"User types 'Sam' and submits the form.","code":"function NameForm() {\n  const [name, setName] = useState('');\n  function submit(event) {\n    event.preventDefault();\n    console.log(name);\n  }\n  return <form onSubmit={submit}>\n    <input value={name} onChange={e => setName(e.target.value)} />\n    <button type=\"submit\">Save</button>\n  </form>;\n}","result":"Submitting after typing Sam logs Sam and avoids a page reload.","edge":"A controlled input should update its value synchronously in onChange. Use defaultValue for an uncontrolled input instead."}}]},{"title":"Design Systems & UI Architecture","questions":[{"number":101,"id":"question-101","text":"How would you design an enterprise design system using React?"},{"number":102,"id":"question-102","text":"How do you manage design tokens?"},{"number":103,"id":"question-103","text":"How do you implement light and dark themes?"},{"number":104,"id":"question-104","text":"How do you build a reusable component library?"},{"number":105,"id":"question-105","text":"How do you manage component versioning?"},{"number":106,"id":"question-106","text":"How do you maintain backward compatibility?"},{"number":107,"id":"question-107","text":"How do you enforce UI consistency across multiple applications?"},{"number":108,"id":"question-108","text":"How do you design accessibility into a component library?"},{"number":109,"id":"question-109","text":"How do you manage CSS architecture at enterprise scale?"},{"number":110,"id":"question-110","text":"How would you establish governance for a shared UI platform?"}]},{"title":"Micro Frontends","questions":[{"number":111,"id":"question-111","text":"What are micro frontends, and when should they be used?"},{"number":112,"id":"question-112","text":"What are the trade-offs of micro frontend architecture?"},{"number":113,"id":"question-113","text":"How would you implement micro frontends using Module Federation?"},{"number":114,"id":"question-114","text":"How do you share dependencies between micro frontends?"},{"number":115,"id":"question-115","text":"How do you avoid duplicate React instances?"},{"number":116,"id":"question-116","text":"How do micro frontends communicate?"},{"number":117,"id":"question-117","text":"How do you manage authentication across micro frontends?"},{"number":118,"id":"question-118","text":"How do you implement independent deployment?"},{"number":119,"id":"question-119","text":"How do you handle shared design systems in micro frontends?"},{"number":120,"id":"question-120","text":"How do you avoid turning micro frontends into distributed monoliths?"}]},{"title":"Testing Architecture","questions":[{"number":121,"id":"question-121","text":"How would you design a testing strategy for an enterprise React application?"},{"number":122,"id":"question-122","text":"What should be covered by unit, integration, and E2E tests?"},{"number":123,"id":"question-123","text":"How do you test custom Hooks?"},{"number":124,"id":"question-124","text":"How do you test complex component interactions?"},{"number":125,"id":"question-125","text":"How do you test API integrations?"},{"number":126,"id":"question-126","text":"How do you handle mocking?"},{"number":127,"id":"question-127","text":"How do you test accessibility?"},{"number":128,"id":"question-128","text":"How do you reduce flaky frontend tests?"},{"number":129,"id":"question-129","text":"How do you establish test coverage standards?"},{"number":130,"id":"question-130","text":"How would you integrate frontend tests into CI/CD?"}]},{"title":"Build, Deployment & DevOps","questions":[{"number":131,"id":"question-131","text":"How do you optimize a React production build?"},{"number":132,"id":"question-132","text":"How do you implement code splitting?"},{"number":133,"id":"question-133","text":"How do you configure Vite for enterprise applications?"},{"number":134,"id":"question-134","text":"How do you manage environment-specific configurations?"},{"number":135,"id":"question-135","text":"How do you deploy React applications using Docker and Nginx?"},{"number":136,"id":"question-136","text":"How do you handle cache invalidation?"},{"number":137,"id":"question-137","text":"How do you manage frontend release strategies?"},{"number":138,"id":"question-138","text":"How do you implement rollback strategies?"},{"number":139,"id":"question-139","text":"How do you monitor frontend production issues?"},{"number":140,"id":"question-140","text":"How do you manage CI/CD pipelines for React applications?"}]},{"title":"SSR, SEO & Modern React","questions":[{"number":141,"id":"question-141","text":"What is Server-Side Rendering?"},{"number":142,"id":"question-142","text":"What is the difference between SSR, CSR, SSG, and ISR?"},{"number":143,"id":"question-143","text":"What are the advantages and disadvantages of SSR?"},{"number":144,"id":"question-144","text":"How does hydration work?"},{"number":145,"id":"question-145","text":"What are hydration mismatches?"},{"number":146,"id":"question-146","text":"How do you improve SEO in React applications?"},{"number":147,"id":"question-147","text":"When would you choose a framework over plain React + Vite?"},{"number":148,"id":"question-148","text":"What is React Suspense?"},{"number":149,"id":"question-149","text":"How do you handle asynchronous rendering?"},{"number":150,"id":"question-150","text":"What architectural challenges arise with SSR?"}]},{"title":"Accessibility & UX Engineering","questions":[{"number":151,"id":"question-151","text":"How do you design accessibility into enterprise React applications?"},{"number":152,"id":"question-152","text":"What is WCAG?"},{"number":153,"id":"question-153","text":"How do you implement keyboard navigation?"},{"number":154,"id":"question-154","text":"How do you manage focus in modal dialogs?"},{"number":155,"id":"question-155","text":"How do you design accessible data tables?"},{"number":156,"id":"question-156","text":"How do you handle screen reader accessibility?"},{"number":157,"id":"question-157","text":"How do you test accessibility?"},{"number":158,"id":"question-158","text":"How do you implement accessible form validation?"},{"number":159,"id":"question-159","text":"How do you design accessible navigation?"},{"number":160,"id":"question-160","text":"How do you enforce accessibility standards across teams?"}]},{"title":"Enterprise Architecture & Leadership","questions":[{"number":161,"id":"question-161","text":"How do you define frontend architectural standards?"},{"number":162,"id":"question-162","text":"How do you evaluate technology choices?"},{"number":163,"id":"question-163","text":"How do you balance scalability and simplicity?"},{"number":164,"id":"question-164","text":"How do you handle technical debt?"},{"number":165,"id":"question-165","text":"How do you conduct frontend architecture reviews?"},{"number":166,"id":"question-166","text":"How do you guide multiple frontend teams?"},{"number":167,"id":"question-167","text":"How do you enforce coding standards without slowing development?"},{"number":168,"id":"question-168","text":"How do you mentor senior frontend engineers?"},{"number":169,"id":"question-169","text":"How do you handle disagreement over architectural decisions?"},{"number":170,"id":"question-170","text":"How do you measure frontend architecture quality?"}]},{"title":"Real-World UI Architect Scenarios","questions":[{"number":171,"id":"question-171","text":"How would you architect a banking application with 100+ screens?"},{"number":172,"id":"question-172","text":"How would you modernize a legacy Angular or jQuery application into React?"},{"number":173,"id":"question-173","text":"How would you architect an ERP application with multiple business modules?"},{"number":174,"id":"question-174","text":"How would you design a role-based enterprise dashboard?"},{"number":175,"id":"question-175","text":"How would you handle a React application that is becoming slow as it grows?"},{"number":176,"id":"question-176","text":"How would you migrate a monolithic React application into feature-based architecture?"},{"number":177,"id":"question-177","text":"How would you design a multi-tenant frontend application?"},{"number":178,"id":"question-178","text":"How would you build an enterprise application supporting 10,000+ concurrent users?"},{"number":179,"id":"question-179","text":"How would you architect a frontend platform used by multiple product teams?"},{"number":180,"id":"question-180","text":"How would you design a React application that must run for 10+ years and evolve continuously?"}]}];
+    const search = document.getElementById("search");
+    const tree = document.getElementById("tree");
+    const sections = document.getElementById("sections");
+    const normalize = value => String(value).toLocaleLowerCase();
+    const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+
+    function render() {
+      const term = normalize(search.value.trim());
+      const available = guides.map((guide, index) => {
+        const questions = questionSets[index].questions;
+        const matchingQuestions = questions.filter(question =>
+          !term || normalize(question.text).includes(term)
+        );
+        const guideMatch = !term || [
+          guide.title, guide.summary, guide.explanation, guide.realtime,
+          guide.use, guide.caution, ...questions.map(question => question.text)
+        ].some(value => normalize(value).includes(term));
+        return { guide, index, questions, matchingQuestions, visible: guideMatch };
+      }).filter(item => item.visible);
+
+      tree.innerHTML = available.map(item => {
+        const questionNodes = item.matchingQuestions.map(question =>
+          `<button class="tree-question" type="button" data-target="${question.id}">${escapeHtml(question.sourceLabel || String(question.number).padStart(3, "0"))} · ${escapeHtml(question.text)}</button>`
+        ).join("");
+        return `<details class="tree-group"${term ? " open" : ""}>
+          <summary><span>${escapeHtml(item.guide.title)}</span><span class="topic-count">${item.matchingQuestions.length}/${item.questions.length}</span></summary>
+          <div class="tree-children">
+            <button type="button" class="tree-topic" data-topic="${item.index}">Topic summary and example</button>
+            ${questionNodes}
+          </div>
+        </details>`;
+      }).join("") || '<div class="empty">No topics or questions match your search.</div>';
+
+      sections.innerHTML = available.map(item => {
+        const g = item.guide;
+        const questions = item.matchingQuestions.map(q => {
+          const label = q.sourceLabel || `Q${String(q.number).padStart(3, "0")}`;
+          const sourceDetails = q.details ? `<details class="source-detail">
+            <summary>Existing hub explanation, example, result, and edge cases</summary>
+            <p><strong>Purpose:</strong> ${escapeHtml(q.details.purpose)}</p>
+            <p><strong>Explanation:</strong> ${escapeHtml(q.details.explanation)}</p>
+            <p><strong>Sample/context:</strong> ${escapeHtml(q.details.sample)}</p>
+            <pre><code>${escapeHtml(q.details.code)}</code></pre>
+            <p><strong>Expected result:</strong> ${escapeHtml(q.details.result)}</p>
+            <p><strong>Assumptions and edge cases:</strong> ${escapeHtml(q.details.edge)}</p>
+          </details>` : "";
+          return `<li id="${q.id}"><span class="question-number">${escapeHtml(label)}</span>${escapeHtml(q.text)}${sourceDetails}</li>`;
+        }).join("");
+        return `<section class="topic-section" id="topic-${item.index}">
+          <header class="topic-heading">
+            <div>
+              <div class="eyebrow">Topic ${String(item.index + 1).padStart(2, "0")} · Real-world architecture</div>
+              <h2>${escapeHtml(g.title)}</h2>
+              <p>${escapeHtml(g.summary)}</p>
+            </div>
+            <span class="count-badge">${item.questions.length} questions</span>
+          </header>
+          <div class="content-grid">
+            <section class="content-box">
+              <h3>Detailed explanation</h3>
+              <p>${escapeHtml(g.explanation)}</p>
+              <span class="use-label">Where this is used in real applications</span>
+              <p>${escapeHtml(g.realtime)}</p>
+            </section>
+            <section class="content-box">
+              <h3>Practical React example</h3>
+              <p class="example-intro">Illustrative snippet · adapt dependencies, contracts, and behavior to the application.</p>
+              <pre><code>${escapeHtml(g.code)}</code></pre>
+              <div class="notes"><strong>Usage:</strong> ${escapeHtml(g.use)}<br><br><strong>Architect note:</strong> ${escapeHtml(g.caution)}</div>
+            </section>
+          </div>
+          <details class="question-list"${term ? " open" : ""}>
+            <summary>Original interview questions · ${item.questions.length}${term && item.matchingQuestions.length !== item.questions.length ? ` · ${item.matchingQuestions.length} match search` : ""}</summary>
+            <ol class="question-items">${questions}</ol>
+          </details>
+        </section>`;
+      }).join("") || '<div class="empty">No topic content matches your search.</div>';
+      document.getElementById("navMeta").textContent = term
+        ? `${available.length} matching topics · ${available.reduce((total, item) => total + item.matchingQuestions.length, 0)} matching questions`
+        : `${guides.length} topics · ${questionSets.reduce((total, set) => total + set.questions.length, 0)} questions`;
+      document.getElementById("topicCount").textContent = guides.length;
+      document.getElementById("questionCount").textContent = questionSets.reduce((total, set) => total + set.questions.length, 0);
+      document.getElementById("sideCounts").textContent = `${guides.length} topics · ${questionSets.reduce((total, set) => total + set.questions.length, 0)} questions`;
+      tree.querySelectorAll("[data-topic]").forEach(button => button.addEventListener("click", () => {
+        document.getElementById(`topic-${button.dataset.topic}`)?.scrollIntoView({ behavior: "smooth" });
+      }));
+      tree.querySelectorAll("[data-target]").forEach(button => button.addEventListener("click", () => {
+        const target = document.getElementById(button.dataset.target);
+        const details = target?.closest(".question-list");
+        if (details) details.open = true;
+        target?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }));
+    }
+
+    document.getElementById("expandAll").addEventListener("click", () =>
+      tree.querySelectorAll(".tree-group").forEach(group => { group.open = true; })
+    );
+    document.getElementById("collapseAll").addEventListener("click", () =>
+      tree.querySelectorAll(".tree-group").forEach(group => { group.open = false; })
+    );
+    document.getElementById("mobileTopics").addEventListener("click", event => {
+      const open = tree.classList.toggle("open");
+      event.currentTarget.setAttribute("aria-expanded", String(open));
+    });
+    search.addEventListener("input", render);
+    render();
+  </script>
+</body>
+</html>
