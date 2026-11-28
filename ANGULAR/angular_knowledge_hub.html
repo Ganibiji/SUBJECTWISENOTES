@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fb">
+  <title>Angular Knowledge Hub</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #242424;
+      --muted: #616161;
+      --line: #d1d1d1;
+      --brand: #0f6cbd;
+      --brand-hover: #115ea3;
+      --surface: #fff;
+      --canvas: #f5f8fb;
+      --green: #21a366;
+      --orange: #c56a16;
+      --font: "Segoe UI Variable", "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { font-family: var(--font); scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font-size: 14px; line-height: 1.5; }
+    button, input { font: inherit; }
+    button:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
+      outline: 2px solid var(--brand); outline-offset: 2px;
+    }
+    .sidebar {
+      position: fixed; inset: 0 auto 0 0; z-index: 3; width: 270px; padding: 20px 14px;
+      overflow: auto; background: var(--surface); border-right: 1px solid #e1e6ee;
+    }
+    .brand { color: var(--brand); font-size: 19px; font-weight: 650; letter-spacing: -.2px; }
+    .subbrand { color: var(--muted); font-size: 12px; margin: 2px 0 12px; }
+    .search { width: 100%; height: 38px; padding: 8px 11px; border: 1px solid #8a8886; border-radius: 4px; background: #fff; }
+    .search:hover { border-color: #323130; }
+    .mobile-topics { display: none; width: 100%; min-height: 34px; margin: 8px 0; text-align: left; }
+    .nav-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; }
+    .nav-tools button, .topic-all, .topic-button, .back, .view-btn {
+      min-height: 32px; border: 1px solid var(--line); border-radius: 4px; background: #fff;
+      color: #242424; cursor: pointer; font-weight: 600;
+    }
+    .nav-tools button { font-size: 11px; }
+    button:hover { border-color: #bdbdbd; background: #f5f5f5; }
+    button:active { background: #ebebeb; }
+    .topic-all { width: 100%; margin: 0 0 8px; padding: 7px 9px; color: #fff; background: var(--brand); border-color: var(--brand); text-align: left; }
+    .topic-all:hover { color: #fff; background: var(--brand-hover); border-color: var(--brand-hover); }
+    .topic-group { margin: 3px 0; }
+    .topic-group summary { padding: 7px 6px; border-radius: 4px; cursor: pointer; color: #424242; font-size: 12px; font-weight: 600; list-style: none; }
+    .topic-group summary::-webkit-details-marker { display: none; }
+    .topic-group summary::before { content: "▸"; display: inline-block; width: 15px; color: #616161; }
+    .topic-group[open] summary::before { content: "▾"; }
+    .topic-group summary:hover, .topic-button:hover { background: #f5f5f5; }
+    .topic-items { padding-left: 8px; }
+    .topic-button { display: block; width: 100%; min-height: 30px; padding: 6px 8px; border: 0; text-align: left; font-size: 11px; font-weight: 400; line-height: 1.35; }
+    .topic-button::before { content: "•"; margin-right: 7px; color: #8a8886; }
+    main { max-width: 1800px; margin-left: 270px; padding: 26px 28px; }
+    .hero {
+      display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 135px;
+      margin-bottom: 20px; padding: 23px 26px; border: 1px solid #c8dff1; border-radius: 8px;
+      background: linear-gradient(110deg, #f0f7fc 0%, #f8fbfd 62%, #e8f3fa 100%);
+    }
+    .eyebrow { color: var(--brand); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    h1 { margin: 4px 0 5px; font-size: 27px; font-weight: 600; letter-spacing: -.4px; line-height: 1.25; }
+    .hero p { max-width: 720px; margin: 0; color: #424242; }
+    .stats { display: flex; gap: 9px; }
+    .stat { min-width: 100px; padding: 10px 13px; border: 1px solid #d6e5f0; border-radius: 6px; background: rgba(255,255,255,.82); }
+    .stat strong { display: block; color: var(--brand); font-size: 20px; font-weight: 600; }
+    .stat span { color: var(--muted); font-size: 11px; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 16px 0 12px; }
+    .toolbar h2 { margin: 0; font-size: 18px; font-weight: 600; }
+    .toolbar-right { display: flex; align-items: center; gap: 10px; }
+    .count { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .view-toggle { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+    .view-btn { display: grid; width: 34px; min-height: 31px; place-items: center; border: 0; border-radius: 3px; color: #424242; }
+    .view-btn.active { color: var(--brand); background: #e8f3fc; }
+    .view-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .level-panel { margin: 0 0 22px; padding: 17px 17px 15px; border: 1px solid #b9d9c0; border-radius: 14px; background: #f1fbf4; }
+    .level-panel.intermediate { border-color: #bfd2ed; background: #f2f7fd; }
+    .level-panel.advanced { border-color: #e5d0b6; background: #fff8f0; }
+    .level-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 12px; padding: 0 0 10px; border-bottom: 1px solid #e2ece4; }
+    .intermediate .level-heading { border-color: #e3eaf3; }
+    .advanced .level-heading { border-color: #f0e5d9; }
+    .level-heading h2 { margin: 0; font-size: 16px; font-weight: 650; }
+    .level-heading small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .level-count { flex: 0 0 auto; padding: 4px 11px; border: 1px solid #dce5f2; border-radius: 99px; background: #fff; color: #424242; font-size: 11px; font-weight: 600; }
+    .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
+    .question-card {
+      display: flex; min-height: 154px; flex-direction: column; padding: 14px 14px 11px;
+      border: 1px solid #dde4ec; border-left: 5px solid var(--green); border-radius: 12px;
+      background: #fff; box-shadow: 0 1px 2px rgba(31,55,89,.04); cursor: pointer; text-align: left;
+    }
+    .intermediate .question-card { border-left-color: #3978db; }
+    .advanced .question-card { border-left-color: var(--orange); }
+    .question-card:hover { border-top-color: #aab8ca; border-right-color: #aab8ca; border-bottom-color: #aab8ca; box-shadow: 0 7px 18px rgba(36,60,94,.10); transform: translateY(-1px); }
+    .card-top { display: flex; justify-content: space-between; color: #616161; font-size: 10px; font-weight: 700; letter-spacing: .25px; text-transform: uppercase; }
+    .card-dot { width: 7px; height: 7px; margin-top: 3px; border-radius: 50%; background: var(--green); }
+    .intermediate .card-dot { background: #3978db; }
+    .advanced .card-dot { background: var(--orange); }
+    .question-card h3 { margin: 9px 0 14px; color: #242424; font-size: 14px; font-weight: 600; line-height: 1.45; }
+    .card-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; }
+    .topic-pill { overflow: hidden; max-width: 72%; padding: 4px 8px; border: 1px solid #e1dfdd; border-radius: 99px; background: #f5f5f5; color: #424242; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .open-label { color: var(--brand); font-size: 11px; white-space: nowrap; }
+    .cards.list-view { display: flex; flex-direction: column; gap: 7px; }
+    .cards.list-view .question-card { display: grid; min-height: 64px; grid-template-columns: 90px minmax(180px, 1fr) minmax(110px, 190px) 60px; align-items: center; gap: 12px; padding: 10px 13px; }
+    .cards.list-view .question-card h3 { margin: 0; }
+    .cards.list-view .card-bottom { display: contents; }
+    .cards.list-view .topic-pill { max-width: 100%; }
+    .detail { padding: 23px; border: 1px solid #d1d1d1; border-radius: 8px; background: #fff; }
+    .back { margin: 0 0 18px; padding: 6px 11px; }
+    .detail-section { margin: 22px 0; }
+    .detail-section h3 { margin: 0 0 9px; font-size: 16px; font-weight: 600; }
+    .detail-section p { margin: 0; color: #424242; line-height: 1.6; }
+    .detail-meta { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .sample-box { padding: 12px 14px; border: 1px solid #e1dfdd; border-radius: 6px; background: #faf9f8; color: #424242; white-space: pre-wrap; font: 13px/1.6 Consolas, monospace; }
+    pre { overflow: auto; margin: 0; padding: 15px; border-radius: 6px; background: #1b1a19; color: #f3f2f1; font: 13px/1.65 Consolas, "Cascadia Code", monospace; }
+    code { font-family: Consolas, "Cascadia Code", monospace; }
+    .result-note { margin: 7px 0 0; color: var(--muted); font-size: 11px; }
+    .empty { padding: 26px; border: 1px dashed #c8c6c4; border-radius: 8px; color: var(--muted); text-align: center; }
+    @media (min-width: 1700px) { .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+    @media (max-width: 1300px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 1000px) {
+      main { padding: 20px; }
+      .hero { padding: 19px; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .sidebar { position: relative; inset: auto; width: auto; max-height: none; padding: 12px 14px; border-right: 0; border-bottom: 1px solid #d1d1d1; }
+      .mobile-topics { display: block; }
+      .nav-content { display: none; max-height: 190px; overflow: auto; }
+      .nav-content.open { display: block; }
+      main { margin: 0; padding: 16px 14px; }
+      .hero { display: block; min-height: 0; }
+      .stats { margin-top: 14px; }
+      .stat { flex: 1; }
+    }
+    @media (max-width: 520px) {
+      .cards { grid-template-columns: 1fr; }
+      .toolbar { align-items: flex-start; }
+      .toolbar h2 { font-size: 16px; }
+      .toolbar-right { gap: 6px; }
+      .level-panel { padding: 13px 12px; }
+      .level-heading h2 { font-size: 15px; }
+      .cards.list-view .question-card { grid-template-columns: 74px 1fr; gap: 7px 10px; }
+      .cards.list-view .topic-pill { grid-column: 2; justify-self: start; }
+      .cards.list-view .open-label { grid-column: 1 / -1; justify-self: end; }
+      .detail { padding: 17px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">Angular Knowledge Hub</div>
+    <div class="subbrand"><span id="sidebarCount">0</span> Angular interview questions</div>
+    <input id="search" class="search" type="search" placeholder="Search questions or code" aria-label="Search questions or code">
+    <button class="mobile-topics" onclick="toggleTopics()">Browse topics</button>
+    <nav id="navContent" class="nav-content" aria-label="Question topics"></nav>
+  </aside>
+  <main>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Angular · TypeScript application framework</div>
+        <h1>Learn Angular. Build structured web applications.</h1>
+        <p>Practice components, templates, dependency injection, forms, routing, signals, and RxJS.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong id="totalCount">0</strong><span>questions</span></div>
+        <div class="stat"><strong>3</strong><span>learning levels</span></div>
+      </div>
+    </section>
+    <div id="listView">
+      <div class="toolbar">
+        <h2>All Angular questions</h2>
+        <div class="toolbar-right">
+          <span id="resultCount" class="count"></span>
+          <div class="view-toggle" role="group" aria-label="Question view">
+            <button id="cardView" class="view-btn active" title="Card view" aria-label="Card view" onclick="setView('card')">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
+            </button>
+            <button id="listViewButton" class="view-btn" title="List view" aria-label="List view" onclick="setView('list')">
+              <svg viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13"/><circle cx="4" cy="5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="19" r="1"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="questionSections"></div>
+    </div>
+    <article id="detail" class="detail" hidden></article>
+  </main>
+  <script>
+    const questions = [{"id":"angular-01","n":1,"level":"Beginner","topic":"Components and templates","title":"Create a standalone component with a bound title.","purpose":"Define a component and render its class data in a template.","explanation":"Component metadata declares the selector and inline template. The interpolation expression reads title from the component instance when Angular renders it.","sample":"The component title is 'Welcome'.","code":"@Component({\n  selector: 'app-welcome',\n  standalone: true,\n  template: '\u003ch1>{{ title }}\u003c/h1>'\n})\nexport class WelcomeComponent {\n  title = 'Welcome';\n}","result":"The component renders an h1 containing Welcome.","edge":"Standalone components are supported in modern Angular. Import other components or directives in the component metadata when its template uses them."},{"id":"angular-02","n":2,"level":"Beginner","topic":"Template binding","title":"Bind a button click to a component method.","purpose":"Connect template events to component behavior.","explanation":"The event binding listens for click and invokes save(). Angular evaluates the binding in the component context. Property interpolation displays the current status string.","sample":"Click Save once.","code":"@Component({\n  selector: 'app-save',\n  standalone: true,\n  template: '\u003cbutton (click)=\"save()\">Save\u003c/button>\u003cp>{{ status }}\u003c/p>'\n})\nexport class SaveComponent {\n  status = 'Not saved';\n  save() { this.status = 'Saved'; }\n}","result":"After clicking, the paragraph displays Saved.","edge":"Avoid doing expensive work directly in template expressions; those expressions may be evaluated during change detection."},{"id":"angular-03","n":3,"level":"Beginner","topic":"Dependency injection","title":"Inject a service through a component constructor.","purpose":"Delegate data or business logic to an injectable service.","explanation":"@Injectable marks the class for Angular's dependency injection system. providedIn: 'root' registers a shared application-level provider. The component asks for the service through its constructor.","sample":"ProfileService.getName() returns 'Rae'.","code":"@Injectable({ providedIn: 'root' })\nexport class ProfileService {\n  getName() { return 'Rae'; }\n}\n\n@Component({ selector: 'app-profile', standalone: true,\n  template: '\u003cp>{{ name }}\u003c/p>' })\nexport class ProfileComponent {\n  name: string;\n  constructor(profile: ProfileService) {\n    this.name = profile.getName();\n  }\n}","result":"The profile component renders Rae.","edge":"Provider scope affects instance lifetime. A component-level provider creates a different instance from the root provider."},{"id":"angular-04","n":4,"level":"Intermediate","topic":"Signals","title":"Use a writable signal for reactive component state.","purpose":"Represent a value whose reads and updates are tracked by Angular.","explanation":"signal creates a writable signal. Read the value by calling it as a function; update it with set or update. Angular tracks the read in the template and refreshes the dependent view when it changes.","sample":"Initial count 0; press + once.","code":"@Component({ selector: 'app-counter', standalone: true,\n  template: '\u003cbutton (click)=\"count.update(n => n + 1)\">{{ count() }}\u003c/button>' })\nexport class CounterComponent {\n  count = signal(0);\n}","result":"The button begins at 0 and displays 1 after one click.","edge":"Signals are available in modern Angular versions. Do not mutate objects stored in a signal in place if consumers need to observe a changed value; set a new value."},{"id":"angular-05","n":5,"level":"Intermediate","topic":"Reactive forms","title":"Build a reactive form with a required field.","purpose":"Define form state and validation rules in the component class.","explanation":"FormControl stores the value and validation state. FormGroup combines controls. Validators.required marks the field invalid while empty, and the template binds the form state to the input.","sample":"Form field username is initially empty.","code":"@Component({\n  selector: 'app-login', standalone: true,\n  imports: [ReactiveFormsModule],\n  template: '\u003cform [formGroup]=\"form\">\u003cinput formControlName=\"username\">\u003csmall [hidden]=\"form.controls.username.valid\">Required\u003c/small>\u003c/form>'\n})\nexport class LoginComponent {\n  form = new FormGroup({\n    username: new FormControl('', { nonNullable: true, validators: Validators.required })\n  });\n}","result":"An empty username control is invalid and displays Required; entering a value makes it valid.","edge":"Import FormGroup, FormControl, Validators, and ReactiveFormsModule from @angular/forms. Add touch/submission state if the message should appear only after user interaction."},{"id":"angular-06","n":6,"level":"Intermediate","topic":"RxJS and HTTP","title":"Load data with HttpClient and display the response stream.","purpose":"Use Angular's HTTP service to make a request and expose its result as an Observable.","explanation":"HttpClient.get returns an Observable that emits the parsed response. AsyncPipe subscribes when the view is rendered and unsubscribes when the view is destroyed. Provide HttpClient with provideHttpClient in application configuration.","sample":"GET /api/items returns [{id: 1, name: 'Book'}].","code":"@Component({ selector: 'app-items', standalone: true,\n  imports: [AsyncPipe],\n  template: '\u003cpre>{{ items$ | async | json }}\u003c/pre>' })\nexport class ItemsComponent {\n  items$ = inject(HttpClient).get\u003cItem[]>('/api/items');\n}\n\n// Application providers:\nprovideHttpClient()","result":"The template displays the response after the request succeeds.","edge":"Handle HTTP errors and loading states. AsyncPipe handles subscription cleanup, but a manual subscribe requires explicit lifecycle management when necessary."},{"id":"angular-07","n":7,"level":"Advanced","topic":"Routing","title":"Configure a route to render a standalone page component.","purpose":"Map a URL path to a component in the Angular router.","explanation":"Routes pairs a path with a component. provideRouter registers the route configuration, and RouterOutlet renders the active route. RouterLink creates a client-side navigation link.","sample":"URL /about should display AboutComponent.","code":"export const routes: Routes = [\n  { path: 'about', component: AboutComponent },\n  { path: '', redirectTo: 'about', pathMatch: 'full' }\n];\n\nbootstrapApplication(AppComponent, {\n  providers: [provideRouter(routes)]\n});\n\n// App template: \u003crouter-outlet />","result":"Navigating to /about renders AboutComponent in the router outlet.","edge":"The server must be configured to serve the application entry point for client-side routes. Add guards or resolvers when access or data loading requires them."},{"id":"angular-08","n":8,"level":"Advanced","topic":"Observable cancellation","title":"Cancel stale search requests with switchMap.","purpose":"Ensure only the latest search term drives the displayed result.","explanation":"valueChanges emits each input value. switchMap unsubscribes from the prior inner Observable when a new term arrives; HttpClient aborts the underlying request on unsubscription. debounceTime and distinctUntilChanged reduce unnecessary requests.","sample":"Search emits 'an' then 'angular'; only the latest request result is used.","code":"results$ = this.search.valueChanges.pipe(\n  debounceTime(250),\n  distinctUntilChanged(),\n  switchMap(term => this.http.get\u003cResult[]>('/api/search', {\n    params: { q: term ?? '' }\n  }))\n);","result":"After the debounce period, the UI receives results for the latest term.","edge":"switchMap is suitable when prior results are obsolete. Use concatMap or mergeMap when every request must be processed."}];
+
+    const levelInfo = [{"name":"Beginner","className":"beginner","icon":"🌱","summary":"Components, templates, and data binding."},{"name":"Intermediate","className":"intermediate","icon":"🧩","summary":"Services, forms, routing, and reactive streams."},{"name":"Advanced","className":"advanced","icon":"🚀","summary":"Signals, change detection, and application design."}];
+    let viewMode = "card";
+    let activeQuestion = null;
+    const nav = document.getElementById("navContent");
+    const search = document.getElementById("search");
+
+    function escapeHtml(value) {
+      return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function renderNav(items) {
+      const groups = new Map();
+      items.forEach((question) => {
+        if (!groups.has(question.topic)) groups.set(question.topic, []);
+        groups.get(question.topic).push(question);
+      });
+      nav.innerHTML =
+        '<button class="topic-all" onclick="showAll()">All questions (' + items.length + ')</button>' +
+        '<div class="nav-tools"><button onclick="setTopics(true)">Expand all</button><button onclick="setTopics(false)">Collapse all</button></div>' +
+        [...groups.entries()].map(([topic, group]) =>
+          '<details class="topic-group"><summary>' + escapeHtml(topic) + ' (' + group.length + ')</summary><div class="topic-items">' +
+          group.map((question) => '<button class="topic-button" onclick="openQuestion(\'' + question.id + '\')">' + String(question.n).padStart(3, "0") + ' · ' + escapeHtml(question.title) + '</button>').join("") +
+          '</div></details>'
+        ).join("");
+    }
+
+    function renderCards(items) {
+      const root = document.getElementById("questionSections");
+      root.innerHTML = levelInfo.map((level) => {
+        const group = items.filter((question) => question.level === level.name);
+        if (!group.length) return "";
+        return '<section class="level-panel ' + level.className + '" id="level-' + level.className + '">' +
+          '<header class="level-heading"><div><h2>' + level.icon + ' ' + level.name + '</h2><small>' + level.summary + '</small></div><span class="level-count">' + group.length + ' questions</span></header>' +
+          '<div class="cards ' + (viewMode === "list" ? "list-view" : "") + '">' +
+          group.map((question) =>
+            '<article class="question-card" role="button" tabindex="0" onclick="openQuestion(\'' + question.id + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openQuestion(\'' + question.id + '\')}">' +
+              '<div class="card-top"><span>Q' + String(question.n).padStart(3, "0") + '</span><i class="card-dot"></i></div>' +
+              '<h3>' + escapeHtml(question.title) + '</h3>' +
+              '<div class="card-bottom"><span class="topic-pill">' + escapeHtml(question.topic) + '</span><span class="open-label">Open →</span></div>' +
+            '</article>'
+          ).join("") + '</div></section>';
+      }).join("") || '<div class="empty">No questions match this search.</div>';
+    }
+
+    function filteredQuestions() {
+      const term = search.value.trim().toLowerCase();
+      return questions.filter((question) =>
+        !term || [question.title, question.topic, question.level, question.purpose, question.code].join(" ").toLowerCase().includes(term)
+      );
+    }
+
+    function render() {
+      if (activeQuestion) return;
+      const items = filteredQuestions();
+      renderCards(items);
+      renderNav(items);
+      document.getElementById("resultCount").textContent = items.length + " of " + questions.length + " questions";
+    }
+
+    function openQuestion(id) {
+      const question = questions.find((item) => item.id === id);
+      if (!question) return;
+      activeQuestion = id;
+      document.getElementById("listView").hidden = true;
+      const detail = document.getElementById("detail");
+      detail.hidden = false;
+      detail.innerHTML =
+        '<button class="back" onclick="showAll()">← All questions</button>' +
+        '<header><div class="eyebrow">' + escapeHtml(question.level) + ' · ' + escapeHtml(question.topic) + '</div><h1>' + escapeHtml(question.title) + '</h1></header>' +
+        '<section class="detail-section"><h3>Explanation</h3><p><b>Purpose:</b> ' + escapeHtml(question.purpose) + '</p><p style="margin-top:8px"><b>How it works:</b> ' + escapeHtml(question.explanation) + '</p></section>' +
+        '<section class="detail-section"><h3>Sample data / context</h3><div class="sample-box">' + escapeHtml(question.sample) + '</div></section>' +
+        '<section class="detail-section"><h3>Angular / TypeScript code</h3><pre><code>' + escapeHtml(question.code) + '</code></pre></section>' +
+        '<section class="detail-section"><h3>Expected output or effect</h3><div class="sample-box">' + escapeHtml(question.result) + '</div><p class="result-note">Examples are illustrative and have not been executed against your production systems.</p></section>' +
+        '<section class="detail-section"><h3>Assumptions and edge cases</h3><p>' + escapeHtml(question.edge) + '</p></section>';
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    function showAll() {
+      activeQuestion = null;
+      document.getElementById("detail").hidden = true;
+      document.getElementById("detail").innerHTML = "";
+      document.getElementById("listView").hidden = false;
+      render();
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    function setTopics(expanded) {
+      document.querySelectorAll(".topic-group").forEach((group) => { group.open = expanded; });
+    }
+
+    function toggleTopics() {
+      nav.classList.toggle("open");
+    }
+
+    function setView(mode) {
+      viewMode = mode;
+      document.getElementById("cardView").classList.toggle("active", mode === "card");
+      document.getElementById("listViewButton").classList.toggle("active", mode === "list");
+      render();
+    }
+
+    search.addEventListener("input", render);
+    document.getElementById("sidebarCount").textContent = questions.length;
+    document.getElementById("totalCount").textContent = questions.length;
+    render();
+  </script>
+</body>
+</html>

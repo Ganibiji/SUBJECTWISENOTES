@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fb">
+  <title>PL/SQL Knowledge Hub</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #242424;
+      --muted: #616161;
+      --line: #d1d1d1;
+      --brand: #0f6cbd;
+      --brand-hover: #115ea3;
+      --surface: #fff;
+      --canvas: #f5f8fb;
+      --green: #21a366;
+      --orange: #c56a16;
+      --font: "Segoe UI Variable", "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { font-family: var(--font); scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font-size: 14px; line-height: 1.5; }
+    button, input { font: inherit; }
+    button:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
+      outline: 2px solid var(--brand); outline-offset: 2px;
+    }
+    .sidebar {
+      position: fixed; inset: 0 auto 0 0; z-index: 3; width: 270px; padding: 20px 14px;
+      overflow: auto; background: var(--surface); border-right: 1px solid #e1e6ee;
+    }
+    .brand { color: var(--brand); font-size: 19px; font-weight: 650; letter-spacing: -.2px; }
+    .subbrand { color: var(--muted); font-size: 12px; margin: 2px 0 12px; }
+    .search { width: 100%; height: 38px; padding: 8px 11px; border: 1px solid #8a8886; border-radius: 4px; background: #fff; }
+    .search:hover { border-color: #323130; }
+    .mobile-topics { display: none; width: 100%; min-height: 34px; margin: 8px 0; text-align: left; }
+    .nav-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; }
+    .nav-tools button, .topic-all, .topic-button, .back, .view-btn {
+      min-height: 32px; border: 1px solid var(--line); border-radius: 4px; background: #fff;
+      color: #242424; cursor: pointer; font-weight: 600;
+    }
+    .nav-tools button { font-size: 11px; }
+    button:hover { border-color: #bdbdbd; background: #f5f5f5; }
+    button:active { background: #ebebeb; }
+    .topic-all { width: 100%; margin: 0 0 8px; padding: 7px 9px; color: #fff; background: var(--brand); border-color: var(--brand); text-align: left; }
+    .topic-all:hover { color: #fff; background: var(--brand-hover); border-color: var(--brand-hover); }
+    .topic-group { margin: 3px 0; }
+    .topic-group summary { padding: 7px 6px; border-radius: 4px; cursor: pointer; color: #424242; font-size: 12px; font-weight: 600; list-style: none; }
+    .topic-group summary::-webkit-details-marker { display: none; }
+    .topic-group summary::before { content: "▸"; display: inline-block; width: 15px; color: #616161; }
+    .topic-group[open] summary::before { content: "▾"; }
+    .topic-group summary:hover, .topic-button:hover { background: #f5f5f5; }
+    .topic-items { padding-left: 8px; }
+    .topic-button { display: block; width: 100%; min-height: 30px; padding: 6px 8px; border: 0; text-align: left; font-size: 11px; font-weight: 400; line-height: 1.35; }
+    .topic-button::before { content: "•"; margin-right: 7px; color: #8a8886; }
+    main { max-width: 1800px; margin-left: 270px; padding: 26px 28px; }
+    .hero {
+      display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 135px;
+      margin-bottom: 20px; padding: 23px 26px; border: 1px solid #c8dff1; border-radius: 8px;
+      background: linear-gradient(110deg, #f0f7fc 0%, #f8fbfd 62%, #e8f3fa 100%);
+    }
+    .eyebrow { color: var(--brand); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    h1 { margin: 4px 0 5px; font-size: 27px; font-weight: 600; letter-spacing: -.4px; line-height: 1.25; }
+    .hero p { max-width: 720px; margin: 0; color: #424242; }
+    .stats { display: flex; gap: 9px; }
+    .stat { min-width: 100px; padding: 10px 13px; border: 1px solid #d6e5f0; border-radius: 6px; background: rgba(255,255,255,.82); }
+    .stat strong { display: block; color: var(--brand); font-size: 20px; font-weight: 600; }
+    .stat span { color: var(--muted); font-size: 11px; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 16px 0 12px; }
+    .toolbar h2 { margin: 0; font-size: 18px; font-weight: 600; }
+    .toolbar-right { display: flex; align-items: center; gap: 10px; }
+    .count { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .view-toggle { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+    .view-btn { display: grid; width: 34px; min-height: 31px; place-items: center; border: 0; border-radius: 3px; color: #424242; }
+    .view-btn.active { color: var(--brand); background: #e8f3fc; }
+    .view-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .level-panel { margin: 0 0 22px; padding: 17px 17px 15px; border: 1px solid #b9d9c0; border-radius: 14px; background: #f1fbf4; }
+    .level-panel.intermediate { border-color: #bfd2ed; background: #f2f7fd; }
+    .level-panel.advanced { border-color: #e5d0b6; background: #fff8f0; }
+    .level-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 12px; padding: 0 0 10px; border-bottom: 1px solid #e2ece4; }
+    .intermediate .level-heading { border-color: #e3eaf3; }
+    .advanced .level-heading { border-color: #f0e5d9; }
+    .level-heading h2 { margin: 0; font-size: 16px; font-weight: 650; }
+    .level-heading small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .level-count { flex: 0 0 auto; padding: 4px 11px; border: 1px solid #dce5f2; border-radius: 99px; background: #fff; color: #424242; font-size: 11px; font-weight: 600; }
+    .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
+    .question-card {
+      display: flex; min-height: 154px; flex-direction: column; padding: 14px 14px 11px;
+      border: 1px solid #dde4ec; border-left: 5px solid var(--green); border-radius: 12px;
+      background: #fff; box-shadow: 0 1px 2px rgba(31,55,89,.04); cursor: pointer; text-align: left;
+    }
+    .intermediate .question-card { border-left-color: #3978db; }
+    .advanced .question-card { border-left-color: var(--orange); }
+    .question-card:hover { border-top-color: #aab8ca; border-right-color: #aab8ca; border-bottom-color: #aab8ca; box-shadow: 0 7px 18px rgba(36,60,94,.10); transform: translateY(-1px); }
+    .card-top { display: flex; justify-content: space-between; color: #616161; font-size: 10px; font-weight: 700; letter-spacing: .25px; text-transform: uppercase; }
+    .card-dot { width: 7px; height: 7px; margin-top: 3px; border-radius: 50%; background: var(--green); }
+    .intermediate .card-dot { background: #3978db; }
+    .advanced .card-dot { background: var(--orange); }
+    .question-card h3 { margin: 9px 0 14px; color: #242424; font-size: 14px; font-weight: 600; line-height: 1.45; }
+    .card-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; }
+    .topic-pill { overflow: hidden; max-width: 72%; padding: 4px 8px; border: 1px solid #e1dfdd; border-radius: 99px; background: #f5f5f5; color: #424242; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .open-label { color: var(--brand); font-size: 11px; white-space: nowrap; }
+    .cards.list-view { display: flex; flex-direction: column; gap: 7px; }
+    .cards.list-view .question-card { display: grid; min-height: 64px; grid-template-columns: 90px minmax(180px, 1fr) minmax(110px, 190px) 60px; align-items: center; gap: 12px; padding: 10px 13px; }
+    .cards.list-view .question-card h3 { margin: 0; }
+    .cards.list-view .card-bottom { display: contents; }
+    .cards.list-view .topic-pill { max-width: 100%; }
+    .detail { padding: 23px; border: 1px solid #d1d1d1; border-radius: 8px; background: #fff; }
+    .back { margin: 0 0 18px; padding: 6px 11px; }
+    .detail-section { margin: 22px 0; }
+    .detail-section h3 { margin: 0 0 9px; font-size: 16px; font-weight: 600; }
+    .detail-section p { margin: 0; color: #424242; line-height: 1.6; }
+    .detail-meta { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .sample-box { padding: 12px 14px; border: 1px solid #e1dfdd; border-radius: 6px; background: #faf9f8; color: #424242; white-space: pre-wrap; font: 13px/1.6 Consolas, monospace; }
+    pre { overflow: auto; margin: 0; padding: 15px; border-radius: 6px; background: #1b1a19; color: #f3f2f1; font: 13px/1.65 Consolas, "Cascadia Code", monospace; }
+    code { font-family: Consolas, "Cascadia Code", monospace; }
+    .result-note { margin: 7px 0 0; color: var(--muted); font-size: 11px; }
+    .empty { padding: 26px; border: 1px dashed #c8c6c4; border-radius: 8px; color: var(--muted); text-align: center; }
+    @media (min-width: 1700px) { .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+    @media (max-width: 1300px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 1000px) {
+      main { padding: 20px; }
+      .hero { padding: 19px; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .sidebar { position: relative; inset: auto; width: auto; max-height: none; padding: 12px 14px; border-right: 0; border-bottom: 1px solid #d1d1d1; }
+      .mobile-topics { display: block; }
+      .nav-content { display: none; max-height: 190px; overflow: auto; }
+      .nav-content.open { display: block; }
+      main { margin: 0; padding: 16px 14px; }
+      .hero { display: block; min-height: 0; }
+      .stats { margin-top: 14px; }
+      .stat { flex: 1; }
+    }
+    @media (max-width: 520px) {
+      .cards { grid-template-columns: 1fr; }
+      .toolbar { align-items: flex-start; }
+      .toolbar h2 { font-size: 16px; }
+      .toolbar-right { gap: 6px; }
+      .level-panel { padding: 13px 12px; }
+      .level-heading h2 { font-size: 15px; }
+      .cards.list-view .question-card { grid-template-columns: 74px 1fr; gap: 7px 10px; }
+      .cards.list-view .topic-pill { grid-column: 2; justify-self: start; }
+      .cards.list-view .open-label { grid-column: 1 / -1; justify-self: end; }
+      .detail { padding: 17px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">PL/SQL Knowledge Hub</div>
+    <div class="subbrand"><span id="sidebarCount">0</span> questions · Oracle PL/SQL</div>
+    <input id="search" class="search" type="search" placeholder="Search questions or code" aria-label="Search questions or code">
+    <button class="mobile-topics" onclick="toggleTopics()">Browse topics</button>
+    <nav id="navContent" class="nav-content" aria-label="Question topics"></nav>
+  </aside>
+  <main>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Oracle Database · Procedural SQL</div>
+        <h1>Learn PL/SQL. Build reliable database programs.</h1>
+        <p>Practice blocks, procedures, packages, cursors, exceptions, triggers, and performance patterns.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong id="totalCount">0</strong><span>questions</span></div>
+        <div class="stat"><strong>3</strong><span>learning levels</span></div>
+      </div>
+    </section>
+    <div id="listView">
+      <div class="toolbar">
+        <h2>All PL/SQL questions</h2>
+        <div class="toolbar-right">
+          <span id="resultCount" class="count"></span>
+          <div class="view-toggle" role="group" aria-label="Question view">
+            <button id="cardView" class="view-btn active" title="Card view" aria-label="Card view" onclick="setView('card')">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
+            </button>
+            <button id="listViewButton" class="view-btn" title="List view" aria-label="List view" onclick="setView('list')">
+              <svg viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13"/><circle cx="4" cy="5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="19" r="1"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="questionSections"></div>
+    </div>
+    <article id="detail" class="detail" hidden></article>
+  </main>
+  <script>
+    const questions = [
+      {id:"anonymous-block",n:1,level:"Beginner",topic:"PL/SQL fundamentals",title:"Write an anonymous PL/SQL block that prints a message.",purpose:"Introduce the basic structure of an executable PL/SQL block and display output.",explanation:"DECLARE is optional and holds local declarations. BEGIN starts executable statements, and END closes the block. DBMS_OUTPUT.PUT_LINE writes a line to the output buffer; clients such as SQL*Plus or SQL Developer must have server output enabled to display it.",sample:"No database table is required. Input: the literal message 'Hello, PL/SQL!'.",code:"SET SERVEROUTPUT ON\n\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('Hello, PL/SQL!');\nEND;\n/",result:"Hello, PL/SQL!",edge:"DBMS_OUTPUT is buffered client output, not a result set. Enable server output in the client. The slash is a SQL*Plus-style command that submits the completed block.",},
+      {id:"typed-variable",n:2,level:"Beginner",topic:"PL/SQL fundamentals",title:"Declare a variable using a table column's data type.",purpose:"Keep a PL/SQL variable aligned with a column's declared type.",explanation:"The %TYPE attribute copies the datatype and size of the referenced column. This avoids repeating a type in code and reduces mismatch risk if the column definition changes. The example uses employees.salary as the source type.",sample:"Assumed schema: employees(employee_id NUMBER, salary NUMBER(8,2)). Example employee_id: 101.",code:"DECLARE\n  v_salary employees.salary%TYPE;\nBEGIN\n  SELECT salary\n  INTO v_salary\n  FROM employees\n  WHERE employee_id = 101;\n\n  DBMS_OUTPUT.PUT_LINE('Salary: ' || v_salary);\nEND;\n/",result:"Illustrative output for the sample row: Salary: 72000",edge:"SELECT INTO must return exactly one row. No row raises NO_DATA_FOUND; multiple rows raise TOO_MANY_ROWS. Use a unique key or handle both exceptions.",},
+      {id:"if-elsif",n:3,level:"Beginner",topic:"Control flow",title:"Use IF / ELSIF to classify a numeric value.",purpose:"Choose one branch of logic based on ordered conditions.",explanation:"PL/SQL checks IF and ELSIF conditions from top to bottom and executes the first true branch. ELSE handles values that match none of the earlier conditions. Conditions can use Boolean expressions and SQL comparison operators.",sample:"Input: v_score = 86. Rules: 90+ = A, 75+ = B, otherwise C.",code:"DECLARE\n  v_score NUMBER := 86;\n  v_grade CHAR(1);\nBEGIN\n  IF v_score >= 90 THEN\n    v_grade := 'A';\n  ELSIF v_score >= 75 THEN\n    v_grade := 'B';\n  ELSE\n    v_grade := 'C';\n  END IF;\n\n  DBMS_OUTPUT.PUT_LINE(v_grade);\nEND;\n/",result:"Illustrative output: B",edge:"Order the conditions from highest threshold to lowest. If a value can be NULL, comparisons evaluate to NULL rather than TRUE, so decide how NULL should be handled.",},
+      {id:"case-expression",n:4,level:"Beginner",topic:"Control flow",title:"Use CASE to map a status code to readable text.",purpose:"Select a value from a set of alternatives with a CASE expression.",explanation:"A simple CASE expression compares one expression with each WHEN value. The matching branch supplies the result. ELSE provides a fallback when no value matches. The expression can be assigned to a variable or used in SQL.",sample:"Input status: 'P'. Mapping: P = Pending, C = Complete, all others = Unknown.",code:"DECLARE\n  v_status CHAR(1) := 'P';\n  v_label VARCHAR2(20);\nBEGIN\n  v_label := CASE v_status\n    WHEN 'P' THEN 'Pending'\n    WHEN 'C' THEN 'Complete'\n    ELSE 'Unknown'\n  END;\n\n  DBMS_OUTPUT.PUT_LINE(v_label);\nEND;\n/",result:"Illustrative output: Pending",edge:"A CASE expression must resolve to compatible return datatypes. If CASE is used as a statement, use END CASE; an expression ends with END.",},
+      {id:"basic-loop",n:5,level:"Beginner",topic:"Control flow",title:"Repeat a statement with a basic LOOP and EXIT WHEN.",purpose:"Repeat work until an explicit stopping condition is reached.",explanation:"A basic LOOP repeats its body indefinitely unless execution reaches EXIT or EXIT WHEN. The example increments a counter, prints it, and exits when the value reaches three. The exit condition is checked after the increment.",sample:"Starting value: 0. Stop after the counter reaches 3.",code:"DECLARE\n  v_counter PLS_INTEGER := 0;\nBEGIN\n  LOOP\n    v_counter := v_counter + 1;\n    DBMS_OUTPUT.PUT_LINE(v_counter);\n    EXIT WHEN v_counter >= 3;\n  END LOOP;\nEND;\n/",result:"Illustrative output, one line per iteration:\n1\n2\n3",edge:"Ensure every possible path eventually reaches an exit condition. An unreachable EXIT can cause an infinite loop.",},
+      {id:"while-loop",n:6,level:"Beginner",topic:"Control flow",title:"Use a WHILE loop to process values until a condition fails.",purpose:"Run a loop only while its condition is true.",explanation:"The WHILE condition is evaluated before every iteration. If it is false at the start, the body runs zero times. This makes WHILE useful when the number of iterations is not known in advance.",sample:"Start at 1 and print values through 3.",code:"DECLARE\n  v_counter PLS_INTEGER := 1;\nBEGIN\n  WHILE v_counter <= 3 LOOP\n    DBMS_OUTPUT.PUT_LINE(v_counter);\n    v_counter := v_counter + 1;\n  END LOOP;\nEND;\n/",result:"Illustrative output:\n1\n2\n3",edge:"Update the loop state inside the body. If the condition never becomes false, execution does not terminate.",},
+      {id:"for-loop",n:7,level:"Beginner",topic:"Control flow",title:"Use a numeric FOR loop to process a fixed range.",purpose:"Run a known number of iterations with an automatically managed counter.",explanation:"A numeric FOR loop iterates through the inclusive range. The loop index is implicitly declared and cannot be assigned within the loop. REVERSE counts down from the upper bound to the lower bound.",sample:"Range: 1 through 3, inclusive.",code:"BEGIN\n  FOR i IN 1..3 LOOP\n    DBMS_OUTPUT.PUT_LINE('Step ' || i);\n  END LOOP;\nEND;\n/",result:"Illustrative output:\nStep 1\nStep 2\nStep 3",edge:"The loop index exists only inside the loop. A null range is not allowed; dynamic bounds should be checked before entering the loop.",},
+      {id:"select-into",n:8,level:"Beginner",topic:"Queries and cursors",title:"Fetch one row into PL/SQL variables with SELECT INTO.",purpose:"Retrieve a single database row into PL/SQL variables.",explanation:"SELECT INTO assigns the selected column values to variables in the INTO clause. The query must return exactly one row. The INTO targets must match the selected expressions in count and compatible datatype.",sample:"Assumed schema: employees(employee_id NUMBER, last_name VARCHAR2(50)). Row: (101, 'King').",code:"DECLARE\n  v_name employees.last_name%TYPE;\nBEGIN\n  SELECT last_name\n  INTO v_name\n  FROM employees\n  WHERE employee_id = 101;\n\n  DBMS_OUTPUT.PUT_LINE(v_name);\nEXCEPTION\n  WHEN NO_DATA_FOUND THEN\n    DBMS_OUTPUT.PUT_LINE('Employee not found');\n  WHEN TOO_MANY_ROWS THEN\n    DBMS_OUTPUT.PUT_LINE('More than one employee matched');\nEND;\n/",result:"For the illustrative row: King",edge:"Handle NO_DATA_FOUND and TOO_MANY_ROWS when the key is not guaranteed to match exactly one record.",},
+      {id:"implicit-cursor",n:9,level:"Beginner",topic:"Queries and cursors",title:"Check how many rows an UPDATE statement changed.",purpose:"Use the implicit SQL cursor attributes after DML.",explanation:"Oracle creates an implicit cursor for each SQL statement. SQL%ROWCOUNT reports the number of rows affected by the most recently executed SQL statement in the current scope. It must be read before another SQL statement replaces the implicit cursor state.",sample:"Assumed schema: employees(employee_id NUMBER, salary NUMBER). Increase employee 101 by 5%.",code:"BEGIN\n  UPDATE employees\n  SET salary = salary * 1.05\n  WHERE employee_id = 101;\n\n  DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' row(s) updated');\nEND;\n/",result:"Illustrative output if the employee exists: 1 row(s) updated\nIf no row matches: 0 row(s) updated",edge:"SQL%ROWCOUNT describes the most recent implicit SQL statement. Save it to a variable before running another SQL statement if it is needed later.",},
+      {id:"explicit-cursor",n:10,level:"Beginner",topic:"Queries and cursors",title:"Declare and fetch rows with an explicit cursor.",purpose:"Process a query result row by row using cursor lifecycle operations.",explanation:"An explicit cursor is declared for a query, opened to execute it, fetched one row at a time, and closed after processing. %NOTFOUND becomes true after a fetch does not return a row. The example uses a loop to avoid processing stale values after the final fetch.",sample:"Assumed schema: employees(employee_id NUMBER, last_name VARCHAR2(50)).",code:"DECLARE\n  CURSOR c_employees IS\n    SELECT employee_id, last_name\n    FROM employees\n    ORDER BY employee_id;\n  v_id employees.employee_id%TYPE;\n  v_name employees.last_name%TYPE;\nBEGIN\n  OPEN c_employees;\n  LOOP\n    FETCH c_employees INTO v_id, v_name;\n    EXIT WHEN c_employees%NOTFOUND;\n    DBMS_OUTPUT.PUT_LINE(v_id || ': ' || v_name);\n  END LOOP;\n  CLOSE c_employees;\nEND;\n/",result:"Illustrative output depends on the rows in EMPLOYEES, for example:\n101: King\n102: Kochhar",edge:"Every explicitly opened cursor should be closed, including when an exception occurs. A cursor FOR loop handles open, fetch, and close automatically.",},
+      {id:"procedure-create",n:11,level:"Beginner",topic:"Procedures and functions",title:"Create a procedure that prints an employee's name.",purpose:"Encapsulate reusable database logic in a stored procedure.",explanation:"CREATE OR REPLACE PROCEDURE creates or replaces a schema-level procedure. The parameter supplies an employee ID. SELECT INTO retrieves the matching name, and DBMS_OUTPUT displays it. The exception handles an ID that does not exist.",sample:"Assumed schema: employees(employee_id NUMBER PRIMARY KEY, last_name VARCHAR2(50)).",code:"CREATE OR REPLACE PROCEDURE print_employee_name (\n  p_employee_id IN employees.employee_id%TYPE\n) AS\n  v_name employees.last_name%TYPE;\nBEGIN\n  SELECT last_name\n  INTO v_name\n  FROM employees\n  WHERE employee_id = p_employee_id;\n\n  DBMS_OUTPUT.PUT_LINE(v_name);\nEXCEPTION\n  WHEN NO_DATA_FOUND THEN\n    DBMS_OUTPUT.PUT_LINE('Employee not found');\nEND;\n/\n\nBEGIN\n  print_employee_name(101);\nEND;\n/",result:"For an illustrative employee with ID 101: King",edge:"The procedure depends on the employees table and privileges available to its owner. Prefer returning data through OUT parameters or a query interface when callers need structured results.",},
+      {id:"exception-basics",n:12,level:"Beginner",topic:"Exceptions and errors",title:"Handle division by zero with a predefined exception.",purpose:"Recover from a known runtime error instead of letting it terminate the block.",explanation:"The EXCEPTION section handles errors raised in the executable section. ZERO_DIVIDE is a predefined PL/SQL exception raised for division by zero. The matching handler runs and then the block ends normally unless the handler re-raises the error.",sample:"Inputs: numerator = 10, denominator = 0.",code:"DECLARE\n  v_result NUMBER;\nBEGIN\n  v_result := 10 / 0;\n  DBMS_OUTPUT.PUT_LINE(v_result);\nEXCEPTION\n  WHEN ZERO_DIVIDE THEN\n    DBMS_OUTPUT.PUT_LINE('Denominator cannot be zero');\nEND;\n/",result:"Illustrative output: Denominator cannot be zero",edge:"Do not hide unexpected exceptions with WHEN OTHERS and no action. Log or re-raise unexpected errors so callers can detect failures.",},
+      {id:"function",n:13,level:"Intermediate",topic:"Procedures and functions",title:"Create a function that returns an employee's annual salary.",purpose:"Return a calculated value from a reusable stored function.",explanation:"A function declares its return type with RETURN and must return a compatible value on every successful execution path. The example selects a monthly salary and multiplies it by 12. SELECT INTO can raise NO_DATA_FOUND if the employee is missing.",sample:"Assumed schema: employees(employee_id NUMBER, salary NUMBER(8,2)). Example monthly salary: 6000.",code:"CREATE OR REPLACE FUNCTION annual_salary (\n  p_employee_id IN employees.employee_id%TYPE\n) RETURN NUMBER IS\n  v_monthly_salary employees.salary%TYPE;\nBEGIN\n  SELECT salary\n  INTO v_monthly_salary\n  FROM employees\n  WHERE employee_id = p_employee_id;\n\n  RETURN v_monthly_salary * 12;\nEND;\n/\n\nSELECT annual_salary(101) AS annual_salary\nFROM dual;",result:"Illustrative result for monthly salary 6000:\nANNUAL_SALARY\n-------------\n72000",edge:"A function called from SQL has restrictions on side effects and SQL operations. Decide how missing employees should be represented; do not silently return a plausible value for an error.",},
+      {id:"in-out",n:14,level:"Intermediate",topic:"Procedures and functions",title:"Use IN and OUT parameters to return a calculated value.",purpose:"Pass input into a procedure and return output through an OUT parameter.",explanation:"IN parameters pass values into a subprogram and cannot be assigned as outputs. OUT parameters return values to the caller. IN OUT parameters support both directions. The caller's OUT variable is assigned only when the procedure completes successfully.",sample:"Input amount: 125. Tax rate: 8%. Expected tax: 10.",code:"CREATE OR REPLACE PROCEDURE calculate_tax (\n  p_amount IN NUMBER,\n  p_rate   IN NUMBER,\n  p_tax    OUT NUMBER\n) AS\nBEGIN\n  p_tax := p_amount * p_rate / 100;\nEND;\n/\n\nDECLARE\n  v_tax NUMBER;\nBEGIN\n  calculate_tax(125, 8, v_tax);\n  DBMS_OUTPUT.PUT_LINE(v_tax);\nEND;\n/",result:"Illustrative output: 10",edge:"Validate NULL and negative inputs if they are not meaningful. OUT values should not be assumed to have a useful value if the procedure raises an exception.",},
+      {id:"custom-exception",n:15,level:"Intermediate",topic:"Exceptions and errors",title:"Raise an application error for an invalid business value.",purpose:"Report a business-rule violation with a meaningful Oracle error.",explanation:"RAISE_APPLICATION_ERROR raises a user-defined error in the range -20000 through -20999. The message is returned to the calling client, and execution leaves the current block unless an enclosing handler catches it.",sample:"Input order total: -5. Business rule: total must not be negative.",code:"CREATE OR REPLACE PROCEDURE validate_order_total (\n  p_total IN NUMBER\n) AS\nBEGIN\n  IF p_total < 0 THEN\n    RAISE_APPLICATION_ERROR(-20001, 'Order total cannot be negative');\n  END IF;\nEND;\n/\n\nBEGIN\n  validate_order_total(-5);\nEND;\n/",result:"Illustrative error:\nORA-20001: Order total cannot be negative",edge:"Choose application error numbers in the permitted range and provide actionable messages. Consider whether NULL should be treated as invalid explicitly.",},
+      {id:"parameter-cursor",n:16,level:"Intermediate",topic:"Queries and cursors",title:"Use a parameterized cursor to list one department's employees.",purpose:"Reuse a cursor query with a different filter value on each open.",explanation:"A cursor parameter acts like a local constant for the cursor query. Supplying the department ID when opening the cursor filters rows in the SQL engine. A cursor FOR loop automatically opens, fetches, and closes the cursor.",sample:"Assumed schema: employees(employee_id NUMBER, department_id NUMBER, last_name VARCHAR2(50)). Department 10 has two sample employees.",code:"DECLARE\n  CURSOR c_employees (p_department_id NUMBER) IS\n    SELECT employee_id, last_name\n    FROM employees\n    WHERE department_id = p_department_id\n    ORDER BY employee_id;\nBEGIN\n  FOR r IN c_employees(10) LOOP\n    DBMS_OUTPUT.PUT_LINE(r.employee_id || ': ' || r.last_name);\n  END LOOP;\nEND;\n/",result:"Illustrative output for department 10:\n101: King\n102: Kochhar",edge:"The cursor FOR loop closes the cursor automatically. The record r is local to the loop and should not be used after the loop ends.",},
+      {id:"rowtype",n:17,level:"Intermediate",topic:"Records and collections",title:"Fetch a complete row into a %ROWTYPE record.",purpose:"Represent a table row as one PL/SQL record variable.",explanation:"%ROWTYPE declares a record with fields corresponding to a table or cursor row. SELECT * INTO the record assigns matching columns by position. Refer to a field using record_name.column_name.",sample:"Assumed schema: employees(employee_id NUMBER, last_name VARCHAR2(50), salary NUMBER).",code:"DECLARE\n  v_employee employees%ROWTYPE;\nBEGIN\n  SELECT *\n  INTO v_employee\n  FROM employees\n  WHERE employee_id = 101;\n\n  DBMS_OUTPUT.PUT_LINE(\n    v_employee.last_name || ': ' || v_employee.salary\n  );\nEND;\n/",result:"Illustrative output for employee 101: King: 24000",edge:"SELECT * INTO requires exactly one row and table column order to match the row type. For long-lived code, explicitly name columns to make changes easier to review.",},
+      {id:"package",n:18,level:"Intermediate",topic:"Packages and modular code",title:"Create a package specification and package body.",purpose:"Group related public declarations and their implementations in a package.",explanation:"The package specification is the public interface: it declares subprograms and types clients may use. The package body implements those declarations and can contain private helpers and state. Callers need access to the package specification, not its private implementation.",sample:"No table is required. The package provides one public greeting procedure.",code:"CREATE OR REPLACE PACKAGE greeting_pkg AS\n  PROCEDURE say_hello(p_name IN VARCHAR2);\nEND greeting_pkg;\n/\n\nCREATE OR REPLACE PACKAGE BODY greeting_pkg AS\n  PROCEDURE say_hello(p_name IN VARCHAR2) IS\n  BEGIN\n    DBMS_OUTPUT.PUT_LINE('Hello, ' || p_name);\n  END say_hello;\nEND greeting_pkg;\n/\n\nBEGIN\n  greeting_pkg.say_hello('Mina');\nEND;\n/",result:"Illustrative output: Hello, Mina",edge:"Keep public declarations in the specification and implementation details private in the body. Changing the specification can invalidate dependent objects and require recompilation.",},
+      {id:"trigger",n:19,level:"Intermediate",topic:"Triggers",title:"Create a BEFORE INSERT trigger to set a creation timestamp.",purpose:"Set a column automatically whenever a row is inserted.",explanation:"A row-level BEFORE INSERT trigger runs once for each row before the insert is applied. :NEW refers to the incoming row, and assigning SYSDATE sets its creation timestamp. This example assumes the timestamp is not supplied by the insert statement.",sample:"Assumed schema: audit_events(event_id NUMBER, created_at DATE). Insert supplies event_id only.",code:"CREATE OR REPLACE TRIGGER audit_events_bi\nBEFORE INSERT ON audit_events\nFOR EACH ROW\nBEGIN\n  :NEW.created_at := SYSDATE;\nEND;\n/\n\nINSERT INTO audit_events (event_id)\nVALUES (1);",result:"Illustrative row after insert:\nEVENT_ID | CREATED_AT\n1        | current database date/time",edge:"Triggers execute as part of the DML statement and can affect its behavior. Consider a column DEFAULT where appropriate; avoid hidden business logic and mutating-table queries.",},
+      {id:"bulk-collect",n:20,level:"Intermediate",topic:"Bulk processing and performance",title:"Fetch query results into a collection with BULK COLLECT.",purpose:"Reduce SQL-to-PL/SQL context switches by fetching multiple rows at once.",explanation:"BULK COLLECT fetches a query result into a collection in one operation. This can improve performance for larger result sets compared with repeated row-by-row fetches, but collecting everything can consume substantial memory. The example limits rows per fetch.",sample:"Assumed schema: employees(employee_id NUMBER, last_name VARCHAR2(50)).",code:"DECLARE\n  TYPE name_list_t IS TABLE OF employees.last_name%TYPE;\n  l_names name_list_t;\n  CURSOR c_names IS\n    SELECT last_name\n    FROM employees\n    ORDER BY employee_id;\nBEGIN\n  OPEN c_names;\n  LOOP\n    FETCH c_names BULK COLLECT INTO l_names LIMIT 100;\n    EXIT WHEN l_names.COUNT = 0;\n\n    FOR i IN 1 .. l_names.COUNT LOOP\n      DBMS_OUTPUT.PUT_LINE(l_names(i));\n    END LOOP;\n  END LOOP;\n  CLOSE c_names;\nEND;\n/",result:"Illustrative output: employee names, processed in fetch batches of up to 100 rows.",edge:"LIMIT bounds collection memory. Close the cursor if an exception occurs; a cursor FOR loop or a local cleanup handler may simplify lifecycle management.",},
+      {id:"forall",n:21,level:"Intermediate",topic:"Bulk processing and performance",title:"Apply collection values with FORALL.",purpose:"Send a batch of similar DML operations to SQL efficiently.",explanation:"FORALL is a bulk-binding statement: PL/SQL sends collection elements to one DML statement in batches rather than executing the DML statement separately for every loop iteration. It is not a general loop and its body contains one DML statement.",sample:"Assumed schema: employees(employee_id NUMBER, bonus NUMBER). l_ids contains employee IDs and l_bonus contains matching bonus amounts.",code:"DECLARE\n  TYPE id_list_t IS TABLE OF employees.employee_id%TYPE;\n  TYPE bonus_list_t IS TABLE OF employees.bonus%TYPE;\n  l_ids   id_list_t := id_list_t(101, 102);\n  l_bonus bonus_list_t := bonus_list_t(500, 700);\nBEGIN\n  FORALL i IN 1 .. l_ids.COUNT\n    UPDATE employees\n    SET bonus = l_bonus(i)\n    WHERE employee_id = l_ids(i);\n\n  DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' row(s) updated');\nEND;\n/",result:"Illustrative effect: the UPDATE is bulk-bound for employee IDs 101 and 102.",edge:"Collections referenced by the FORALL index must have compatible indexes and enough elements. Decide how to handle per-row failures; SAVE EXCEPTIONS requires inspecting SQL%BULK_EXCEPTIONS.",},
+      {id:"dynamic-sql",n:22,level:"Intermediate",topic:"Dynamic SQL",title:"Run dynamic SQL with a bind variable.",purpose:"Execute SQL whose structure is selected at runtime while binding data safely.",explanation:"EXECUTE IMMEDIATE parses and executes a SQL string. USING supplies bind values separately from the SQL text, which avoids concatenating data values into the statement. Bind variables represent values, not table or column identifiers.",sample:"Input employee ID: 101. Target is a fixed employees table.",code:"DECLARE\n  v_id employees.employee_id%TYPE := 101;\n  v_name employees.last_name%TYPE;\nBEGIN\n  EXECUTE IMMEDIATE\n    'SELECT last_name FROM employees WHERE employee_id = :id'\n    INTO v_name\n    USING v_id;\n\n  DBMS_OUTPUT.PUT_LINE(v_name);\nEND;\n/",result:"Illustrative output for employee 101: King",edge:"Bind all data values. If object names must be dynamic, validate and allow-list identifiers; they cannot be supplied through USING. Handle SELECT INTO cardinality exceptions.",},
+      {id:"savepoint",n:23,level:"Intermediate",topic:"Transactions",title:"Use SAVEPOINT and ROLLBACK TO for partial transaction recovery.",purpose:"Undo part of a transaction while keeping earlier work in the transaction.",explanation:"SAVEPOINT marks a position in the current transaction. ROLLBACK TO reverses changes made after that point but does not end the transaction. COMMIT makes all remaining changes permanent; ROLLBACK without TO undoes the entire transaction.",sample:"Assumed schema: accounts(account_id NUMBER, balance NUMBER). Account 1 starts with 1000.",code:"BEGIN\n  UPDATE accounts\n  SET balance = balance - 100\n  WHERE account_id = 1;\n\n  SAVEPOINT after_debit;\n\n  UPDATE accounts\n  SET balance = balance + 100\n  WHERE account_id = 2;\n\n  -- If the credit step must be undone:\n  ROLLBACK TO after_debit;\n\n  -- Caller decides whether to COMMIT or ROLLBACK.\nEND;\n/",result:"Illustrative effect after ROLLBACK TO: the second update is undone; the first update remains uncommitted.",edge:"Transaction control should usually belong to the caller or application boundary. DDL can implicitly commit in Oracle, so do not mix it casually into a transaction.",},
+      {id:"collection-assoc",n:24,level:"Advanced",topic:"Records and collections",title:"Store and retrieve values in an associative array.",purpose:"Use an in-memory key-value collection for efficient PL/SQL lookups.",explanation:"An associative array is indexed by a PLS_INTEGER or string key and exists only in PL/SQL memory. This example uses employee IDs as integer keys and names as values. FIRST and NEXT iterate over defined indexes without assuming the keys are contiguous.",sample:"In-memory values: key 101 → 'King'; key 205 → 'Austin'.",code:"DECLARE\n  TYPE name_by_id_t IS TABLE OF VARCHAR2(50)\n    INDEX BY PLS_INTEGER;\n  l_names name_by_id_t;\n  l_key PLS_INTEGER;\nBEGIN\n  l_names(101) := 'King';\n  l_names(205) := 'Austin';\n\n  l_key := l_names.FIRST;\n  WHILE l_key IS NOT NULL LOOP\n    DBMS_OUTPUT.PUT_LINE(l_key || ': ' || l_names(l_key));\n    l_key := l_names.NEXT(l_key);\n  END LOOP;\nEND;\n/",result:"Illustrative output:\n101: King\n205: Austin",edge:"Associative array indexes may be sparse. FIRST/NEXT is safer than incrementing an index when keys are not guaranteed to be consecutive.",},
+      {id:"bulk-exceptions",n:25,level:"Advanced",topic:"Bulk processing and performance",title:"Collect row-level failures from FORALL with SAVE EXCEPTIONS.",purpose:"Continue bulk DML after individual failures and inspect the failed collection indexes.",explanation:"SAVE EXCEPTIONS allows FORALL to continue after individual DML errors. Oracle raises ORA-24381 after the batch, and SQL%BULK_EXCEPTIONS contains each error code and the iteration index that failed. The named exception is associated with that Oracle error using PRAGMA EXCEPTION_INIT.",sample:"Assumed schema: bonus_stage(employee_id NUMBER, bonus NUMBER) and employees(employee_id NUMBER, bonus NUMBER). Some staged IDs may not match an employee.",code:"DECLARE\n  TYPE id_list_t IS TABLE OF NUMBER;\n  l_ids id_list_t := id_list_t(101, 999, 102);\n  e_bulk_errors EXCEPTION;\n  PRAGMA EXCEPTION_INIT(e_bulk_errors, -24381);\nBEGIN\n  FORALL i IN 1 .. l_ids.COUNT SAVE EXCEPTIONS\n    UPDATE employees\n    SET bonus = NVL(bonus, 0) + 100\n    WHERE employee_id = l_ids(i);\nEXCEPTION\n  WHEN e_bulk_errors THEN\n    FOR j IN 1 .. SQL%BULK_EXCEPTIONS.COUNT LOOP\n      DBMS_OUTPUT.PUT_LINE(\n        'Index ' || SQL%BULK_EXCEPTIONS(j).ERROR_INDEX ||\n        ' failed with error ' || SQL%BULK_EXCEPTIONS(j).ERROR_CODE\n      );\n    END LOOP;\n    RAISE;\nEND;\n/",result:"Illustrative behavior: successful iterations execute; failures are listed by collection index, then the example re-raises the batch error.",edge:"The example re-raises after reporting failures so the caller cannot mistake a partial batch for full success. A production caller must define transaction and retry policy.",},
+      {id:"ref-cursor",n:26,level:"Advanced",topic:"Queries and cursors",title:"Return a query result through a REF CURSOR.",purpose:"Let a procedure return a result set to a caller without defining a fixed row collection.",explanation:"SYS_REFCURSOR is a weak REF CURSOR type that can refer to a query result. The procedure opens the cursor for a SELECT and returns it through an OUT parameter. The client or caller is responsible for fetching and closing the cursor.",sample:"Assumed schema: employees(employee_id NUMBER, last_name VARCHAR2(50)).",code:"CREATE OR REPLACE PROCEDURE open_employee_names (\n  p_rows OUT SYS_REFCURSOR\n) AS\nBEGIN\n  OPEN p_rows FOR\n    SELECT employee_id, last_name\n    FROM employees\n    ORDER BY employee_id;\nEND;\n/\n\nDECLARE\n  l_rows SYS_REFCURSOR;\n  l_id employees.employee_id%TYPE;\n  l_name employees.last_name%TYPE;\nBEGIN\n  open_employee_names(l_rows);\n  LOOP\n    FETCH l_rows INTO l_id, l_name;\n    EXIT WHEN l_rows%NOTFOUND;\n    DBMS_OUTPUT.PUT_LINE(l_id || ': ' || l_name);\n  END LOOP;\n  CLOSE l_rows;\nEND;\n/",result:"Illustrative output depends on employee rows; each fetched row contains employee_id and last_name.",edge:"The client must fetch using the correct column structure and close the cursor. A strong REF CURSOR can provide compile-time row-shape checking.",},
+      {id:"compound-trigger",n:27,level:"Advanced",topic:"Triggers",title:"Use a compound trigger to collect affected row IDs.",purpose:"Share state across statement and row timing points in a single DML statement.",explanation:"A compound DML trigger can define statement-level and row-level sections that share variables. The row section collects IDs as each row changes, while the AFTER STATEMENT section runs once after the statement. This pattern can avoid querying the mutating table from a row-level trigger.",sample:"Assumed schema: employees(employee_id NUMBER, salary NUMBER). Audit storage and business policy are omitted from this minimal pattern.",code:"CREATE OR REPLACE TRIGGER employees_salary_ct\nFOR UPDATE OF salary ON employees\nCOMPOUND TRIGGER\n  TYPE id_list_t IS TABLE OF employees.employee_id%TYPE;\n  g_ids id_list_t := id_list_t();\n\n  AFTER EACH ROW IS\n  BEGIN\n    g_ids.EXTEND;\n    g_ids(g_ids.COUNT) := :NEW.employee_id;\n  END AFTER EACH ROW;\n\n  AFTER STATEMENT IS\n  BEGIN\n    DBMS_OUTPUT.PUT_LINE(\n      'Rows with salary updates: ' || g_ids.COUNT\n    );\n  END AFTER STATEMENT;\nEND employees_salary_ct;\n/",result:"Illustrative behavior: after one UPDATE statement, the statement section reports how many row events were collected.",edge:"Triggers should not use DBMS_OUTPUT as production auditing. A statement can affect many rows; keep memory use and side effects bounded, and validate trigger interactions with other triggers.",},
+      {id:"autonomous-log",n:28,level:"Advanced",topic:"Transactions",title:"Write an autonomous transaction for independent error logging.",purpose:"Commit a logging record independently from the caller's transaction.",explanation:"PRAGMA AUTONOMOUS_TRANSACTION makes the logging procedure independent of the caller's transaction. It must explicitly COMMIT or ROLLBACK before returning. This can preserve diagnostics even when the caller later rolls back, but it should be used narrowly.",sample:"Assumed schema: error_log(log_message VARCHAR2(4000), logged_at TIMESTAMP).",code:"CREATE OR REPLACE PROCEDURE log_error (\n  p_message IN VARCHAR2\n) AS\n  PRAGMA AUTONOMOUS_TRANSACTION;\nBEGIN\n  INSERT INTO error_log (log_message, logged_at)\n  VALUES (p_message, SYSTIMESTAMP);\n  COMMIT;\nEXCEPTION\n  WHEN OTHERS THEN\n    ROLLBACK;\n    RAISE;\nEND;\n/\n\nBEGIN\n  log_error('Validation failed for order 5001');\nEND;\n/",result:"Illustrative effect: the log row is committed independently of the caller's transaction.",edge:"Autonomous transactions can cause lock conflicts if they access rows locked by the parent transaction. Do not use them to commit ordinary business changes or suppress logging failures.",},
+      {id:"secure-dynamic",n:29,level:"Advanced",topic:"Dynamic SQL",title:"Validate a dynamic table name before using it in SQL.",purpose:"Safely select a permitted table identifier when identifiers must be dynamic.",explanation:"Bind variables cannot represent object names. This example uses an allow-list to select a known identifier and DBMS_ASSERT.SIMPLE_SQL_NAME to validate its syntax before concatenating it into SQL. Data values remain bind variables.",sample:"Allowed tables: EMPLOYEES or DEPARTMENTS. Requested table: EMPLOYEES. Employee ID: 101.",code:"DECLARE\n  v_table_name VARCHAR2(30) := 'EMPLOYEES';\n  v_count NUMBER;\n  v_sql VARCHAR2(4000);\nBEGIN\n  IF UPPER(v_table_name) NOT IN ('EMPLOYEES', 'DEPARTMENTS') THEN\n    RAISE_APPLICATION_ERROR(-20002, 'Table is not allowed');\n  END IF;\n\n  v_table_name := DBMS_ASSERT.SIMPLE_SQL_NAME(UPPER(v_table_name));\n  v_sql := 'SELECT COUNT(*) FROM ' || v_table_name ||\n           ' WHERE employee_id = :id';\n\n  EXECUTE IMMEDIATE v_sql INTO v_count USING 101;\n  DBMS_OUTPUT.PUT_LINE(v_count);\nEND;\n/",result:"Illustrative output: number of matching rows in the allowed table.",edge:"The sample assumes both allowed tables have an employee_id column; a real design should use a per-table query mapping. Validation is not a substitute for authorization or an allow-list.",},
+      {id:"pipelined-function",n:30,level:"Advanced",topic:"Procedures and functions",title:"Create a pipelined table function for streaming rows.",purpose:"Expose rows from PL/SQL as a SQL row source that can be consumed incrementally.",explanation:"A pipelined table function returns a collection type and emits rows with PIPE ROW rather than building the entire collection first. The SQL query uses TABLE(function(...)) to consume the rows. The SQL object and collection types are schema-level types.",sample:"No base table is required. The function emits the integers 1 through p_limit.",code:"CREATE OR REPLACE TYPE number_row_t AS OBJECT (\n  n NUMBER\n);\n/\nCREATE OR REPLACE TYPE number_rows_t AS TABLE OF number_row_t;\n/\n\nCREATE OR REPLACE FUNCTION generate_numbers (\n  p_limit IN PLS_INTEGER\n) RETURN number_rows_t PIPELINED IS\nBEGIN\n  FOR i IN 1 .. p_limit LOOP\n    PIPE ROW(number_row_t(i));\n  END LOOP;\n  RETURN;\nEND;\n/\n\nSELECT n\nFROM TABLE(generate_numbers(3));",result:"Illustrative result:\nN\n-\n1\n2\n3",edge:"Pipelined functions are useful when streaming reduces memory use, but add implementation complexity. Validate SQL-callability restrictions and behavior on the target Oracle version.",},
+      {id:"scheduler-job",n:31,level:"Advanced",topic:"Database operations",title:"Schedule a stored procedure with DBMS_SCHEDULER.",purpose:"Run a stored procedure on a recurring schedule managed by Oracle Scheduler.",explanation:"DBMS_SCHEDULER.CREATE_JOB registers a job with a PL/SQL block as its action. The repeat interval uses Scheduler calendaring syntax. Setting enabled to TRUE makes the job eligible to run; database privileges and job configuration must permit it.",sample:"Procedure refresh_summary exists and takes no parameters. Example schedule: daily at 02:00 database time.",code:"BEGIN\n  DBMS_SCHEDULER.CREATE_JOB(\n    job_name        => 'REFRESH_SUMMARY_DAILY',\n    job_type        => 'PLSQL_BLOCK',\n    job_action      => 'BEGIN refresh_summary; END;',\n    start_date      => SYSTIMESTAMP,\n    repeat_interval => 'FREQ=DAILY;BYHOUR=2;BYMINUTE=0;BYSECOND=0',\n    enabled         => TRUE,\n    comments        => 'Refresh summary data daily'\n  );\nEND;\n/",result:"Illustrative effect: Oracle registers an enabled daily job. Check USER_SCHEDULER_JOBS and job run details to confirm execution.",edge:"Use a unique job name, verify timezone and privileges, and monitor failures. Do not assume that successfully creating the job means the procedure ran successfully.",},
+      {id:"pragma-inline",n:32,level:"Advanced",topic:"Bulk processing and performance",title:"Use PRAGMA UDF for a SQL-invoked function when supported.",purpose:"Signal that a PL/SQL function is primarily called from SQL and may benefit from reduced call overhead.",explanation:"PRAGMA UDF is a compiler hint for a function used from SQL. It can reduce context-switch overhead in supported Oracle versions, but it does not replace set-based SQL and does not guarantee a performance improvement. Measure with representative data.",sample:"This scalar function adds a fixed amount to a numeric input; it does not access tables.",code:"CREATE OR REPLACE FUNCTION add_fee (\n  p_amount IN NUMBER\n) RETURN NUMBER IS\n  PRAGMA UDF;\nBEGIN\n  RETURN p_amount + 2;\nEND;\n/\n\nSELECT add_fee(10) AS amount_with_fee\nFROM dual;",result:"Illustrative result: 12",edge:"Check Oracle version support and benchmark before relying on an optimization. If the calculation can be expressed directly in SQL, avoiding per-row PL/SQL calls may be more effective.",},
+      {id:"autonomous-vs-commit",n:33,level:"Advanced",topic:"Transactions",title:"Explain why committing inside a reusable procedure can be risky.",purpose:"Understand transaction ownership and keep transaction boundaries predictable.",explanation:"A COMMIT inside a general-purpose procedure commits every change in the current session transaction, not only the procedure's own changes. This may commit work performed by the caller and makes the procedure harder to reuse. Let the application or outer transaction boundary decide when to commit unless the procedure contract explicitly owns the transaction.",sample:"Caller updates an order, calls a helper procedure, then discovers validation failed. A helper's internal COMMIT would prevent the caller from rolling back the earlier update.",code:"-- Prefer a procedure that performs DML but leaves the transaction decision to its caller.\nCREATE OR REPLACE PROCEDURE set_order_status (\n  p_order_id IN orders.order_id%TYPE,\n  p_status   IN orders.status%TYPE\n) AS\nBEGIN\n  UPDATE orders\n  SET status = p_status\n  WHERE order_id = p_order_id;\n\n  IF SQL%ROWCOUNT = 0 THEN\n    RAISE_APPLICATION_ERROR(-20003, 'Order not found');\n  END IF;\n  -- No COMMIT: caller owns the transaction boundary.\nEND;\n/",result:"Illustrative behavior: the caller may COMMIT after all related work succeeds, or ROLLBACK the full unit of work.",edge:"Document transaction ownership clearly. Autonomous transactions are a distinct mechanism and should not be used as a workaround for unclear commit policy.",},
+      {id:"exception-reraise",n:34,level:"Advanced",topic:"Exceptions and errors",title:"Log an unexpected exception and preserve the original failure.",purpose:"Record diagnostic context without converting a failed operation into apparent success.",explanation:"The WHEN OTHERS handler catches unexpected exceptions. SQLCODE and SQLERRM capture the active Oracle error. RAISE without arguments re-raises that same exception after logging so callers still observe failure. The logger should itself have a documented failure policy.",sample:"Assumed procedure log_error(message) exists and follows the application's logging policy.",code:"BEGIN\n  perform_business_operation;\nEXCEPTION\n  WHEN OTHERS THEN\n    log_error(\n      'perform_business_operation failed: ' || SQLCODE ||\n      ' ' || SQLERRM\n    );\n    RAISE;\nEND;\n/",result:"Illustrative effect: diagnostic context is recorded and the original exception continues to the caller.",edge:"A logging routine that raises can mask the original exception unless handled carefully. Avoid returning success-shaped defaults from WHEN OTHERS.",},
+      {id:"editioning-concept",n:35,level:"Advanced",topic:"Packages and modular code",title:"Describe package state and session behavior.",purpose:"Recognize that package variables can retain state for the lifetime of a database session.",explanation:"A package can declare variables in its specification or body. Their values typically persist across calls within a session after package initialization. This can be useful for session-scoped caching, but it also means behavior may depend on earlier calls in the same session.",sample:"The first call in a session initializes g_calls to zero. Later calls in that same session increment its existing value.",code:"CREATE OR REPLACE PACKAGE call_counter AS\n  PROCEDURE increment;\n  FUNCTION current_value RETURN PLS_INTEGER;\nEND call_counter;\n/\n\nCREATE OR REPLACE PACKAGE BODY call_counter AS\n  g_calls PLS_INTEGER := 0;\n\n  PROCEDURE increment IS\n  BEGIN\n    g_calls := g_calls + 1;\n  END increment;\n\n  FUNCTION current_value RETURN PLS_INTEGER IS\n  BEGIN\n    RETURN g_calls;\n  END current_value;\nEND call_counter;\n/",result:"Illustrative behavior in one session: current_value returns 0 initially, then 1 after one increment.",edge:"Package state is session-specific, not shared across sessions. Connection pooling can reuse sessions, so reset state deliberately when required; recompilation can also invalidate package state.",}
+    ];
+
+    const levelInfo = [
+      {name:"Beginner",className:"beginner",icon:"🌱",summary:"Blocks, variables, control flow, and core SQL interaction."},
+      {name:"Intermediate",className:"intermediate",icon:"🧩",summary:"Reusable program units, cursors, packages, and common database patterns."},
+      {name:"Advanced",className:"advanced",icon:"🚀",summary:"Bulk processing, dynamic SQL, transaction design, and production patterns."}
+    ];
+    let viewMode = "card";
+    let activeQuestion = null;
+    const nav = document.getElementById("navContent");
+    const search = document.getElementById("search");
+
+    function escapeHtml(value) {
+      return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function renderNav(items) {
+      const groups = new Map();
+      items.forEach((question) => {
+        if (!groups.has(question.topic)) groups.set(question.topic, []);
+        groups.get(question.topic).push(question);
+      });
+      nav.innerHTML =
+        '<button class="topic-all" onclick="showAll()">All questions (' + items.length + ')</button>' +
+        '<div class="nav-tools"><button onclick="setTopics(true)">Expand all</button><button onclick="setTopics(false)">Collapse all</button></div>' +
+        [...groups.entries()].map(([topic, group]) =>
+          '<details class="topic-group"><summary>' + escapeHtml(topic) + ' (' + group.length + ')</summary><div class="topic-items">' +
+          group.map((question) => '<button class="topic-button" onclick="openQuestion(\'' + question.id + '\')">' + String(question.n).padStart(3, "0") + ' · ' + escapeHtml(question.title) + '</button>').join("") +
+          '</div></details>'
+        ).join("");
+    }
+
+    function renderCards(items) {
+      const root = document.getElementById("questionSections");
+      root.innerHTML = levelInfo.map((level) => {
+        const group = items.filter((question) => question.level === level.name);
+        if (!group.length) return "";
+        return '<section class="level-panel ' + level.className + '" id="level-' + level.className + '">' +
+          '<header class="level-heading"><div><h2>' + level.icon + ' ' + level.name + '</h2><small>' + level.summary + '</small></div><span class="level-count">' + group.length + ' questions</span></header>' +
+          '<div class="cards ' + (viewMode === "list" ? "list-view" : "") + '">' +
+          group.map((question) =>
+            '<article class="question-card" role="button" tabindex="0" onclick="openQuestion(\'' + question.id + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openQuestion(\'' + question.id + '\')}">' +
+              '<div class="card-top"><span>Q' + String(question.n).padStart(3, "0") + '</span><i class="card-dot"></i></div>' +
+              '<h3>' + escapeHtml(question.title) + '</h3>' +
+              '<div class="card-bottom"><span class="topic-pill">' + escapeHtml(question.topic) + '</span><span class="open-label">Open →</span></div>' +
+            '</article>'
+          ).join("") + '</div></section>';
+      }).join("") || '<div class="empty">No questions match this search.</div>';
+    }
+
+    function filteredQuestions() {
+      const term = search.value.trim().toLowerCase();
+      return questions.filter((question) =>
+        !term || [question.title, question.topic, question.level, question.purpose, question.code].join(" ").toLowerCase().includes(term)
+      );
+    }
+
+    function render() {
+      if (activeQuestion) return;
+      const items = filteredQuestions();
+      renderCards(items);
+      renderNav(items);
+      document.getElementById("resultCount").textContent = items.length + " of " + questions.length + " questions";
+    }
+
+    function openQuestion(id) {
+      const question = questions.find((item) => item.id === id);
+      if (!question) return;
+      activeQuestion = id;
+      document.getElementById("listView").hidden = true;
+      const detail = document.getElementById("detail");
+      detail.hidden = false;
+      detail.innerHTML =
+        '<button class="back" onclick="showAll()">← All questions</button>' +
+        '<header><div class="eyebrow">' + escapeHtml(question.level) + ' · ' + escapeHtml(question.topic) + '</div><h1>' + escapeHtml(question.title) + '</h1></header>' +
+        '<section class="detail-section"><h3>Explanation</h3><p><b>Purpose:</b> ' + escapeHtml(question.purpose) + '</p><p style="margin-top:8px"><b>How it works:</b> ' + escapeHtml(question.explanation) + '</p></section>' +
+        '<section class="detail-section"><h3>Sample data / context</h3><div class="sample-box">' + escapeHtml(question.sample) + '</div></section>' +
+        '<section class="detail-section"><h3>PL/SQL code</h3><pre><code>' + escapeHtml(question.code) + '</code></pre></section>' +
+        '<section class="detail-section"><h3>Expected output or effect</h3><div class="sample-box">' + escapeHtml(question.result) + '</div><p class="result-note">Examples are illustrative and are not executed against a live Oracle database.</p></section>' +
+        '<section class="detail-section"><h3>Assumptions and edge cases</h3><p>' + escapeHtml(question.edge) + '</p></section>';
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    function showAll() {
+      activeQuestion = null;
+      document.getElementById("detail").hidden = true;
+      document.getElementById("detail").innerHTML = "";
+      document.getElementById("listView").hidden = false;
+      render();
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    function setTopics(expanded) {
+      document.querySelectorAll(".topic-group").forEach((group) => { group.open = expanded; });
+    }
+
+    function toggleTopics() {
+      nav.classList.toggle("open");
+    }
+
+    function setView(mode) {
+      viewMode = mode;
+      document.getElementById("cardView").classList.toggle("active", mode === "card");
+      document.getElementById("listViewButton").classList.toggle("active", mode === "list");
+      render();
+    }
+
+    search.addEventListener("input", render);
+    document.getElementById("sidebarCount").textContent = questions.length;
+    document.getElementById("totalCount").textContent = questions.length;
+    render();
+  </script>
+</body>
+</html>

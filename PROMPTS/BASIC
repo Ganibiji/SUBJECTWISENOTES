@@ -1,0 +1,36 @@
+Technology: PLSQL
+
+Create a complete interactive learning and interview-question dashboard for the technology named above.
+
+Inspect the workspace for related notes, questions, code examples, or dashboards. Preserve and include all relevant existing content. If no source content exists, create an accurate, useful question set for this technology. Do not ask me for an input file or additional setup.
+
+Create a standalone HTML file named <technology>_knowledge_hub.html in the appropriate workspace folder. It must work locally without a build step.
+
+DASHBOARD
+- Use a polished Microsoft Fluent 2-inspired design: Segoe UI typography, clear text hierarchy, neutral backgrounds, Fluent blue accents, accessible contrast, subtle borders, and visible keyboard focus.
+- Group all questions into Beginner, Intermediate, and Advanced sections. Show each level as a full-width panel with its heading and question count.
+- Display questions in a responsive horizontal card grid. Each card shows its number, title, and topic.
+- Include Card view and List view controls.
+- Add searchable, left-side topic navigation with Expand All and Collapse All controls. Topic groups start collapsed.
+- Keep navigation and layout usable on small screens.
+
+QUESTION DETAILS
+For every question, include:
+1. The question and topic
+2. A specific, clear explanation of the problem and how the solution works
+3. Relevant sample data, input, or context
+4. The complete code, query, or implementation
+5. Expected output or result
+6. Important assumptions and edge cases
+
+Choose detail sections, examples, terminology, and result format that naturally fit the named technology. Do not use a fixed template that does not suit that technology.
+
+CONTENT AND VALIDATION
+- Include all relevant source questions; do not omit, merge, or truncate them.
+- Derive question counts from the actual content; do not hardcode totals.
+- Use unique internal IDs even if source question numbers repeat. Preserve original numbering where useful.
+- Make explanations specific to each question and its code. Do not use generic placeholders.
+- Do not invent schemas, inputs, outputs, or execution results. Label illustrative examples clearly.
+- Keep the page focused on learning content; avoid unrelated widgets and decoration.
+- Verify source coverage, search, navigation, detail views, and responsive layout before finishing.
+- Briefly report the created file and validation results.

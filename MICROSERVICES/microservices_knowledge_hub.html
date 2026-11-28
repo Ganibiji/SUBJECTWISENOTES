@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fb">
+  <title>Microservices Knowledge Hub</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #242424;
+      --muted: #616161;
+      --line: #d1d1d1;
+      --brand: #0f6cbd;
+      --brand-hover: #115ea3;
+      --surface: #fff;
+      --canvas: #f5f8fb;
+      --green: #21a366;
+      --orange: #c56a16;
+      --font: "Segoe UI Variable", "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { font-family: var(--font); scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font-size: 14px; line-height: 1.5; }
+    button, input { font: inherit; }
+    button:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
+      outline: 2px solid var(--brand); outline-offset: 2px;
+    }
+    .sidebar {
+      position: fixed; inset: 0 auto 0 0; z-index: 3; width: 270px; padding: 20px 14px;
+      overflow: auto; background: var(--surface); border-right: 1px solid #e1e6ee;
+    }
+    .brand { color: var(--brand); font-size: 19px; font-weight: 650; letter-spacing: -.2px; }
+    .subbrand { color: var(--muted); font-size: 12px; margin: 2px 0 12px; }
+    .search { width: 100%; height: 38px; padding: 8px 11px; border: 1px solid #8a8886; border-radius: 4px; background: #fff; }
+    .search:hover { border-color: #323130; }
+    .mobile-topics { display: none; width: 100%; min-height: 34px; margin: 8px 0; text-align: left; }
+    .nav-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; }
+    .nav-tools button, .topic-all, .topic-button, .back, .view-btn {
+      min-height: 32px; border: 1px solid var(--line); border-radius: 4px; background: #fff;
+      color: #242424; cursor: pointer; font-weight: 600;
+    }
+    .nav-tools button { font-size: 11px; }
+    button:hover { border-color: #bdbdbd; background: #f5f5f5; }
+    button:active { background: #ebebeb; }
+    .topic-all { width: 100%; margin: 0 0 8px; padding: 7px 9px; color: #fff; background: var(--brand); border-color: var(--brand); text-align: left; }
+    .topic-all:hover { color: #fff; background: var(--brand-hover); border-color: var(--brand-hover); }
+    .topic-group { margin: 3px 0; }
+    .topic-group summary { padding: 7px 6px; border-radius: 4px; cursor: pointer; color: #424242; font-size: 12px; font-weight: 600; list-style: none; }
+    .topic-group summary::-webkit-details-marker { display: none; }
+    .topic-group summary::before { content: "▸"; display: inline-block; width: 15px; color: #616161; }
+    .topic-group[open] summary::before { content: "▾"; }
+    .topic-group summary:hover, .topic-button:hover { background: #f5f5f5; }
+    .topic-items { padding-left: 8px; }
+    .topic-button { display: block; width: 100%; min-height: 30px; padding: 6px 8px; border: 0; text-align: left; font-size: 11px; font-weight: 400; line-height: 1.35; }
+    .topic-button::before { content: "•"; margin-right: 7px; color: #8a8886; }
+    main { max-width: 1800px; margin-left: 270px; padding: 26px 28px; }
+    .hero {
+      display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 135px;
+      margin-bottom: 20px; padding: 23px 26px; border: 1px solid #c8dff1; border-radius: 8px;
+      background: linear-gradient(110deg, #f0f7fc 0%, #f8fbfd 62%, #e8f3fa 100%);
+    }
+    .eyebrow { color: var(--brand); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    h1 { margin: 4px 0 5px; font-size: 27px; font-weight: 600; letter-spacing: -.4px; line-height: 1.25; }
+    .hero p { max-width: 720px; margin: 0; color: #424242; }
+    .stats { display: flex; gap: 9px; }
+    .stat { min-width: 100px; padding: 10px 13px; border: 1px solid #d6e5f0; border-radius: 6px; background: rgba(255,255,255,.82); }
+    .stat strong { display: block; color: var(--brand); font-size: 20px; font-weight: 600; }
+    .stat span { color: var(--muted); font-size: 11px; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 16px 0 12px; }
+    .toolbar h2 { margin: 0; font-size: 18px; font-weight: 600; }
+    .toolbar-right { display: flex; align-items: center; gap: 10px; }
+    .count { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .view-toggle { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+    .view-btn { display: grid; width: 34px; min-height: 31px; place-items: center; border: 0; border-radius: 3px; color: #424242; }
+    .view-btn.active { color: var(--brand); background: #e8f3fc; }
+    .view-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .level-panel { margin: 0 0 22px; padding: 17px 17px 15px; border: 1px solid #b9d9c0; border-radius: 14px; background: #f1fbf4; }
+    .level-panel.intermediate { border-color: #bfd2ed; background: #f2f7fd; }
+    .level-panel.advanced { border-color: #e5d0b6; background: #fff8f0; }
+    .level-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 12px; padding: 0 0 10px; border-bottom: 1px solid #e2ece4; }
+    .intermediate .level-heading { border-color: #e3eaf3; }
+    .advanced .level-heading { border-color: #f0e5d9; }
+    .level-heading h2 { margin: 0; font-size: 16px; font-weight: 650; }
+    .level-heading small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .level-count { flex: 0 0 auto; padding: 4px 11px; border: 1px solid #dce5f2; border-radius: 99px; background: #fff; color: #424242; font-size: 11px; font-weight: 600; }
+    .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
+    .question-card {
+      display: flex; min-height: 154px; flex-direction: column; padding: 14px 14px 11px;
+      border: 1px solid #dde4ec; border-left: 5px solid var(--green); border-radius: 12px;
+      background: #fff; box-shadow: 0 1px 2px rgba(31,55,89,.04); cursor: pointer; text-align: left;
+    }
+    .intermediate .question-card { border-left-color: #3978db; }
+    .advanced .question-card { border-left-color: var(--orange); }
+    .question-card:hover { border-top-color: #aab8ca; border-right-color: #aab8ca; border-bottom-color: #aab8ca; box-shadow: 0 7px 18px rgba(36,60,94,.10); transform: translateY(-1px); }
+    .card-top { display: flex; justify-content: space-between; color: #616161; font-size: 10px; font-weight: 700; letter-spacing: .25px; text-transform: uppercase; }
+    .card-dot { width: 7px; height: 7px; margin-top: 3px; border-radius: 50%; background: var(--green); }
+    .intermediate .card-dot { background: #3978db; }
+    .advanced .card-dot { background: var(--orange); }
+    .question-card h3 { margin: 9px 0 14px; color: #242424; font-size: 14px; font-weight: 600; line-height: 1.45; }
+    .card-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; }
+    .topic-pill { overflow: hidden; max-width: 72%; padding: 4px 8px; border: 1px solid #e1dfdd; border-radius: 99px; background: #f5f5f5; color: #424242; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .open-label { color: var(--brand); font-size: 11px; white-space: nowrap; }
+    .cards.list-view { display: flex; flex-direction: column; gap: 7px; }
+    .cards.list-view .question-card { display: grid; min-height: 64px; grid-template-columns: 90px minmax(180px, 1fr) minmax(110px, 190px) 60px; align-items: center; gap: 12px; padding: 10px 13px; }
+    .cards.list-view .question-card h3 { margin: 0; }
+    .cards.list-view .card-bottom { display: contents; }
+    .cards.list-view .topic-pill { max-width: 100%; }
+    .detail { padding: 23px; border: 1px solid #d1d1d1; border-radius: 8px; background: #fff; }
+    .back { margin: 0 0 18px; padding: 6px 11px; }
+    .detail-section { margin: 22px 0; }
+    .detail-section h3 { margin: 0 0 9px; font-size: 16px; font-weight: 600; }
+    .detail-section p { margin: 0; color: #424242; line-height: 1.6; }
+    .detail-meta { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .sample-box { padding: 12px 14px; border: 1px solid #e1dfdd; border-radius: 6px; background: #faf9f8; color: #424242; white-space: pre-wrap; font: 13px/1.6 Consolas, monospace; }
+    pre { overflow: auto; margin: 0; padding: 15px; border-radius: 6px; background: #1b1a19; color: #f3f2f1; font: 13px/1.65 Consolas, "Cascadia Code", monospace; }
+    code { font-family: Consolas, "Cascadia Code", monospace; }
+    .result-note { margin: 7px 0 0; color: var(--muted); font-size: 11px; }
+    .empty { padding: 26px; border: 1px dashed #c8c6c4; border-radius: 8px; color: var(--muted); text-align: center; }
+    @media (min-width: 1700px) { .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+    @media (max-width: 1300px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 1000px) {
+      main { padding: 20px; }
+      .hero { padding: 19px; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .sidebar { position: relative; inset: auto; width: auto; max-height: none; padding: 12px 14px; border-right: 0; border-bottom: 1px solid #d1d1d1; }
+      .mobile-topics { display: block; }
+      .nav-content { display: none; max-height: 190px; overflow: auto; }
+      .nav-content.open { display: block; }
+      main { margin: 0; padding: 16px 14px; }
+      .hero { display: block; min-height: 0; }
+      .stats { margin-top: 14px; }
+      .stat { flex: 1; }
+    }
+    @media (max-width: 520px) {
+      .cards { grid-template-columns: 1fr; }
+      .toolbar { align-items: flex-start; }
+      .toolbar h2 { font-size: 16px; }
+      .toolbar-right { gap: 6px; }
+      .level-panel { padding: 13px 12px; }
+      .level-heading h2 { font-size: 15px; }
+      .cards.list-view .question-card { grid-template-columns: 74px 1fr; gap: 7px 10px; }
+      .cards.list-view .topic-pill { grid-column: 2; justify-self: start; }
+      .cards.list-view .open-label { grid-column: 1 / -1; justify-self: end; }
+      .detail { padding: 17px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">Microservices Knowledge Hub</div>
+    <div class="subbrand"><span id="sidebarCount">0</span> Microservices interview questions</div>
+    <input id="search" class="search" type="search" placeholder="Search questions or code" aria-label="Search questions or code">
+    <button class="mobile-topics" onclick="toggleTopics()">Browse topics</button>
+    <nav id="navContent" class="nav-content" aria-label="Question topics"></nav>
+  </aside>
+  <main>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Microservices · Independently deployable services</div>
+        <h1>Learn microservices. Coordinate distributed behavior deliberately.</h1>
+        <p>Practice service boundaries, synchronous and asynchronous calls, resilience, sagas, outbox delivery, and observability.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong id="totalCount">0</strong><span>questions</span></div>
+        <div class="stat"><strong>3</strong><span>learning levels</span></div>
+      </div>
+    </section>
+    <div id="listView">
+      <div class="toolbar">
+        <h2>All Microservices questions</h2>
+        <div class="toolbar-right">
+          <span id="resultCount" class="count"></span>
+          <div class="view-toggle" role="group" aria-label="Question view">
+            <button id="cardView" class="view-btn active" title="Card view" aria-label="Card view" onclick="setView('card')">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
+            </button>
+            <button id="listViewButton" class="view-btn" title="List view" aria-label="List view" onclick="setView('list')">
+              <svg viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13"/><circle cx="4" cy="5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="19" r="1"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="questionSections"></div>
+    </div>
+    <article id="detail" class="detail" hidden></article>
+  </main>
+  <script>
+    const questions = [{"id":"microservices-01","n":1,"level":"Beginner","topic":"Service boundaries","title":"Choose a service boundary around a cohesive business capability.","purpose":"Reduce coordination by assigning related behavior and data ownership to a clear domain boundary.","explanation":"A service boundary should reflect business capability, change patterns, and team ownership. Splitting by technical layer often forces every feature to coordinate across multiple services.","sample":"Illustrative domain: order placement and inventory reservation.","code":"Order Service: owns order lifecycle and order records.\nInventory Service: owns stock quantities and reservations.\nOrder Service requests a reservation through a versioned contract.","result":"Each service has an explicit responsibility and owns its persisted data.","edge":"Do not split solely to use a technology or because a codebase is large. Independent deployment adds operational, network, and data-consistency costs."},{"id":"microservices-02","n":2,"level":"Beginner","topic":"Synchronous communication","title":"Set a timeout and handle an unavailable downstream service.","purpose":"Prevent a request thread from waiting indefinitely on a remote dependency.","explanation":"A caller uses a finite timeout and maps downstream failures to a deliberate response or fallback. A timeout does not prove the downstream operation did not happen, so retries need idempotency.","sample":"Illustrative Orders API calls Inventory API to check availability.","code":"response = http.get(\n    inventory_url,\n    timeout=(0.5, 2.0),  # connect, response seconds\n)\nif response.status_code >= 500:\n    raise DependencyUnavailable()","result":"The caller either receives a response within the configured limit or handles a timeout/failure explicitly.","edge":"Set budgets across the whole request path. Avoid retrying non-idempotent operations blindly; use circuit breaking or asynchronous workflows where appropriate."},{"id":"microservices-03","n":3,"level":"Beginner","topic":"Asynchronous messaging","title":"Publish work to a queue so a producer need not wait for a consumer.","purpose":"Decouple service availability and smooth bursts of work with durable messaging.","explanation":"The producer records or publishes an event and returns according to the product contract. A consumer processes messages independently and acknowledges only after durable handling.","sample":"Illustrative event: OrderPlaced with an order identifier.","code":"event = {\n    'type': 'OrderPlaced',\n    'event_id': 'evt-801',\n    'order_id': 'ord-42',\n}\nmessage_broker.publish('orders', event)","result":"The broker accepts the event for later delivery according to its durability and acknowledgment configuration.","edge":"Assume messages may be delivered more than once. Consumers should be idempotent, and schemas need versioning and compatibility rules."},{"id":"microservices-04","n":4,"level":"Intermediate","topic":"Resilience and retries","title":"Retry a transient request with bounded exponential backoff and jitter.","purpose":"Recover from brief failures without creating synchronized retry storms.","explanation":"A retry policy caps attempts and increases delay between attempts; random jitter spreads client retries. Only retry errors classified as transient, and preserve an overall deadline.","sample":"Illustrative attempt limit is three; initial delay is 100 milliseconds.","code":"for attempt in range(3):\n    try:\n        return call_dependency(timeout=remaining_deadline())\n    except TransientError:\n        if attempt == 2:\n            raise\n        sleep(backoff_with_jitter(attempt, base=0.1))","result":"The client returns a successful response if an attempt succeeds, otherwise surfaces the last transient failure after the bounded attempts.","edge":"Retries multiply load during an outage. Respect Retry-After where relevant, use idempotency for writes, and ensure the total retry time fits the caller's deadline."},{"id":"microservices-05","n":5,"level":"Intermediate","topic":"Circuit breaker","title":"Stop repeatedly calling a failing dependency and allow a controlled recovery probe.","purpose":"Give an unhealthy dependency time to recover and fail fast instead of exhausting caller resources.","explanation":"A circuit tracks consecutive failures. Once the threshold is reached it opens and rejects calls; after a cool-down it permits a limited half-open probe. Success closes the circuit and failure opens it again.","sample":"Illustrative policy opens after five consecutive failures and probes after 30 seconds.","code":"if breaker.is_open():\n    raise DependencyUnavailable()\ntry:\n    result = dependency.call()\n    breaker.record_success()\n    return result\nexcept TransientError:\n    breaker.record_failure()\n    raise","result":"Calls fail fast while open; a successful recovery probe allows normal traffic again.","edge":"Circuit-breaker state should be scoped appropriately. It complements, rather than replaces, timeouts, bulkheads, and clear user-facing failure handling."},{"id":"microservices-06","n":6,"level":"Intermediate","topic":"Saga pattern","title":"Coordinate a multi-service workflow with compensating actions.","purpose":"Handle a business transaction that spans services without one distributed database transaction.","explanation":"Each step commits locally and records what happened. If a later step fails, the coordinator or participants run compensating actions such as releasing inventory. Compensation is a new business action, not a time reversal.","sample":"Illustrative checkout: reserve stock, authorize payment, confirm order.","code":"steps = [reserve_stock, authorize_payment, confirm_order]\ncompleted = []\ntry:\n    for step in steps:\n        completed.append(step())\nexcept WorkflowError:\n    for result in reversed(completed):\n        result.compensate()\n    raise","result":"The workflow either reaches confirmation or invokes compensations for completed steps, subject to each participant's implementation.","edge":"Compensation can fail and may require retries or manual resolution. Define timeouts, durable workflow state, and customer-visible intermediate statuses."},{"id":"microservices-07","n":7,"level":"Advanced","topic":"Transactional outbox","title":"Publish an event reliably after committing a service's database change.","purpose":"Avoid losing an event between a database commit and a separate broker publish.","explanation":"Write the business row and an outbox row in the same local transaction. A relay reads unsent rows and publishes them; it marks completion after broker acknowledgment. Consumers deduplicate repeated event IDs.","sample":"Illustrative order insert and event record share one database transaction.","code":"with db.transaction() as tx:\n    order = tx.insert_order(request)\n    tx.insert_outbox({\n        'event_id': new_id(),\n        'type': 'OrderPlaced',\n        'payload': {'order_id': order.id},\n    })","result":"The order and its pending event are committed together; a relay can publish the event later.","edge":"The relay can publish more than once if it crashes after publishing but before marking sent. Use idempotent consumers, retention, and monitoring for old outbox rows."},{"id":"microservices-08","n":8,"level":"Advanced","topic":"Distributed tracing","title":"Propagate trace context across service calls.","purpose":"Connect spans from separate services into one request-level timeline.","explanation":"The incoming request extracts trace context. Each service creates a child span and forwards context to downstream calls. Trace IDs correlate spans; span attributes should be useful but avoid sensitive or unbounded values.","sample":"Illustrative path: API gateway -> order service -> inventory service.","code":"with tracer.start_as_current_span('reserve_stock') as span:\n    span.set_attribute('service.operation', 'inventory.reserve')\n    return inventory_client.reserve(\n        request,\n        headers=inject_trace_context(),\n    )","result":"A tracing backend can display the gateway, order, and inventory spans as one distributed trace.","edge":"Sampling and retention affect visibility. Propagate context across asynchronous messages too, and never rely on trace telemetry as the only audit record."}];
+
+    const levelInfo = [{"name":"Beginner","className":"beginner","icon":"🌱","summary":"Boundaries, ownership, and communication."},{"name":"Intermediate","className":"intermediate","icon":"🧩","summary":"Reliability, transactions, and consistency."},{"name":"Advanced","className":"advanced","icon":"🚀","summary":"Coordination, observability, and evolution."}];
+    let viewMode = "card";
+    let activeQuestion = null;
+    const nav = document.getElementById("navContent");
+    const search = document.getElementById("search");
+
+    function escapeHtml(value) {
+      return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function renderNav(items) {
+      const groups = new Map();
+      items.forEach((question) => {
+        if (!groups.has(question.topic)) groups.set(question.topic, []);
+        groups.get(question.topic).push(question);
+      });
+      nav.innerHTML =
+        '<button class="topic-all" onclick="showAll()">All questions (' + items.length + ')</button>' +
+        '<div class="nav-tools"><button onclick="setTopics(true)">Expand all</button><button onclick="setTopics(false)">Collapse all</button></div>' +
+        [...groups.entries()].map(([topic, group]) =>
+          '<details class="topic-group"><summary>' + escapeHtml(topic) + ' (' + group.length + ')</summary><div class="topic-items">' +
+          group.map((question) => '<button class="topic-button" onclick="openQuestion(\'' + question.id + '\')">' + String(question.n).padStart(3, "0") + ' · ' + escapeHtml(question.title) + '</button>').join("") +
+          '</div></details>'
+        ).join("");
+    }
+
+    function renderCards(items) {
+      const root = document.getElementById("questionSections");
+      root.innerHTML = levelInfo.map((level) => {
+        const group = items.filter((question) => question.level === level.name);
+        if (!group.length) return "";
+        return '<section class="level-panel ' + level.className + '" id="level-' + level.className + '">' +
+          '<header class="level-heading"><div><h2>' + level.icon + ' ' + level.name + '</h2><small>' + level.summary + '</small></div><span class="level-count">' + group.length + ' questions</span></header>' +
+          '<div class="cards ' + (viewMode === "list" ? "list-view" : "") + '">' +
+          group.map((question) =>
+            '<article class="question-card" role="button" tabindex="0" onclick="openQuestion(\'' + question.id + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openQuestion(\'' + question.id + '\')}">' +
+              '<div class="card-top"><span>Q' + String(question.n).padStart(3, "0") + '</span><i class="card-dot"></i></div>' +
+              '<h3>' + escapeHtml(question.title) + '</h3>' +
+              '<div class="card-bottom"><span class="topic-pill">' + escapeHtml(question.topic) + '</span><span class="open-label">Open →</span></div>' +
+            '</article>'
+          ).join("") + '</div></section>';
+      }).join("") || '<div class="empty">No questions match this search.</div>';
+    }
+
+    function filteredQuestions() {
+      const term = search.value.trim().toLowerCase();
+      return questions.filter((question) =>
+        !term || [question.title, question.topic, question.level, question.purpose, question.code].join(" ").toLowerCase().includes(term)
+      );
+    }
+
+    function render() {
+      if (activeQuestion) return;
+      const items = filteredQuestions();
+      renderCards(items);
+      renderNav(items);
+      document.getElementById("resultCount").textContent = items.length + " of " + questions.length + " questions";
+    }
+
+    function openQuestion(id) {
+      const question = questions.find((item) => item.id === id);
+      if (!question) return;
+      activeQuestion = id;
+      document.getElementById("listView").hidden = true;
+      const detail = document.getElementById("detail");
+      detail.hidden = false;
+      detail.innerHTML =
+        '<button class="back" onclick="showAll()">← All questions</button>' +
+        '<header><div class="eyebrow">' + escapeHtml(question.level) + ' · ' + escapeHtml(question.topic) + '</div><h1>' + escapeHtml(question.title) + '</h1></header>' +
+        '<section class="detail-section"><h3>Explanation</h3><p><b>Purpose:</b> ' + escapeHtml(question.purpose) + '</p><p style="margin-top:8px"><b>How it works:</b> ' + escapeHtml(question.explanation) + '</p></section>' +
+        '<section class="detail-section"><h3>Sample data / context</h3><div class="sample-box">' + escapeHtml(question.sample) + '</div></section>' +
+        '<section class="detail-section"><h3>Architecture / pseudocode</h3><pre><code>' + escapeHtml(question.code) + '</code></pre></section>' +
+        '<section class="detail-section"><h3>Expected output or effect</h3><div class="sample-box">' + escapeHtml(question.result) + '</div><p class="result-note">Examples are illustrative and have not been executed against your production systems.</p></section>' +
+        '<section class="detail-section"><h3>Assumptions and edge cases</h3><p>' + escapeHtml(question.edge) + '</p></section>';
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    function showAll() {
+      activeQuestion = null;
+      document.getElementById("detail").hidden = true;
+      document.getElementById("detail").innerHTML = "";
+      document.getElementById("listView").hidden = false;
+      render();
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    function setTopics(expanded) {
+      document.querySelectorAll(".topic-group").forEach((group) => { group.open = expanded; });
+    }
+
+    function toggleTopics() {
+      nav.classList.toggle("open");
+    }
+
+    function setView(mode) {
+      viewMode = mode;
+      document.getElementById("cardView").classList.toggle("active", mode === "card");
+      document.getElementById("listViewButton").classList.toggle("active", mode === "list");
+      render();
+    }
+
+    search.addEventListener("input", render);
+    document.getElementById("sidebarCount").textContent = questions.length;
+    document.getElementById("totalCount").textContent = questions.length;
+    render();
+  </script>
+</body>
+</html>

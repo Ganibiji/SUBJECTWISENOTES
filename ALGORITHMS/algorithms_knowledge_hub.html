@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fb">
+  <title>Algorithms Knowledge Hub</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #242424;
+      --muted: #616161;
+      --line: #d1d1d1;
+      --brand: #0f6cbd;
+      --brand-hover: #115ea3;
+      --surface: #fff;
+      --canvas: #f5f8fb;
+      --green: #21a366;
+      --orange: #c56a16;
+      --font: "Segoe UI Variable", "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { font-family: var(--font); scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font-size: 14px; line-height: 1.5; }
+    button, input { font: inherit; }
+    button:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
+      outline: 2px solid var(--brand); outline-offset: 2px;
+    }
+    .sidebar {
+      position: fixed; inset: 0 auto 0 0; z-index: 3; width: 270px; padding: 20px 14px;
+      overflow: auto; background: var(--surface); border-right: 1px solid #e1e6ee;
+    }
+    .brand { color: var(--brand); font-size: 19px; font-weight: 650; letter-spacing: -.2px; }
+    .subbrand { color: var(--muted); font-size: 12px; margin: 2px 0 12px; }
+    .search { width: 100%; height: 38px; padding: 8px 11px; border: 1px solid #8a8886; border-radius: 4px; background: #fff; }
+    .search:hover { border-color: #323130; }
+    .mobile-topics { display: none; width: 100%; min-height: 34px; margin: 8px 0; text-align: left; }
+    .nav-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; }
+    .nav-tools button, .topic-all, .topic-button, .back, .view-btn {
+      min-height: 32px; border: 1px solid var(--line); border-radius: 4px; background: #fff;
+      color: #242424; cursor: pointer; font-weight: 600;
+    }
+    .nav-tools button { font-size: 11px; }
+    button:hover { border-color: #bdbdbd; background: #f5f5f5; }
+    button:active { background: #ebebeb; }
+    .topic-all { width: 100%; margin: 0 0 8px; padding: 7px 9px; color: #fff; background: var(--brand); border-color: var(--brand); text-align: left; }
+    .topic-all:hover { color: #fff; background: var(--brand-hover); border-color: var(--brand-hover); }
+    .topic-group { margin: 3px 0; }
+    .topic-group summary { padding: 7px 6px; border-radius: 4px; cursor: pointer; color: #424242; font-size: 12px; font-weight: 600; list-style: none; }
+    .topic-group summary::-webkit-details-marker { display: none; }
+    .topic-group summary::before { content: "▸"; display: inline-block; width: 15px; color: #616161; }
+    .topic-group[open] summary::before { content: "▾"; }
+    .topic-group summary:hover, .topic-button:hover { background: #f5f5f5; }
+    .topic-items { padding-left: 8px; }
+    .topic-button { display: block; width: 100%; min-height: 30px; padding: 6px 8px; border: 0; text-align: left; font-size: 11px; font-weight: 400; line-height: 1.35; }
+    .topic-button::before { content: "•"; margin-right: 7px; color: #8a8886; }
+    main { max-width: 1800px; margin-left: 270px; padding: 26px 28px; }
+    .hero {
+      display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 135px;
+      margin-bottom: 20px; padding: 23px 26px; border: 1px solid #c8dff1; border-radius: 8px;
+      background: linear-gradient(110deg, #f0f7fc 0%, #f8fbfd 62%, #e8f3fa 100%);
+    }
+    .eyebrow { color: var(--brand); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    h1 { margin: 4px 0 5px; font-size: 27px; font-weight: 600; letter-spacing: -.4px; line-height: 1.25; }
+    .hero p { max-width: 720px; margin: 0; color: #424242; }
+    .stats { display: flex; gap: 9px; }
+    .stat { min-width: 100px; padding: 10px 13px; border: 1px solid #d6e5f0; border-radius: 6px; background: rgba(255,255,255,.82); }
+    .stat strong { display: block; color: var(--brand); font-size: 20px; font-weight: 600; }
+    .stat span { color: var(--muted); font-size: 11px; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 16px 0 12px; }
+    .toolbar h2 { margin: 0; font-size: 18px; font-weight: 600; }
+    .toolbar-right { display: flex; align-items: center; gap: 10px; }
+    .count { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .view-toggle { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+    .view-btn { display: grid; width: 34px; min-height: 31px; place-items: center; border: 0; border-radius: 3px; color: #424242; }
+    .view-btn.active { color: var(--brand); background: #e8f3fc; }
+    .view-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .level-panel { margin: 0 0 22px; padding: 17px 17px 15px; border: 1px solid #b9d9c0; border-radius: 14px; background: #f1fbf4; }
+    .level-panel.intermediate { border-color: #bfd2ed; background: #f2f7fd; }
+    .level-panel.advanced { border-color: #e5d0b6; background: #fff8f0; }
+    .level-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 12px; padding: 0 0 10px; border-bottom: 1px solid #e2ece4; }
+    .intermediate .level-heading { border-color: #e3eaf3; }
+    .advanced .level-heading { border-color: #f0e5d9; }
+    .level-heading h2 { margin: 0; font-size: 16px; font-weight: 650; }
+    .level-heading small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .level-count { flex: 0 0 auto; padding: 4px 11px; border: 1px solid #dce5f2; border-radius: 99px; background: #fff; color: #424242; font-size: 11px; font-weight: 600; }
+    .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
+    .question-card {
+      display: flex; min-height: 154px; flex-direction: column; padding: 14px 14px 11px;
+      border: 1px solid #dde4ec; border-left: 5px solid var(--green); border-radius: 12px;
+      background: #fff; box-shadow: 0 1px 2px rgba(31,55,89,.04); cursor: pointer; text-align: left;
+    }
+    .intermediate .question-card { border-left-color: #3978db; }
+    .advanced .question-card { border-left-color: var(--orange); }
+    .question-card:hover { border-top-color: #aab8ca; border-right-color: #aab8ca; border-bottom-color: #aab8ca; box-shadow: 0 7px 18px rgba(36,60,94,.10); transform: translateY(-1px); }
+    .card-top { display: flex; justify-content: space-between; color: #616161; font-size: 10px; font-weight: 700; letter-spacing: .25px; text-transform: uppercase; }
+    .card-dot { width: 7px; height: 7px; margin-top: 3px; border-radius: 50%; background: var(--green); }
+    .intermediate .card-dot { background: #3978db; }
+    .advanced .card-dot { background: var(--orange); }
+    .question-card h3 { margin: 9px 0 14px; color: #242424; font-size: 14px; font-weight: 600; line-height: 1.45; }
+    .card-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; }
+    .topic-pill { overflow: hidden; max-width: 72%; padding: 4px 8px; border: 1px solid #e1dfdd; border-radius: 99px; background: #f5f5f5; color: #424242; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .open-label { color: var(--brand); font-size: 11px; white-space: nowrap; }
+    .cards.list-view { display: flex; flex-direction: column; gap: 7px; }
+    .cards.list-view .question-card { display: grid; min-height: 64px; grid-template-columns: 90px minmax(180px, 1fr) minmax(110px, 190px) 60px; align-items: center; gap: 12px; padding: 10px 13px; }
+    .cards.list-view .question-card h3 { margin: 0; }
+    .cards.list-view .card-bottom { display: contents; }
+    .cards.list-view .topic-pill { max-width: 100%; }
+    .detail { padding: 23px; border: 1px solid #d1d1d1; border-radius: 8px; background: #fff; }
+    .back { margin: 0 0 18px; padding: 6px 11px; }
+    .detail-section { margin: 22px 0; }
+    .detail-section h3 { margin: 0 0 9px; font-size: 16px; font-weight: 600; }
+    .detail-section p { margin: 0; color: #424242; line-height: 1.6; }
+    .detail-meta { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .sample-box { padding: 12px 14px; border: 1px solid #e1dfdd; border-radius: 6px; background: #faf9f8; color: #424242; white-space: pre-wrap; font: 13px/1.6 Consolas, monospace; }
+    pre { overflow: auto; margin: 0; padding: 15px; border-radius: 6px; background: #1b1a19; color: #f3f2f1; font: 13px/1.65 Consolas, "Cascadia Code", monospace; }
+    code { font-family: Consolas, "Cascadia Code", monospace; }
+    .result-note { margin: 7px 0 0; color: var(--muted); font-size: 11px; }
+    .empty { padding: 26px; border: 1px dashed #c8c6c4; border-radius: 8px; color: var(--muted); text-align: center; }
+    @media (min-width: 1700px) { .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+    @media (max-width: 1300px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 1000px) {
+      main { padding: 20px; }
+      .hero { padding: 19px; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .sidebar { position: relative; inset: auto; width: auto; max-height: none; padding: 12px 14px; border-right: 0; border-bottom: 1px solid #d1d1d1; }
+      .mobile-topics { display: block; }
+      .nav-content { display: none; max-height: 190px; overflow: auto; }
+      .nav-content.open { display: block; }
+      main { margin: 0; padding: 16px 14px; }
+      .hero { display: block; min-height: 0; }
+      .stats { margin-top: 14px; }
+      .stat { flex: 1; }
+    }
+    @media (max-width: 520px) {
+      .cards { grid-template-columns: 1fr; }
+      .toolbar { align-items: flex-start; }
+      .toolbar h2 { font-size: 16px; }
+      .toolbar-right { gap: 6px; }
+      .level-panel { padding: 13px 12px; }
+      .level-heading h2 { font-size: 15px; }
+      .cards.list-view .question-card { grid-template-columns: 74px 1fr; gap: 7px 10px; }
+      .cards.list-view .topic-pill { grid-column: 2; justify-self: start; }
+      .cards.list-view .open-label { grid-column: 1 / -1; justify-self: end; }
+      .detail { padding: 17px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">Algorithms Knowledge Hub</div>
+    <div class="subbrand"><span id="sidebarCount">0</span> Algorithms interview questions</div>
+    <input id="search" class="search" type="search" placeholder="Search questions or code" aria-label="Search questions or code">
+    <button class="mobile-topics" onclick="toggleTopics()">Browse topics</button>
+    <nav id="navContent" class="nav-content" aria-label="Question topics"></nav>
+  </aside>
+  <main>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Algorithms · Correctness and efficiency</div>
+        <h1>Learn algorithms. Reason about time and space.</h1>
+        <p>Practice searching, sorting, graph traversal, greedy choices, and dynamic programming.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong id="totalCount">0</strong><span>questions</span></div>
+        <div class="stat"><strong>3</strong><span>learning levels</span></div>
+      </div>
+    </section>
+    <div id="listView">
+      <div class="toolbar">
+        <h2>All Algorithms questions</h2>
+        <div class="toolbar-right">
+          <span id="resultCount" class="count"></span>
+          <div class="view-toggle" role="group" aria-label="Question view">
+            <button id="cardView" class="view-btn active" title="Card view" aria-label="Card view" onclick="setView('card')">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
+            </button>
+            <button id="listViewButton" class="view-btn" title="List view" aria-label="List view" onclick="setView('list')">
+              <svg viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13"/><circle cx="4" cy="5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="19" r="1"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="questionSections"></div>
+    </div>
+    <article id="detail" class="detail" hidden></article>
+  </main>
+  <script>
+    const questions = [{"id":"algorithms-01","n":1,"level":"Beginner","topic":"Searching","title":"Implement binary search on a sorted array.","purpose":"Find a target in logarithmic time by halving the search interval.","explanation":"The invariant is that if the target exists, it lies between low and high. Each comparison discards half the remaining interval. The sorted-input precondition is essential.","sample":"Sorted values [1, 3, 5, 7, 9], target 7.","code":"function binarySearch(a, target) {\n  let low = 0, high = a.length - 1;\n  while (low \u003c= high) {\n    const mid = low + Math.floor((high - low) / 2);\n    if (a[mid] === target) return mid;\n    if (a[mid] \u003c target) low = mid + 1;\n    else high = mid - 1;\n  }\n  return -1;\n}","result":"Returns index 3. Time O(log n), extra space O(1).","edge":"Binary search requires sorted input. The low + floor((high-low)/2) expression avoids potential integer overflow in fixed-width languages."},{"id":"algorithms-02","n":2,"level":"Beginner","topic":"Hashing","title":"Solve Two Sum with a hash map.","purpose":"Find two values whose sum equals a target in one pass.","explanation":"For each value, compute the complement needed. If it is already in the map, return the earlier index and current index; otherwise store the current value's index. This handles duplicate values because lookup occurs before insertion.","sample":"values = [2, 7, 11, 15], target = 9.","code":"function twoSum(values, target) {\n  const seen = new Map();\n  for (let i = 0; i \u003c values.length; i++) {\n    const need = target - values[i];\n    if (seen.has(need)) return [seen.get(need), i];\n    seen.set(values[i], i);\n  }\n  return [];\n}","result":"[0, 1]. Expected time O(n), extra space O(n).","edge":"Return behavior for no solution should match the API contract. If multiple answers exist, clarify whether any or a specific pair is required."},{"id":"algorithms-03","n":3,"level":"Beginner","topic":"Sliding window","title":"Find the maximum sum of a fixed-size subarray.","purpose":"Avoid recomputing each window sum from scratch.","explanation":"Compute the first window sum, then slide one position by subtracting the element leaving and adding the element entering. This reduces an O(nk) approach to O(n).","sample":"values = [2, 1, 5, 1, 3, 2], k = 3.","code":"function maxWindowSum(values, k) {\n  if (k \u003c= 0 || k > values.length) return null;\n  let sum = values.slice(0, k).reduce((a, b) => a + b, 0);\n  let best = sum;\n  for (let i = k; i \u003c values.length; i++) {\n    sum += values[i] - values[i - k];\n    best = Math.max(best, sum);\n  }\n  return best;\n}","result":"9, from subarray [5, 1, 3]. Time O(n), extra space O(1) excluding slice.","edge":"Validate k before creating a window. For very large numeric values, consider numeric precision or integer limits in the target language."},{"id":"algorithms-04","n":4,"level":"Intermediate","topic":"Sorting","title":"Merge two sorted arrays.","purpose":"Combine ordered sequences in linear time.","explanation":"Compare the next unconsumed values from each input and append the smaller one. When one input is exhausted, append the other remainder. Each element is processed once.","sample":"left = [1, 4, 8], right = [2, 3, 9].","code":"function merge(left, right) {\n  const out = [];\n  let i = 0, j = 0;\n  while (i \u003c left.length && j \u003c right.length) {\n    out.push(left[i] \u003c= right[j] ? left[i++] : right[j++]);\n  }\n  return out.concat(left.slice(i), right.slice(j));\n}","result":"[1, 2, 3, 4, 8, 9]. Time O(n + m).","edge":"Using \u003c= preserves stability for equal values when left items precede right items. Inputs must already be sorted."},{"id":"algorithms-05","n":5,"level":"Intermediate","topic":"Graph traversal","title":"Use breadth-first search to find unweighted shortest distance.","purpose":"Explore a graph level by level to find the fewest-edge path.","explanation":"The queue holds discovered vertices in increasing distance order. Mark a vertex visited when enqueuing it to prevent duplicate work. The first discovery of the target gives its shortest distance in an unweighted graph.","sample":"Edges: A-B, A-C, B-D. Find distance from A to D.","code":"function distance(graph, start, target) {\n  const queue = [[start, 0]];\n  const seen = new Set([start]);\n  for (let head = 0; head \u003c queue.length; head++) {\n    const [node, d] = queue[head];\n    if (node === target) return d;\n    for (const next of graph.get(node) ?? []) {\n      if (!seen.has(next)) { seen.add(next); queue.push([next, d + 1]); }\n    }\n  }\n  return -1;\n}","result":"2. Time O(V + E) for an adjacency-list graph.","edge":"BFS minimizes edge count only when edges have equal cost. Use Dijkstra or another weighted shortest-path algorithm for non-negative weighted edges."},{"id":"algorithms-06","n":6,"level":"Intermediate","topic":"Intervals and greedy algorithms","title":"Merge overlapping intervals after sorting.","purpose":"Combine intersecting ranges with a greedy scan.","explanation":"Sorting by start time puts potentially overlapping intervals next to each other. Compare each start with the last merged end; extend that end on overlap, otherwise start a new interval.","sample":"Input: [[1,3], [2,6], [8,10]].","code":"function mergeIntervals(intervals) {\n  intervals.sort((a, b) => a[0] - b[0]);\n  const out = [];\n  for (const [start, end] of intervals) {\n    const last = out[out.length - 1];\n    if (last && start \u003c= last[1]) last[1] = Math.max(last[1], end);\n    else out.push([start, end]);\n  }\n  return out;\n}","result":"[[1, 6], [8, 10]]. Time O(n log n) for sorting.","edge":"This implementation sorts the input in place. Copy first if mutation is not allowed, and define whether touching endpoints count as overlap."},{"id":"algorithms-07","n":7,"level":"Advanced","topic":"Dynamic programming","title":"Compute the number of ways to climb steps using 1 or 2 steps.","purpose":"Reuse overlapping subproblem results instead of recomputing recursively.","explanation":"ways(n) equals ways(n-1) plus ways(n-2). Keeping only the previous two values yields linear time and constant extra space. The base cases define the empty climb and one-step climb.","sample":"n = 5 steps.","code":"function climbStairs(n) {\n  if (n \u003c 0) return 0;\n  let prev2 = 1, prev1 = 1;\n  for (let i = 2; i \u003c= n; i++) {\n    [prev2, prev1] = [prev1, prev1 + prev2];\n  }\n  return n === 0 ? 1 : prev1;\n}","result":"8 ways. Time O(n), extra space O(1).","edge":"Define behavior for n = 0 and invalid negative inputs. Counts grow quickly and may exceed safe integer precision."},{"id":"algorithms-08","n":8,"level":"Advanced","topic":"Dynamic programming","title":"Find the minimum number of coins for an amount.","purpose":"Build an optimal answer from smaller amounts for an unbounded coin set.","explanation":"dp[a] stores the minimum coin count for amount a. For each amount, try every coin and use a reachable smaller amount. The answer remains infinity if the amount cannot be composed.","sample":"coins = [1, 3, 4], amount = 6.","code":"function minCoins(coins, amount) {\n  const dp = Array(amount + 1).fill(Infinity);\n  dp[0] = 0;\n  for (let a = 1; a \u003c= amount; a++) {\n    for (const coin of coins) {\n      if (coin \u003c= a) dp[a] = Math.min(dp[a], dp[a - coin] + 1);\n    }\n  }\n  return Number.isFinite(dp[amount]) ? dp[amount] : -1;\n}","result":"2 coins (3 + 3). Time O(amount × number of coins), space O(amount).","edge":"This greedy alternative is not generally correct for arbitrary denominations. Validate positive coin values to avoid invalid transitions or nontermination in other formulations."}];
+
+    const levelInfo = [{"name":"Beginner","className":"beginner","icon":"🌱","summary":"Searching and array problem patterns."},{"name":"Intermediate","className":"intermediate","icon":"🧩","summary":"Sorting, traversal, and graph reasoning."},{"name":"Advanced","className":"advanced","icon":"🚀","summary":"Optimization with dynamic programming."}];
+    let viewMode = "card";
+    let activeQuestion = null;
+    const nav = document.getElementById("navContent");
+    const search = document.getElementById("search");
+
+    function escapeHtml(value) {
+      return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function renderNav(items) {
+      const groups = new Map();
+      items.forEach((question) => {
+        if (!groups.has(question.topic)) groups.set(question.topic, []);
+        groups.get(question.topic).push(question);
+      });
+      nav.innerHTML =
+        '<button class="topic-all" onclick="showAll()">All questions (' + items.length + ')</button>' +
+        '<div class="nav-tools"><button onclick="setTopics(true)">Expand all</button><button onclick="setTopics(false)">Collapse all</button></div>' +
+        [...groups.entries()].map(([topic, group]) =>
+          '<details class="topic-group"><summary>' + escapeHtml(topic) + ' (' + group.length + ')</summary><div class="topic-items">' +
+          group.map((question) => '<button class="topic-button" onclick="openQuestion(\'' + question.id + '\')">' + String(question.n).padStart(3, "0") + ' · ' + escapeHtml(question.title) + '</button>').join("") +
+          '</div></details>'
+        ).join("");
+    }
+
+    function renderCards(items) {
+      const root = document.getElementById("questionSections");
+      root.innerHTML = levelInfo.map((level) => {
+        const group = items.filter((question) => question.level === level.name);
+        if (!group.length) return "";
+        return '<section class="level-panel ' + level.className + '" id="level-' + level.className + '">' +
+          '<header class="level-heading"><div><h2>' + level.icon + ' ' + level.name + '</h2><small>' + level.summary + '</small></div><span class="level-count">' + group.length + ' questions</span></header>' +
+          '<div class="cards ' + (viewMode === "list" ? "list-view" : "") + '">' +
+          group.map((question) =>
+            '<article class="question-card" role="button" tabindex="0" onclick="openQuestion(\'' + question.id + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openQuestion(\'' + question.id + '\')}">' +
+              '<div class="card-top"><span>Q' + String(question.n).padStart(3, "0") + '</span><i class="card-dot"></i></div>' +
+              '<h3>' + escapeHtml(question.title) + '</h3>' +
+              '<div class="card-bottom"><span class="topic-pill">' + escapeHtml(question.topic) + '</span><span class="open-label">Open →</span></div>' +
+            '</article>'
+          ).join("") + '</div></section>';
+      }).join("") || '<div class="empty">No questions match this search.</div>';
+    }
+
+    function filteredQuestions() {
+      const term = search.value.trim().toLowerCase();
+      return questions.filter((question) =>
+        !term || [question.title, question.topic, question.level, question.purpose, question.code].join(" ").toLowerCase().includes(term)
+      );
+    }
+
+    function render() {
+      if (activeQuestion) return;
+      const items = filteredQuestions();
+      renderCards(items);
+      renderNav(items);
+      document.getElementById("resultCount").textContent = items.length + " of " + questions.length + " questions";
+    }
+
+    function openQuestion(id) {
+      const question = questions.find((item) => item.id === id);
+      if (!question) return;
+      activeQuestion = id;
+      document.getElementById("listView").hidden = true;
+      const detail = document.getElementById("detail");
+      detail.hidden = false;
+      detail.innerHTML =
+        '<button class="back" onclick="showAll()">← All questions</button>' +
+        '<header><div class="eyebrow">' + escapeHtml(question.level) + ' · ' + escapeHtml(question.topic) + '</div><h1>' + escapeHtml(question.title) + '</h1></header>' +
+        '<section class="detail-section"><h3>Explanation</h3><p><b>Purpose:</b> ' + escapeHtml(question.purpose) + '</p><p style="margin-top:8px"><b>How it works:</b> ' + escapeHtml(question.explanation) + '</p></section>' +
+        '<section class="detail-section"><h3>Sample data / context</h3><div class="sample-box">' + escapeHtml(question.sample) + '</div></section>' +
+        '<section class="detail-section"><h3>JavaScript implementation</h3><pre><code>' + escapeHtml(question.code) + '</code></pre></section>' +
+        '<section class="detail-section"><h3>Expected output or effect</h3><div class="sample-box">' + escapeHtml(question.result) + '</div><p class="result-note">Examples are illustrative and have not been executed against your production systems.</p></section>' +
+        '<section class="detail-section"><h3>Assumptions and edge cases</h3><p>' + escapeHtml(question.edge) + '</p></section>';
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    function showAll() {
+      activeQuestion = null;
+      document.getElementById("detail").hidden = true;
+      document.getElementById("detail").innerHTML = "";
+      document.getElementById("listView").hidden = false;
+      render();
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    function setTopics(expanded) {
+      document.querySelectorAll(".topic-group").forEach((group) => { group.open = expanded; });
+    }
+
+    function toggleTopics() {
+      nav.classList.toggle("open");
+    }
+
+    function setView(mode) {
+      viewMode = mode;
+      document.getElementById("cardView").classList.toggle("active", mode === "card");
+      document.getElementById("listViewButton").classList.toggle("active", mode === "list");
+      render();
+    }
+
+    search.addEventListener("input", render);
+    document.getElementById("sidebarCount").textContent = questions.length;
+    document.getElementById("totalCount").textContent = questions.length;
+    render();
+  </script>
+</body>
+</html>

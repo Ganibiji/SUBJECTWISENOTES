@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fb">
+  <title>SOLID Principles Knowledge Hub</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #242424;
+      --muted: #616161;
+      --line: #d1d1d1;
+      --brand: #0f6cbd;
+      --brand-hover: #115ea3;
+      --surface: #fff;
+      --canvas: #f5f8fb;
+      --green: #21a366;
+      --orange: #c56a16;
+      --font: "Segoe UI Variable", "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { font-family: var(--font); scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font-size: 14px; line-height: 1.5; }
+    button, input { font: inherit; }
+    button:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
+      outline: 2px solid var(--brand); outline-offset: 2px;
+    }
+    .sidebar {
+      position: fixed; inset: 0 auto 0 0; z-index: 3; width: 270px; padding: 20px 14px;
+      overflow: auto; background: var(--surface); border-right: 1px solid #e1e6ee;
+    }
+    .brand { color: var(--brand); font-size: 19px; font-weight: 650; letter-spacing: -.2px; }
+    .subbrand { color: var(--muted); font-size: 12px; margin: 2px 0 12px; }
+    .search { width: 100%; height: 38px; padding: 8px 11px; border: 1px solid #8a8886; border-radius: 4px; background: #fff; }
+    .search:hover { border-color: #323130; }
+    .mobile-topics { display: none; width: 100%; min-height: 34px; margin: 8px 0; text-align: left; }
+    .nav-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; }
+    .nav-tools button, .topic-all, .topic-button, .back, .view-btn {
+      min-height: 32px; border: 1px solid var(--line); border-radius: 4px; background: #fff;
+      color: #242424; cursor: pointer; font-weight: 600;
+    }
+    .nav-tools button { font-size: 11px; }
+    button:hover { border-color: #bdbdbd; background: #f5f5f5; }
+    button:active { background: #ebebeb; }
+    .topic-all { width: 100%; margin: 0 0 8px; padding: 7px 9px; color: #fff; background: var(--brand); border-color: var(--brand); text-align: left; }
+    .topic-all:hover { color: #fff; background: var(--brand-hover); border-color: var(--brand-hover); }
+    .topic-group { margin: 3px 0; }
+    .topic-group summary { padding: 7px 6px; border-radius: 4px; cursor: pointer; color: #424242; font-size: 12px; font-weight: 600; list-style: none; }
+    .topic-group summary::-webkit-details-marker { display: none; }
+    .topic-group summary::before { content: "▸"; display: inline-block; width: 15px; color: #616161; }
+    .topic-group[open] summary::before { content: "▾"; }
+    .topic-group summary:hover, .topic-button:hover { background: #f5f5f5; }
+    .topic-items { padding-left: 8px; }
+    .topic-button { display: block; width: 100%; min-height: 30px; padding: 6px 8px; border: 0; text-align: left; font-size: 11px; font-weight: 400; line-height: 1.35; }
+    .topic-button::before { content: "•"; margin-right: 7px; color: #8a8886; }
+    main { max-width: 1800px; margin-left: 270px; padding: 26px 28px; }
+    .hero {
+      display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 135px;
+      margin-bottom: 20px; padding: 23px 26px; border: 1px solid #c8dff1; border-radius: 8px;
+      background: linear-gradient(110deg, #f0f7fc 0%, #f8fbfd 62%, #e8f3fa 100%);
+    }
+    .eyebrow { color: var(--brand); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    h1 { margin: 4px 0 5px; font-size: 27px; font-weight: 600; letter-spacing: -.4px; line-height: 1.25; }
+    .hero p { max-width: 720px; margin: 0; color: #424242; }
+    .stats { display: flex; gap: 9px; }
+    .stat { min-width: 100px; padding: 10px 13px; border: 1px solid #d6e5f0; border-radius: 6px; background: rgba(255,255,255,.82); }
+    .stat strong { display: block; color: var(--brand); font-size: 20px; font-weight: 600; }
+    .stat span { color: var(--muted); font-size: 11px; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 16px 0 12px; }
+    .toolbar h2 { margin: 0; font-size: 18px; font-weight: 600; }
+    .toolbar-right { display: flex; align-items: center; gap: 10px; }
+    .count { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .view-toggle { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+    .view-btn { display: grid; width: 34px; min-height: 31px; place-items: center; border: 0; border-radius: 3px; color: #424242; }
+    .view-btn.active { color: var(--brand); background: #e8f3fc; }
+    .view-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .level-panel { margin: 0 0 22px; padding: 17px 17px 15px; border: 1px solid #b9d9c0; border-radius: 14px; background: #f1fbf4; }
+    .level-panel.intermediate { border-color: #bfd2ed; background: #f2f7fd; }
+    .level-panel.advanced { border-color: #e5d0b6; background: #fff8f0; }
+    .level-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 12px; padding: 0 0 10px; border-bottom: 1px solid #e2ece4; }
+    .intermediate .level-heading { border-color: #e3eaf3; }
+    .advanced .level-heading { border-color: #f0e5d9; }
+    .level-heading h2 { margin: 0; font-size: 16px; font-weight: 650; }
+    .level-heading small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .level-count { flex: 0 0 auto; padding: 4px 11px; border: 1px solid #dce5f2; border-radius: 99px; background: #fff; color: #424242; font-size: 11px; font-weight: 600; }
+    .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
+    .question-card {
+      display: flex; min-height: 154px; flex-direction: column; padding: 14px 14px 11px;
+      border: 1px solid #dde4ec; border-left: 5px solid var(--green); border-radius: 12px;
+      background: #fff; box-shadow: 0 1px 2px rgba(31,55,89,.04); cursor: pointer; text-align: left;
+    }
+    .intermediate .question-card { border-left-color: #3978db; }
+    .advanced .question-card { border-left-color: var(--orange); }
+    .question-card:hover { border-top-color: #aab8ca; border-right-color: #aab8ca; border-bottom-color: #aab8ca; box-shadow: 0 7px 18px rgba(36,60,94,.10); transform: translateY(-1px); }
+    .card-top { display: flex; justify-content: space-between; color: #616161; font-size: 10px; font-weight: 700; letter-spacing: .25px; text-transform: uppercase; }
+    .card-dot { width: 7px; height: 7px; margin-top: 3px; border-radius: 50%; background: var(--green); }
+    .intermediate .card-dot { background: #3978db; }
+    .advanced .card-dot { background: var(--orange); }
+    .question-card h3 { margin: 9px 0 14px; color: #242424; font-size: 14px; font-weight: 600; line-height: 1.45; }
+    .card-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; }
+    .topic-pill { overflow: hidden; max-width: 72%; padding: 4px 8px; border: 1px solid #e1dfdd; border-radius: 99px; background: #f5f5f5; color: #424242; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .open-label { color: var(--brand); font-size: 11px; white-space: nowrap; }
+    .cards.list-view { display: flex; flex-direction: column; gap: 7px; }
+    .cards.list-view .question-card { display: grid; min-height: 64px; grid-template-columns: 90px minmax(180px, 1fr) minmax(110px, 190px) 60px; align-items: center; gap: 12px; padding: 10px 13px; }
+    .cards.list-view .question-card h3 { margin: 0; }
+    .cards.list-view .card-bottom { display: contents; }
+    .cards.list-view .topic-pill { max-width: 100%; }
+    .detail { padding: 23px; border: 1px solid #d1d1d1; border-radius: 8px; background: #fff; }
+    .back { margin: 0 0 18px; padding: 6px 11px; }
+    .detail-section { margin: 22px 0; }
+    .detail-section h3 { margin: 0 0 9px; font-size: 16px; font-weight: 600; }
+    .detail-section p { margin: 0; color: #424242; line-height: 1.6; }
+    .detail-meta { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .sample-box { padding: 12px 14px; border: 1px solid #e1dfdd; border-radius: 6px; background: #faf9f8; color: #424242; white-space: pre-wrap; font: 13px/1.6 Consolas, monospace; }
+    pre { overflow: auto; margin: 0; padding: 15px; border-radius: 6px; background: #1b1a19; color: #f3f2f1; font: 13px/1.65 Consolas, "Cascadia Code", monospace; }
+    code { font-family: Consolas, "Cascadia Code", monospace; }
+    .result-note { margin: 7px 0 0; color: var(--muted); font-size: 11px; }
+    .empty { padding: 26px; border: 1px dashed #c8c6c4; border-radius: 8px; color: var(--muted); text-align: center; }
+    @media (min-width: 1700px) { .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+    @media (max-width: 1300px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 1000px) {
+      main { padding: 20px; }
+      .hero { padding: 19px; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .sidebar { position: relative; inset: auto; width: auto; max-height: none; padding: 12px 14px; border-right: 0; border-bottom: 1px solid #d1d1d1; }
+      .mobile-topics { display: block; }
+      .nav-content { display: none; max-height: 190px; overflow: auto; }
+      .nav-content.open { display: block; }
+      main { margin: 0; padding: 16px 14px; }
+      .hero { display: block; min-height: 0; }
+      .stats { margin-top: 14px; }
+      .stat { flex: 1; }
+    }
+    @media (max-width: 520px) {
+      .cards { grid-template-columns: 1fr; }
+      .toolbar { align-items: flex-start; }
+      .toolbar h2 { font-size: 16px; }
+      .toolbar-right { gap: 6px; }
+      .level-panel { padding: 13px 12px; }
+      .level-heading h2 { font-size: 15px; }
+      .cards.list-view .question-card { grid-template-columns: 74px 1fr; gap: 7px 10px; }
+      .cards.list-view .topic-pill { grid-column: 2; justify-self: start; }
+      .cards.list-view .open-label { grid-column: 1 / -1; justify-self: end; }
+      .detail { padding: 17px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">SOLID Principles Knowledge Hub</div>
+    <div class="subbrand"><span id="sidebarCount">0</span> SOLID Principles interview questions</div>
+    <input id="search" class="search" type="search" placeholder="Search questions or code" aria-label="Search questions or code">
+    <button class="mobile-topics" onclick="toggleTopics()">Browse topics</button>
+    <nav id="navContent" class="nav-content" aria-label="Question topics"></nav>
+  </aside>
+  <main>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">SOLID principles · Object-oriented design</div>
+        <h1>Learn SOLID. Keep object-oriented code changeable.</h1>
+        <p>Apply single responsibility, open-closed design, substitutability, focused interfaces, and dependency inversion.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong id="totalCount">0</strong><span>questions</span></div>
+        <div class="stat"><strong>3</strong><span>learning levels</span></div>
+      </div>
+    </section>
+    <div id="listView">
+      <div class="toolbar">
+        <h2>All SOLID Principles questions</h2>
+        <div class="toolbar-right">
+          <span id="resultCount" class="count"></span>
+          <div class="view-toggle" role="group" aria-label="Question view">
+            <button id="cardView" class="view-btn active" title="Card view" aria-label="Card view" onclick="setView('card')">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
+            </button>
+            <button id="listViewButton" class="view-btn" title="List view" aria-label="List view" onclick="setView('list')">
+              <svg viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13"/><circle cx="4" cy="5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="19" r="1"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="questionSections"></div>
+    </div>
+    <article id="detail" class="detail" hidden></article>
+  </main>
+  <script>
+    const questions = [{"id":"solid-principles-01","n":1,"level":"Beginner","topic":"Single Responsibility Principle","title":"Separate invoice calculation from invoice delivery.","purpose":"Keep a module focused on one cohesive reason to change rather than grouping unrelated operations.","explanation":"The calculator owns totals and the sender owns delivery. A tax-rule change does not require editing email transport, and a delivery change does not affect calculation.","sample":"Illustrative invoice total is 100 before tax; delivery sends a rendered invoice.","code":"class InvoiceCalculator {\n  BigDecimal total(Invoice invoice) { /* pricing rules */ }\n}\n\nclass InvoiceSender {\n  void send(Invoice invoice, Address recipient) { /* delivery */ }\n}","result":"The invoice total and delivery are handled by distinct responsibilities; the actual amount depends on the invoice and pricing rules.","edge":"SRP does not mean one method per class. Split when responsibilities have different reasons to change and the boundary improves cohesion."},{"id":"solid-principles-02","n":2,"level":"Beginner","topic":"Open-Closed Principle","title":"Add a new discount policy without editing the checkout calculation.","purpose":"Allow behavior to be extended through a stable abstraction while keeping existing rules closed to repeated modification.","explanation":"Checkout depends on a DiscountPolicy contract. Adding a seasonal policy implements the contract and can be selected by configuration, rather than adding another conditional branch to checkout.","sample":"Illustrative policies: no discount or a fixed 10 percent discount.","code":"interface DiscountPolicy {\n  BigDecimal apply(BigDecimal subtotal);\n}\n\nclass TenPercentDiscount implements DiscountPolicy {\n  public BigDecimal apply(BigDecimal subtotal) {\n    return subtotal.multiply(new BigDecimal(\"0.90\"));\n  }\n}","result":"For subtotal 100, the ten-percent policy returns 90; another policy can be added behind the same contract.","edge":"Use extension points where variation exists. Excessive abstractions for hypothetical future requirements make code harder to understand."},{"id":"solid-principles-03","n":3,"level":"Beginner","topic":"Liskov Substitution Principle","title":"Preserve a base type's promised behavior in every subtype.","purpose":"Ensure callers that rely on a base contract remain correct when given any implementation of that contract.","explanation":"If a Shape contract promises positive area and a scale operation, each subtype must preserve those invariants. A subtype should not strengthen preconditions or weaken postconditions unexpectedly.","sample":"Illustrative caller scales a shape by factor 2 and expects area to scale by factor 4.","code":"interface Shape {\n  double area();\n  Shape scale(double factor);\n}\n\n// Every implementation accepts factor > 0\n// and returns a shape with area multiplied by factor * factor.","result":"A caller can use Circle or Rectangle through Shape and rely on the same scaling contract.","edge":"The example contract must be documented and tested. Inheritance is not appropriate when a subtype cannot honor the base type's behavior."},{"id":"solid-principles-04","n":4,"level":"Intermediate","topic":"Interface Segregation Principle","title":"Split a broad device interface for clients that support different capabilities.","purpose":"Keep implementers from providing meaningless methods they do not use.","explanation":"A printer-only device should not need to implement scan and fax methods that always throw. Smaller capability interfaces let each client depend only on relevant operations.","sample":"Illustrative devices: print-only printer and multi-function printer.","code":"interface Printer {\n  void print(Document document);\n}\ninterface Scanner {\n  Scan scan(Document document);\n}\n\nclass BasicPrinter implements Printer { /* print only */ }\nclass OfficeDevice implements Printer, Scanner { /* both */ }","result":"BasicPrinter implements only printing; OfficeDevice opts into both declared capabilities.","edge":"Avoid creating a separate interface for every trivial method. Group operations by coherent client needs."},{"id":"solid-principles-05","n":5,"level":"Intermediate","topic":"Dependency Inversion Principle","title":"Make a high-level notification service depend on a delivery abstraction.","purpose":"Keep policy code independent from low-level vendor details.","explanation":"The service receives a NotificationChannel through its constructor. Email and SMS adapters implement the same contract; a test can inject a fake channel. The abstraction belongs at the policy boundary.","sample":"Illustrative service sends an account alert through a selected channel.","code":"interface NotificationChannel {\n  void send(String recipient, String message);\n}\n\nclass AlertService {\n  private final NotificationChannel channel;\n  AlertService(NotificationChannel channel) { this.channel = channel; }\n  void notify(String user, String message) { channel.send(user, message); }\n}","result":"AlertService can use any compatible channel without importing its provider SDK.","edge":"Dependency injection is one way to provide the abstraction; the principle is about dependency direction, not a specific framework."},{"id":"solid-principles-06","n":6,"level":"Intermediate","topic":"Applying OCP and SRP","title":"Move changing shipping rules behind focused rate strategies.","purpose":"Keep checkout orchestration stable while shipping formulas vary independently.","explanation":"A ShippingRate contract defines one calculation. Each policy owns its formula, and checkout selects the configured policy. This also keeps shipping calculation separate from payment or persistence responsibilities.","sample":"Illustrative order contains weight and destination; rates depend on the selected policy.","code":"interface ShippingRate {\n  Money calculate(Order order);\n}\n\nclass FlatRate implements ShippingRate {\n  public Money calculate(Order order) { return Money.of(5); }\n}\n\nMoney shipping = selectedRate.calculate(order);","result":"A flat-rate policy returns the configured five-unit charge; other policy results depend on their formulas and order data.","edge":"Do not use a strategy class when there is only one stable rule and no meaningful variation. Keep currency and rounding rules explicit."},{"id":"solid-principles-07","n":7,"level":"Advanced","topic":"Contract tests","title":"Test each implementation against the same interface expectations.","purpose":"Verify that different implementations remain substitutable as their behavior evolves.","explanation":"A shared contract test defines observable guarantees, such as a channel either accepting a valid message or reporting a documented failure. Run it for each production adapter and the test fake.","sample":"Illustrative contract: valid recipient and message are accepted; invalid recipient is rejected consistently.","code":"void channelContract(NotificationChannel channel) {\n  assertThrows(InvalidRecipient.class,\n      () -> channel.send(\"\", \"hello\"));\n  channel.send(\"user@example.test\", \"hello\");\n  assertTrue(channel.acceptedCount() == 1);\n}","result":"Every tested channel must satisfy the same observable expectations for the supplied cases.","edge":"Adapt tests to each adapter's external behavior and isolate real network calls. Do not assert internal implementation details as part of the contract."},{"id":"solid-principles-08","n":8,"level":"Advanced","topic":"Avoiding over-abstraction","title":"Decide whether a second implementation justifies introducing an interface.","purpose":"Balance flexible design against unnecessary indirection and maintenance cost.","explanation":"An abstraction is valuable when it protects a stable policy from meaningful variation, isolates an external boundary, or improves testing. A one-use pass-through wrapper may add indirection without protecting any constraint.","sample":"Illustrative choice: one stable formatter versus interchangeable locale-specific formatters.","code":"// If formatting is stable and local:\nString label = formatter.format(value);\n\n// Add a FormatPolicy abstraction when multiple\n// supported formats have distinct rules and callers\n// need to select among them.","result":"The simpler design keeps a single stable formatter direct; the policy interface becomes useful when real variation appears.","edge":"SOLID principles are design heuristics, not mandatory class counts. Prefer the least complex boundary that supports current requirements and likely change."}];
+
+    const levelInfo = [{"name":"Beginner","className":"beginner","icon":"🌱","summary":"Responsibilities and focused contracts."},{"name":"Intermediate","className":"intermediate","icon":"🧩","summary":"Extension and substitutability."},{"name":"Advanced","className":"advanced","icon":"🚀","summary":"Dependency direction and cohesive design."}];
+    let viewMode = "card";
+    let activeQuestion = null;
+    const nav = document.getElementById("navContent");
+    const search = document.getElementById("search");
+
+    function escapeHtml(value) {
+      return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function renderNav(items) {
+      const groups = new Map();
+      items.forEach((question) => {
+        if (!groups.has(question.topic)) groups.set(question.topic, []);
+        groups.get(question.topic).push(question);
+      });
+      nav.innerHTML =
+        '<button class="topic-all" onclick="showAll()">All questions (' + items.length + ')</button>' +
+        '<div class="nav-tools"><button onclick="setTopics(true)">Expand all</button><button onclick="setTopics(false)">Collapse all</button></div>' +
+        [...groups.entries()].map(([topic, group]) =>
+          '<details class="topic-group"><summary>' + escapeHtml(topic) + ' (' + group.length + ')</summary><div class="topic-items">' +
+          group.map((question) => '<button class="topic-button" onclick="openQuestion(\'' + question.id + '\')">' + String(question.n).padStart(3, "0") + ' · ' + escapeHtml(question.title) + '</button>').join("") +
+          '</div></details>'
+        ).join("");
+    }
+
+    function renderCards(items) {
+      const root = document.getElementById("questionSections");
+      root.innerHTML = levelInfo.map((level) => {
+        const group = items.filter((question) => question.level === level.name);
+        if (!group.length) return "";
+        return '<section class="level-panel ' + level.className + '" id="level-' + level.className + '">' +
+          '<header class="level-heading"><div><h2>' + level.icon + ' ' + level.name + '</h2><small>' + level.summary + '</small></div><span class="level-count">' + group.length + ' questions</span></header>' +
+          '<div class="cards ' + (viewMode === "list" ? "list-view" : "") + '">' +
+          group.map((question) =>
+            '<article class="question-card" role="button" tabindex="0" onclick="openQuestion(\'' + question.id + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openQuestion(\'' + question.id + '\')}">' +
+              '<div class="card-top"><span>Q' + String(question.n).padStart(3, "0") + '</span><i class="card-dot"></i></div>' +
+              '<h3>' + escapeHtml(question.title) + '</h3>' +
+              '<div class="card-bottom"><span class="topic-pill">' + escapeHtml(question.topic) + '</span><span class="open-label">Open →</span></div>' +
+            '</article>'
+          ).join("") + '</div></section>';
+      }).join("") || '<div class="empty">No questions match this search.</div>';
+    }
+
+    function filteredQuestions() {
+      const term = search.value.trim().toLowerCase();
+      return questions.filter((question) =>
+        !term || [question.title, question.topic, question.level, question.purpose, question.code].join(" ").toLowerCase().includes(term)
+      );
+    }
+
+    function render() {
+      if (activeQuestion) return;
+      const items = filteredQuestions();
+      renderCards(items);
+      renderNav(items);
+      document.getElementById("resultCount").textContent = items.length + " of " + questions.length + " questions";
+    }
+
+    function openQuestion(id) {
+      const question = questions.find((item) => item.id === id);
+      if (!question) return;
+      activeQuestion = id;
+      document.getElementById("listView").hidden = true;
+      const detail = document.getElementById("detail");
+      detail.hidden = false;
+      detail.innerHTML =
+        '<button class="back" onclick="showAll()">← All questions</button>' +
+        '<header><div class="eyebrow">' + escapeHtml(question.level) + ' · ' + escapeHtml(question.topic) + '</div><h1>' + escapeHtml(question.title) + '</h1></header>' +
+        '<section class="detail-section"><h3>Explanation</h3><p><b>Purpose:</b> ' + escapeHtml(question.purpose) + '</p><p style="margin-top:8px"><b>How it works:</b> ' + escapeHtml(question.explanation) + '</p></section>' +
+        '<section class="detail-section"><h3>Sample data / context</h3><div class="sample-box">' + escapeHtml(question.sample) + '</div></section>' +
+        '<section class="detail-section"><h3>Java / object-oriented code</h3><pre><code>' + escapeHtml(question.code) + '</code></pre></section>' +
+        '<section class="detail-section"><h3>Expected output or effect</h3><div class="sample-box">' + escapeHtml(question.result) + '</div><p class="result-note">Examples are illustrative and have not been executed against your production systems.</p></section>' +
+        '<section class="detail-section"><h3>Assumptions and edge cases</h3><p>' + escapeHtml(question.edge) + '</p></section>';
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    function showAll() {
+      activeQuestion = null;
+      document.getElementById("detail").hidden = true;
+      document.getElementById("detail").innerHTML = "";
+      document.getElementById("listView").hidden = false;
+      render();
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    function setTopics(expanded) {
+      document.querySelectorAll(".topic-group").forEach((group) => { group.open = expanded; });
+    }
+
+    function toggleTopics() {
+      nav.classList.toggle("open");
+    }
+
+    function setView(mode) {
+      viewMode = mode;
+      document.getElementById("cardView").classList.toggle("active", mode === "card");
+      document.getElementById("listViewButton").classList.toggle("active", mode === "list");
+      render();
+    }
+
+    search.addEventListener("input", render);
+    document.getElementById("sidebarCount").textContent = questions.length;
+    document.getElementById("totalCount").textContent = questions.length;
+    render();
+  </script>
+</body>
+</html>

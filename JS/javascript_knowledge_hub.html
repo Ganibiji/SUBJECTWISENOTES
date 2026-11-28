@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fb">
+  <title>JavaScript Knowledge Hub</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #242424;
+      --muted: #616161;
+      --line: #d1d1d1;
+      --brand: #0f6cbd;
+      --brand-hover: #115ea3;
+      --surface: #fff;
+      --canvas: #f5f8fb;
+      --green: #21a366;
+      --orange: #c56a16;
+      --font: "Segoe UI Variable", "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { font-family: var(--font); scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font-size: 14px; line-height: 1.5; }
+    button, input { font: inherit; }
+    button:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
+      outline: 2px solid var(--brand); outline-offset: 2px;
+    }
+    .sidebar {
+      position: fixed; inset: 0 auto 0 0; z-index: 3; width: 270px; padding: 20px 14px;
+      overflow: auto; background: var(--surface); border-right: 1px solid #e1e6ee;
+    }
+    .brand { color: var(--brand); font-size: 19px; font-weight: 650; letter-spacing: -.2px; }
+    .subbrand { color: var(--muted); font-size: 12px; margin: 2px 0 12px; }
+    .search { width: 100%; height: 38px; padding: 8px 11px; border: 1px solid #8a8886; border-radius: 4px; background: #fff; }
+    .search:hover { border-color: #323130; }
+    .mobile-topics { display: none; width: 100%; min-height: 34px; margin: 8px 0; text-align: left; }
+    .nav-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; }
+    .nav-tools button, .topic-all, .topic-button, .back, .view-btn {
+      min-height: 32px; border: 1px solid var(--line); border-radius: 4px; background: #fff;
+      color: #242424; cursor: pointer; font-weight: 600;
+    }
+    .nav-tools button { font-size: 11px; }
+    button:hover { border-color: #bdbdbd; background: #f5f5f5; }
+    button:active { background: #ebebeb; }
+    .topic-all { width: 100%; margin: 0 0 8px; padding: 7px 9px; color: #fff; background: var(--brand); border-color: var(--brand); text-align: left; }
+    .topic-all:hover { color: #fff; background: var(--brand-hover); border-color: var(--brand-hover); }
+    .topic-group { margin: 3px 0; }
+    .topic-group summary { padding: 7px 6px; border-radius: 4px; cursor: pointer; color: #424242; font-size: 12px; font-weight: 600; list-style: none; }
+    .topic-group summary::-webkit-details-marker { display: none; }
+    .topic-group summary::before { content: "▸"; display: inline-block; width: 15px; color: #616161; }
+    .topic-group[open] summary::before { content: "▾"; }
+    .topic-group summary:hover, .topic-button:hover { background: #f5f5f5; }
+    .topic-items { padding-left: 8px; }
+    .topic-button { display: block; width: 100%; min-height: 30px; padding: 6px 8px; border: 0; text-align: left; font-size: 11px; font-weight: 400; line-height: 1.35; }
+    .topic-button::before { content: "•"; margin-right: 7px; color: #8a8886; }
+    main { max-width: 1800px; margin-left: 270px; padding: 26px 28px; }
+    .hero {
+      display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 135px;
+      margin-bottom: 20px; padding: 23px 26px; border: 1px solid #c8dff1; border-radius: 8px;
+      background: linear-gradient(110deg, #f0f7fc 0%, #f8fbfd 62%, #e8f3fa 100%);
+    }
+    .eyebrow { color: var(--brand); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    h1 { margin: 4px 0 5px; font-size: 27px; font-weight: 600; letter-spacing: -.4px; line-height: 1.25; }
+    .hero p { max-width: 720px; margin: 0; color: #424242; }
+    .stats { display: flex; gap: 9px; }
+    .stat { min-width: 100px; padding: 10px 13px; border: 1px solid #d6e5f0; border-radius: 6px; background: rgba(255,255,255,.82); }
+    .stat strong { display: block; color: var(--brand); font-size: 20px; font-weight: 600; }
+    .stat span { color: var(--muted); font-size: 11px; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 16px 0 12px; }
+    .toolbar h2 { margin: 0; font-size: 18px; font-weight: 600; }
+    .toolbar-right { display: flex; align-items: center; gap: 10px; }
+    .count { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .view-toggle { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+    .view-btn { display: grid; width: 34px; min-height: 31px; place-items: center; border: 0; border-radius: 3px; color: #424242; }
+    .view-btn.active { color: var(--brand); background: #e8f3fc; }
+    .view-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .level-panel { margin: 0 0 22px; padding: 17px 17px 15px; border: 1px solid #b9d9c0; border-radius: 14px; background: #f1fbf4; }
+    .level-panel.intermediate { border-color: #bfd2ed; background: #f2f7fd; }
+    .level-panel.advanced { border-color: #e5d0b6; background: #fff8f0; }
+    .level-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 12px; padding: 0 0 10px; border-bottom: 1px solid #e2ece4; }
+    .intermediate .level-heading { border-color: #e3eaf3; }
+    .advanced .level-heading { border-color: #f0e5d9; }
+    .level-heading h2 { margin: 0; font-size: 16px; font-weight: 650; }
+    .level-heading small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .level-count { flex: 0 0 auto; padding: 4px 11px; border: 1px solid #dce5f2; border-radius: 99px; background: #fff; color: #424242; font-size: 11px; font-weight: 600; }
+    .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
+    .question-card {
+      display: flex; min-height: 154px; flex-direction: column; padding: 14px 14px 11px;
+      border: 1px solid #dde4ec; border-left: 5px solid var(--green); border-radius: 12px;
+      background: #fff; box-shadow: 0 1px 2px rgba(31,55,89,.04); cursor: pointer; text-align: left;
+    }
+    .intermediate .question-card { border-left-color: #3978db; }
+    .advanced .question-card { border-left-color: var(--orange); }
+    .question-card:hover { border-top-color: #aab8ca; border-right-color: #aab8ca; border-bottom-color: #aab8ca; box-shadow: 0 7px 18px rgba(36,60,94,.10); transform: translateY(-1px); }
+    .card-top { display: flex; justify-content: space-between; color: #616161; font-size: 10px; font-weight: 700; letter-spacing: .25px; text-transform: uppercase; }
+    .card-dot { width: 7px; height: 7px; margin-top: 3px; border-radius: 50%; background: var(--green); }
+    .intermediate .card-dot { background: #3978db; }
+    .advanced .card-dot { background: var(--orange); }
+    .question-card h3 { margin: 9px 0 14px; color: #242424; font-size: 14px; font-weight: 600; line-height: 1.45; }
+    .card-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; }
+    .topic-pill { overflow: hidden; max-width: 72%; padding: 4px 8px; border: 1px solid #e1dfdd; border-radius: 99px; background: #f5f5f5; color: #424242; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .open-label { color: var(--brand); font-size: 11px; white-space: nowrap; }
+    .cards.list-view { display: flex; flex-direction: column; gap: 7px; }
+    .cards.list-view .question-card { display: grid; min-height: 64px; grid-template-columns: 90px minmax(180px, 1fr) minmax(110px, 190px) 60px; align-items: center; gap: 12px; padding: 10px 13px; }
+    .cards.list-view .question-card h3 { margin: 0; }
+    .cards.list-view .card-bottom { display: contents; }
+    .cards.list-view .topic-pill { max-width: 100%; }
+    .detail { padding: 23px; border: 1px solid #d1d1d1; border-radius: 8px; background: #fff; }
+    .back { margin: 0 0 18px; padding: 6px 11px; }
+    .detail-section { margin: 22px 0; }
+    .detail-section h3 { margin: 0 0 9px; font-size: 16px; font-weight: 600; }
+    .detail-section p { margin: 0; color: #424242; line-height: 1.6; }
+    .detail-meta { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .sample-box { padding: 12px 14px; border: 1px solid #e1dfdd; border-radius: 6px; background: #faf9f8; color: #424242; white-space: pre-wrap; font: 13px/1.6 Consolas, monospace; }
+    pre { overflow: auto; margin: 0; padding: 15px; border-radius: 6px; background: #1b1a19; color: #f3f2f1; font: 13px/1.65 Consolas, "Cascadia Code", monospace; }
+    code { font-family: Consolas, "Cascadia Code", monospace; }
+    .result-note { margin: 7px 0 0; color: var(--muted); font-size: 11px; }
+    .empty { padding: 26px; border: 1px dashed #c8c6c4; border-radius: 8px; color: var(--muted); text-align: center; }
+    @media (min-width: 1700px) { .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+    @media (max-width: 1300px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 1000px) {
+      main { padding: 20px; }
+      .hero { padding: 19px; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .sidebar { position: relative; inset: auto; width: auto; max-height: none; padding: 12px 14px; border-right: 0; border-bottom: 1px solid #d1d1d1; }
+      .mobile-topics { display: block; }
+      .nav-content { display: none; max-height: 190px; overflow: auto; }
+      .nav-content.open { display: block; }
+      main { margin: 0; padding: 16px 14px; }
+      .hero { display: block; min-height: 0; }
+      .stats { margin-top: 14px; }
+      .stat { flex: 1; }
+    }
+    @media (max-width: 520px) {
+      .cards { grid-template-columns: 1fr; }
+      .toolbar { align-items: flex-start; }
+      .toolbar h2 { font-size: 16px; }
+      .toolbar-right { gap: 6px; }
+      .level-panel { padding: 13px 12px; }
+      .level-heading h2 { font-size: 15px; }
+      .cards.list-view .question-card { grid-template-columns: 74px 1fr; gap: 7px 10px; }
+      .cards.list-view .topic-pill { grid-column: 2; justify-self: start; }
+      .cards.list-view .open-label { grid-column: 1 / -1; justify-self: end; }
+      .detail { padding: 17px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">JavaScript Knowledge Hub</div>
+    <div class="subbrand"><span id="sidebarCount">0</span> JavaScript interview questions</div>
+    <input id="search" class="search" type="search" placeholder="Search questions or code" aria-label="Search questions or code">
+    <button class="mobile-topics" onclick="toggleTopics()">Browse topics</button>
+    <nav id="navContent" class="nav-content" aria-label="Question topics"></nav>
+  </aside>
+  <main>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">ECMAScript · Browser and server runtimes</div>
+        <h1>Learn JavaScript. Build reliable applications.</h1>
+        <p>Practice language fundamentals, asynchronous code, browser APIs, runtime behavior, and application patterns.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong id="totalCount">0</strong><span>questions</span></div>
+        <div class="stat"><strong>3</strong><span>learning levels</span></div>
+      </div>
+    </section>
+    <div id="listView">
+      <div class="toolbar">
+        <h2>All JavaScript questions</h2>
+        <div class="toolbar-right">
+          <span id="resultCount" class="count"></span>
+          <div class="view-toggle" role="group" aria-label="Question view">
+            <button id="cardView" class="view-btn active" title="Card view" aria-label="Card view" onclick="setView('card')">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
+            </button>
+            <button id="listViewButton" class="view-btn" title="List view" aria-label="List view" onclick="setView('list')">
+              <svg viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13"/><circle cx="4" cy="5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="19" r="1"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="questionSections"></div>
+    </div>
+    <article id="detail" class="detail" hidden></article>
+  </main>
+  <script>
+    const questions = [{"id":"let-const","n":1,"level":"Beginner","topic":"Language fundamentals","title":"Choose between let and const for local variables.","purpose":"Declare variables with the narrowest reassignment behavior the code needs.","explanation":"const prevents rebinding a variable, while let allows rebinding. Both are block-scoped. const does not freeze an object; its properties can still be changed unless the object is separately made immutable.","sample":"The binding should stay the same, while the object contents may be updated.","code":"const user = { name: 'Ari' };\nuser.name = 'Mina';\n\nlet attempts = 0;\nattempts += 1;\n\nconsole.log(user.name, attempts);","result":"Mina 1","edge":"Use const by default for bindings that are not reassigned. Avoid assuming const makes nested objects immutable."},{"id":"strict-equality","n":2,"level":"Beginner","topic":"Language fundamentals","title":"Compare values without implicit type coercion.","purpose":"Use strict equality when a comparison should require matching types and values.","explanation":"=== compares without converting operands to a common type. Loose equality (==) has coercion rules that can make results surprising. Objects compare by identity, not by their property contents. NaN is unequal to itself; use Number.isNaN for that test.","sample":"Compare the number 5 with the string '5'.","code":"console.log(5 === '5');\nconsole.log(5 == '5');\nconsole.log(Number.isNaN(NaN));","result":"false\ntrue\ntrue","edge":"Strict equality does not deep-compare arrays or objects. Use an explicit comparison strategy for structured values."},{"id":"function-scope","n":3,"level":"Beginner","topic":"Functions and scope","title":"Create a function with a default parameter.","purpose":"Provide a fallback when a function argument is omitted or undefined.","explanation":"Default parameter expressions run when the corresponding argument is omitted or explicitly undefined. They do not run for null, false, zero, or an empty string. This avoids manual fallback checks for those cases.","sample":"Call greet without a name and with an explicit name.","code":"function greet(name = 'friend') {\n  return `Hello, ${name}!`;\n}\n\nconsole.log(greet());\nconsole.log(greet('Sam'));","result":"Hello, friend!\nHello, Sam!","edge":"A default is not applied to null. Use nullish coalescing inside the function if both null and undefined should trigger a fallback."},{"id":"closure","n":4,"level":"Beginner","topic":"Functions and scope","title":"Use a closure to keep a counter private.","purpose":"Preserve state between function calls without exposing the state variable.","explanation":"The returned function closes over count from its lexical scope. That binding remains available after createCounter returns, so each call increments the same private value.","sample":"Create one counter and call it three times.","code":"function createCounter() {\n  let count = 0;\n  return function () {\n    count += 1;\n    return count;\n  };\n}\n\nconst next = createCounter();\nconsole.log(next(), next(), next());","result":"1 2 3","edge":"Each call to createCounter creates a distinct closure and independent count. Long-lived closures can retain referenced objects in memory."},{"id":"array-map-filter","n":5,"level":"Beginner","topic":"Arrays and objects","title":"Transform and filter values with map and filter.","purpose":"Create derived arrays without mutating the source array.","explanation":"map calls a function for each element and returns a same-length array of transformed results. filter keeps elements for which its callback returns a truthy value. Neither method changes the original array itself.","sample":"Values: [1, 2, 3, 4]. Keep even values and double them.","code":"const values = [1, 2, 3, 4];\nconst doubledEvens = values\n  .filter((value) => value % 2 === 0)\n  .map((value) => value * 2);\n\nconsole.log(doubledEvens);\nconsole.log(values);","result":"[4, 8]\n[1, 2, 3, 4]","edge":"Callbacks are not called for sparse-array holes in the same way as explicit undefined values. Use reduce only when it improves clarity."},{"id":"reduce","n":6,"level":"Beginner","topic":"Arrays and objects","title":"Calculate a total with reduce.","purpose":"Combine an array of values into one accumulated result.","explanation":"reduce passes the accumulator and current element to the callback. The initial value of 0 sets the accumulator type and makes the empty-array case well-defined. Each callback result becomes the next accumulator.","sample":"Values: [12, 8, 5].","code":"const prices = [12, 8, 5];\nconst total = prices.reduce(\n  (sum, price) => sum + price,\n  0\n);\n\nconsole.log(total);","result":"25","edge":"Provide an initial value, especially when arrays may be empty. Without one, reduce throws on an empty array and uses the first element as the initial accumulator."},{"id":"destructure-spread","n":7,"level":"Beginner","topic":"Arrays and objects","title":"Use destructuring and spread to update an object.","purpose":"Extract properties and create an updated shallow copy of an object.","explanation":"Destructuring reads selected properties into local bindings. Object spread copies enumerable own properties into a new object; later properties override earlier ones. This is a shallow copy, so nested references are shared.","sample":"Original user has name 'Ari' and active false; update active to true.","code":"const user = { name: 'Ari', active: false };\nconst { name } = user;\nconst updated = { ...user, active: true };\n\nconsole.log(name);\nconsole.log(updated);\nconsole.log(user);","result":"Ari\n{ name: 'Ari', active: true }\n{ name: 'Ari', active: false }","edge":"Spread does not preserve prototypes and does not deep-clone nested objects. Use a domain-appropriate immutable update strategy for nested data."},{"id":"nullish-optional","n":8,"level":"Beginner","topic":"Language fundamentals","title":"Read optional properties with optional chaining and ??","purpose":"Safely access a possibly missing property and apply a nullish-only default.","explanation":"Optional chaining stops property access when the left side is null or undefined and returns undefined. The ?? operator uses its right side only for null or undefined, unlike || which also treats 0, false, and an empty string as missing.","sample":"A settings object has no pageSize. A page size of 0 is also tested.","code":"const settings = {};\nconst configuredSize = settings.display?.pageSize;\nconst pageSize = configuredSize ?? 20;\nconst zeroSize = 0 ?? 20;\n\nconsole.log(pageSize, zeroSize);","result":"20 0","edge":"Optional chaining prevents a TypeError for a nullish receiver, but it does not validate the property type or make an invalid object shape correct."},{"id":"try-catch-json","n":9,"level":"Beginner","topic":"Errors and debugging","title":"Handle invalid JSON with try/catch.","purpose":"Catch a synchronous parsing error and provide an intentional fallback.","explanation":"JSON.parse throws a SyntaxError when its input is not valid JSON. The catch block handles that exception locally. Returning a clearly chosen fallback keeps the caller's behavior explicit instead of letting the exception escape unexpectedly.","sample":"Input string: {name: 'Ari'} (invalid JSON because keys and strings need double quotes).","code":"const input = \"{name: 'Ari'}\";\nlet data;\n\ntry {\n  data = JSON.parse(input);\n} catch (error) {\n  console.error('Invalid JSON:', error.message);\n  data = null;\n}\n\nconsole.log(data);","result":"null\nA SyntaxError message is also written to the console.","edge":"Catch only errors you can meaningfully handle. Do not silently convert every parsing failure into a success-shaped value."},{"id":"event-listener","n":10,"level":"Beginner","topic":"Browser APIs and events","title":"Register a click handler and read the event target.","purpose":"Respond to a browser event using the DOM event system.","explanation":"addEventListener registers a callback for the specified event. The browser passes an Event object to the callback. currentTarget is the element the listener is attached to; target is the originating element and can be a nested child.","sample":"A button with id saveButton is present in the document.","code":"const button = document.querySelector('#saveButton');\n\nbutton.addEventListener('click', (event) => {\n  console.log(event.currentTarget.id);\n});","result":"Clicking the button logs: saveButton","edge":"The selector may return null if the element is absent or the script runs too early. Check the element or load the script after the DOM is available."},{"id":"promise-chain","n":11,"level":"Intermediate","topic":"Promises and async code","title":"Chain asynchronous work with then and catch.","purpose":"Pass a successful asynchronous result through steps and handle rejection.","explanation":"then registers fulfillment and rejection behavior and returns a new Promise. Returning a value from a handler fulfills the next promise with that value; throwing or returning a rejected promise rejects it. catch handles a rejection from earlier chain stages.","sample":"Start with a resolved promise containing 2 and multiply it by 3.","code":"Promise.resolve(2)\n  .then((value) => value * 3)\n  .then((result) => {\n    console.log(result);\n  })\n  .catch((error) => {\n    console.error(error);\n  });","result":"6","edge":"Return promises from handlers so the chain waits for them. A catch handler that returns normally converts the chain to fulfillment."},{"id":"async-await","n":12,"level":"Intermediate","topic":"Promises and async code","title":"Use async/await to fetch JSON with error handling.","purpose":"Write asynchronous Promise-based code in a sequential style.","explanation":"An async function always returns a Promise. await pauses that function until the awaited promise settles. fetch rejects for network-level failures, but HTTP error responses still fulfill; checking response.ok is necessary before parsing the body.","sample":"Request an API endpoint that returns JSON. The sample URL is illustrative.","code":"async function loadUser(url) {\n  const response = await fetch(url);\n  if (!response.ok) {\n    throw new Error(`HTTP ${response.status}`);\n  }\n  return response.json();\n}\n\nloadUser('/api/users/1')\n  .then((user) => console.log(user))\n  .catch((error) => console.error(error.message));","result":"On success, logs the parsed user object. On HTTP or network failure, logs an error message.","edge":"Handle non-2xx responses explicitly. A response body is generally consumed once; parse it once or clone the response if needed."},{"id":"event-loop-order","n":13,"level":"Intermediate","topic":"Runtime and event loop","title":"Predict the order of synchronous, microtask, and timer callbacks.","purpose":"Understand how the JavaScript event loop schedules queued callbacks.","explanation":"The current call stack runs synchronously first. Promise reactions are queued as microtasks and run after the stack clears. Timer callbacks are tasks and run later when their delay has elapsed and the event loop can process them.","sample":"Execute the code in a browser or Node.js runtime with timers enabled.","code":"console.log('start');\nsetTimeout(() => console.log('timer'), 0);\nPromise.resolve().then(() => console.log('promise'));\nconsole.log('end');","result":"start\nend\npromise\ntimer","edge":"A zero-millisecond timer does not run immediately. Runtime scheduling details can differ around host APIs, but synchronous code completes before queued callbacks."},{"id":"this-bind","n":14,"level":"Intermediate","topic":"Functions and scope","title":"Preserve a method's this value with bind.","purpose":"Keep the receiver context when passing a method as a callback.","explanation":"A method's this value is determined by how it is called, not where it was defined. Passing obj.getName directly loses the obj receiver. bind creates a new function with this permanently set to the supplied object.","sample":"Pass getName as a callback after creating a bound version.","code":"const user = {\n  name: 'Mina',\n  getName() {\n    return this.name;\n  }\n};\n\nconst callback = user.getName.bind(user);\nconsole.log(callback());","result":"Mina","edge":"Arrow functions do not have their own this and cannot be rebound with bind. Choose method syntax or an arrow according to the desired receiver behavior."},{"id":"prototype","n":15,"level":"Intermediate","topic":"Objects and prototypes","title":"Create an object that inherits a method from a prototype.","purpose":"Share behavior through JavaScript's prototype delegation mechanism.","explanation":"Object.create sets the new object's internal prototype to the supplied object. When a property is not found directly on the object, JavaScript looks up the prototype chain. The inherited method runs with the child object as this when called as child.method().","sample":"A child object inherits describe from personPrototype and supplies its own name.","code":"const personPrototype = {\n  describe() {\n    return `I am ${this.name}`;\n  }\n};\n\nconst person = Object.create(personPrototype);\nperson.name = 'Kai';\nconsole.log(person.describe());","result":"I am Kai","edge":"Avoid changing built-in prototypes. Object.create(null) creates a dictionary with no prototype, which also means methods such as toString are absent."},{"id":"debounce","n":16,"level":"Intermediate","topic":"Browser APIs and events","title":"Debounce a function to wait for input to pause.","purpose":"Reduce repeated work from rapidly firing events such as search input.","explanation":"Each call clears the prior timer and starts a new one. The wrapped function runs only after calls stop for the chosen delay. The timer variable is preserved in the closure, so each debounced function has its own timer state.","sample":"Wrap a search handler and use a 250 ms quiet period.","code":"function debounce(fn, delay) {\n  let timerId;\n  return function (...args) {\n    clearTimeout(timerId);\n    timerId = setTimeout(() => fn.apply(this, args), delay);\n  };\n}\n\nconst searchLater = debounce((term) => {\n  console.log('Search:', term);\n}, 250);\n\nsearchLater('ja');\nsearchLater('javascript');","result":"If calls occur within 250 ms, only the last call logs: Search: javascript","edge":"Debouncing delays execution; it does not cancel work that has already started. Add a cancel/flush API if callers need that behavior."},{"id":"shallow-deep-copy","n":17,"level":"Intermediate","topic":"Arrays and objects","title":"Distinguish a shallow copy from a structured deep clone.","purpose":"Understand whether nested objects are shared or copied.","explanation":"Object spread makes a shallow copy: nested objects remain the same references. structuredClone creates a deep clone for supported structured-cloneable values. It cannot clone functions and may reject unsupported values; it is not equivalent to JSON serialization.","sample":"An object contains a nested preferences object.","code":"const original = {\n  name: 'Ari',\n  preferences: { theme: 'light' }\n};\nconst shallow = { ...original };\nconst deep = structuredClone(original);\n\nshallow.preferences.theme = 'dark';\nconsole.log(original.preferences.theme);\nconsole.log(deep.preferences.theme);","result":"dark\nlight","edge":"structuredClone is not supported in every older runtime and has defined type limitations. Select a clone strategy that matches the data and target environment."},{"id":"generator","n":18,"level":"Intermediate","topic":"Iterators and generators","title":"Create a lazy sequence with a generator function.","purpose":"Produce values on demand through the iterator protocol.","explanation":"Calling a generator function returns an iterator without running its body to completion. Each next() resumes execution until the next yield, returning a value and a done flag. This allows sequences to be consumed lazily.","sample":"Generate the first three positive integers.","code":"function* numbers() {\n  let value = 1;\n  while (true) {\n    yield value++;\n  }\n}\n\nconst iterator = numbers();\nconsole.log(iterator.next());\nconsole.log(iterator.next());\nconsole.log(iterator.next());","result":"{ value: 1, done: false }\n{ value: 2, done: false }\n{ value: 3, done: false }","edge":"An infinite generator must be consumed with a stopping condition. Calling next repeatedly advances the same iterator; create a new iterator to restart."},{"id":"map-collection","n":19,"level":"Intermediate","topic":"Collections and data structures","title":"Use Map for key-value data with non-string keys.","purpose":"Store key-value pairs while preserving key identity and insertion order.","explanation":"Map accepts values of any type as keys, including objects. Keys are compared using SameValueZero semantics, so an object key matches only the same object reference. Map also exposes size and iteration APIs.","sample":"Use an object reference as a key and retrieve its associated value.","code":"const userKey = { id: 7 };\nconst roles = new Map();\nroles.set(userKey, 'admin');\n\nconsole.log(roles.get(userKey));\nconsole.log(roles.size);","result":"admin\n1","edge":"A different object with the same properties is not the same key. Use a stable primitive key when identity semantics are not desired."},{"id":"weakmap-private","n":20,"level":"Intermediate","topic":"Collections and data structures","title":"Associate private metadata with objects using WeakMap.","purpose":"Attach data to object keys without keeping those keys alive solely through the collection.","explanation":"WeakMap keys must be objects or non-registered symbols in runtimes supporting that key type. The map does not strongly retain object keys, and it is not iterable. This can store metadata without exposing it as an object property.","sample":"Associate an internal identifier with an object.","code":"const metadata = new WeakMap();\nconst button = {};\n\nmetadata.set(button, { clicks: 0 });\nmetadata.get(button).clicks += 1;\nconsole.log(metadata.get(button).clicks);","result":"1","edge":"WeakMap has no size, keys(), or iteration methods because its contents depend on garbage collection. Use Map if enumeration is required."},{"id":"promise-allsettled","n":21,"level":"Advanced","topic":"Promises and async code","title":"Collect every outcome with Promise.allSettled.","purpose":"Wait for multiple independent operations without failing fast on the first rejection.","explanation":"Promise.allSettled fulfills after every input promise settles. It returns an array preserving input order, with each item marked fulfilled and carrying a value or rejected and carrying a reason. Use it when partial success information is useful.","sample":"Two tasks succeed and one rejects.","code":"const outcomes = await Promise.allSettled([\n  Promise.resolve('saved'),\n  Promise.reject(new Error('offline')),\n  Promise.resolve('queued')\n]);\n\nconsole.log(outcomes.map((item) => item.status));","result":"['fulfilled', 'rejected', 'fulfilled']","edge":"allSettled does not cancel failed or pending work. Inspect each result before treating the operation as successful."},{"id":"abort-controller","n":22,"level":"Advanced","topic":"Browser APIs and events","title":"Cancel a fetch request with AbortController.","purpose":"Stop an in-flight request when its result is no longer needed.","explanation":"AbortController creates an AbortSignal passed to fetch. Calling abort() rejects the fetch promise with an AbortError in typical browser implementations. The catch branch distinguishes cancellation from other failures.","sample":"Start a request and abort it after 100 ms as a demonstration.","code":"const controller = new AbortController();\n\nconst request = fetch('/api/search?q=js', {\n  signal: controller.signal\n}).catch((error) => {\n  if (error.name === 'AbortError') return 'cancelled';\n  throw error;\n});\n\nsetTimeout(() => controller.abort(), 100);\nconsole.log(await request);","result":"If the request is still in flight when aborted: cancelled","edge":"Aborting does not guarantee the server stopped processing a request it already received. Reuse an AbortController only for the requests intended to share cancellation."},{"id":"concurrency-limit","n":23,"level":"Advanced","topic":"Promises and async code","title":"Run asynchronous tasks with a concurrency limit.","purpose":"Process many tasks without starting all operations simultaneously.","explanation":"A fixed number of worker loops share the next index. Each worker claims one task, awaits it, then claims another until the list is exhausted. Promise.all waits for the workers, limiting active operations to the worker count.","sample":"tasks is an array of async functions; limit is 3.","code":"async function runLimited(tasks, limit) {\n  const results = new Array(tasks.length);\n  let next = 0;\n\n  async function worker() {\n    while (next < tasks.length) {\n      const index = next++;\n      results[index] = await tasks[index]();\n    }\n  }\n\n  await Promise.all(\n    Array.from({ length: Math.min(limit, tasks.length) }, worker)\n  );\n  return results;\n}","result":"Returns results in original task order, while at most limit tasks are active at once.","edge":"Validate that limit is a positive integer. If one task rejects, Promise.all rejects while other workers may still be running; define cancellation and partial-result behavior if needed."},{"id":"async-memoize","n":24,"level":"Advanced","topic":"Performance patterns","title":"Memoize an asynchronous function and evict rejected promises.","purpose":"Reuse in-flight and successful results for repeated inputs.","explanation":"The cache stores the promise immediately, so simultaneous calls with the same key share one operation. A rejected promise is removed so a later call can retry rather than receiving the same cached failure forever.","sample":"Call loadUser twice with the same ID while the first request is pending.","code":"function memoizeAsync(fn) {\n  const cache = new Map();\n  return (...args) => {\n    const key = JSON.stringify(args);\n    if (!cache.has(key)) {\n      const promise = Promise.resolve().then(() => fn(...args));\n      cache.set(key, promise);\n      promise.catch(() => cache.delete(key));\n    }\n    return cache.get(key);\n  };\n}\n\nconst loadUser = memoizeAsync((id) => fetch(`/users/${id}`));","result":"Repeated calls with the same serialized arguments reuse the same Promise until it rejects or the cache is otherwise cleared.","edge":"JSON.stringify is not a universal key function: object key ordering, cyclic values, and distinct values can cause problems. Add cache size/expiry rules for long-lived processes."},{"id":"web-worker","n":25,"level":"Advanced","topic":"Runtime and event loop","title":"Move CPU-heavy work into a Web Worker.","purpose":"Run computational work off the browser's main UI thread.","explanation":"A Worker executes in a separate global context and communicates with the page using message events. The page posts input with postMessage; the worker posts a result. Worker code cannot directly manipulate the document DOM.","sample":"The page sends 40 to a worker, which squares the number.","code":"// main.js\nconst workerSource = `\n  self.onmessage = ({ data }) => {\n    self.postMessage(data * data);\n  };\n`;\nconst blob = new Blob([workerSource], { type: 'text/javascript' });\nconst worker = new Worker(URL.createObjectURL(blob));\nworker.onmessage = ({ data }) => console.log(data);\nworker.postMessage(40);","result":"1600","edge":"Terminate workers and revoke the object URL when no longer needed. Worker availability and CSP rules may affect Blob-based worker creation."},{"id":"xss-textcontent","n":26,"level":"Advanced","topic":"Security and reliability","title":"Insert untrusted text safely into the DOM.","purpose":"Render user-provided text without interpreting it as HTML markup.","explanation":"textContent treats the input as text, so characters such as angle brackets are not parsed as elements or scripts. innerHTML parses a string as HTML and should not receive untrusted content without a trusted sanitization strategy.","sample":"Untrusted input: <img src=x onerror=alert(1)>","code":"const userInput = '<img src=x onerror=alert(1)>';\nconst message = document.querySelector('#message');\nmessage.textContent = userInput;","result":"The literal input is displayed as text; no image element or event handler is created.","edge":"Use context-appropriate output encoding for HTML, attributes, URLs, and scripts. textContent is appropriate for plain text nodes, not every output context."},{"id":"event-cleanup","n":27,"level":"Advanced","topic":"Browser APIs and events","title":"Remove an event listener during component cleanup.","purpose":"Prevent stale handlers and retained component state after a UI view is removed.","explanation":"addEventListener registers a callback that remains active until removed or its target becomes unreachable. Passing an AbortSignal allows all listeners registered with that signal to be removed by calling abort, simplifying cleanup for a group of listeners.","sample":"A view mounts, adds a listener, and later runs its cleanup function.","code":"function mountView(button) {\n  const controller = new AbortController();\n  button.addEventListener('click', handleClick, {\n    signal: controller.signal\n  });\n\n  return function unmountView() {\n    controller.abort();\n  };\n}\n\nfunction handleClick() {\n  console.log('clicked');\n}","result":"After unmountView runs, the registered click listener no longer responds.","edge":"The signal option is supported in modern browsers. For older environments, retain the exact callback reference and call removeEventListener with matching options."},{"id":"proxy-validation","n":28,"level":"Advanced","topic":"Objects and prototypes","title":"Validate property assignments with a Proxy.","purpose":"Intercept writes to an object and reject invalid values at the boundary.","explanation":"A Proxy can define traps for operations on a target object. The set trap receives the target, property key, and proposed value. Returning true indicates the write was handled; returning false rejects it (and can throw in strict mode).","sample":"Only allow age to be a non-negative integer.","code":"const person = new Proxy({}, {\n  set(target, property, value) {\n    if (property === 'age' &&\n        (!Number.isInteger(value) || value < 0)) {\n      throw new TypeError('age must be a non-negative integer');\n    }\n    target[property] = value;\n    return true;\n  }\n});\n\nperson.age = 30;","result":"The assignment succeeds and person.age becomes 30. Assigning -1 throws a TypeError.","edge":"Proxy traps can affect invariants and performance. Validate data at explicit boundaries too; a Proxy is not a replacement for server-side validation."},{"id":"performance-measure","n":29,"level":"Advanced","topic":"Performance patterns","title":"Measure a synchronous operation with the Performance API.","purpose":"Collect timing measurements without relying on manual clock calculations.","explanation":"performance.mark records named timestamps on the performance timeline. performance.measure creates a duration between marks. The resulting entry can be inspected with getEntriesByName and cleared after collection.","sample":"Measure a loop that runs one million iterations.","code":"performance.mark('work-start');\n\nlet total = 0;\nfor (let i = 0; i < 1_000_000; i++) {\n  total += i;\n}\n\nperformance.mark('work-end');\nperformance.measure('sum-work', 'work-start', 'work-end');\nconst [measurement] = performance.getEntriesByName('sum-work');\nconsole.log(measurement.duration);\n\nperformance.clearMarks();\nperformance.clearMeasures();","result":"Logs a non-negative duration in milliseconds; the exact value depends on the runtime and machine.","edge":"Timing values vary and may have reduced precision. Benchmark representative workloads, warm up JIT code, and avoid drawing conclusions from one run."},{"id":"promise-race-timeout","n":30,"level":"Advanced","topic":"Promises and async code","title":"Add a timeout race to a Promise-based operation.","purpose":"Stop waiting after a deadline and report a timeout to the caller.","explanation":"Promise.race settles with the first input promise to settle. The timer promise rejects after the delay; if the operation settles first, its result wins. A finally block clears the timer when either settles.","sample":"Operation resolves after an illustrative delay; timeout is 1000 ms.","code":"function withTimeout(promise, milliseconds) {\n  let timerId;\n  const timeout = new Promise((_, reject) => {\n    timerId = setTimeout(\n      () => reject(new Error('Timed out')),\n      milliseconds\n    );\n  });\n\n  return Promise.race([promise, timeout])\n    .finally(() => clearTimeout(timerId));\n}\n\nconst result = await withTimeout(fetch('/api/data'), 1000);","result":"Returns the operation result if it settles first; otherwise rejects with Error('Timed out').","edge":"Promise.race does not cancel the losing operation. For fetch, combine a timeout with AbortController if the underlying request should also be cancelled."}];
+
+    const levelInfo = [
+      {name:"Beginner",className:"beginner",icon:"🌱",summary:"Core syntax, values, functions, arrays, and browser basics."},
+      {name:"Intermediate",className:"intermediate",icon:"🧩",summary:"Closures, prototypes, promises, event-loop behavior, and collections."},
+      {name:"Advanced",className:"advanced",icon:"🚀",summary:"Concurrency, security, performance, and production reliability."}
+    ];
+    let viewMode = "card";
+    let activeQuestion = null;
+    const nav = document.getElementById("navContent");
+    const search = document.getElementById("search");
+
+    function escapeHtml(value) {
+      return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function renderNav(items) {
+      const groups = new Map();
+      items.forEach((question) => {
+        if (!groups.has(question.topic)) groups.set(question.topic, []);
+        groups.get(question.topic).push(question);
+      });
+      nav.innerHTML =
+        '<button class="topic-all" onclick="showAll()">All questions (' + items.length + ')</button>' +
+        '<div class="nav-tools"><button onclick="setTopics(true)">Expand all</button><button onclick="setTopics(false)">Collapse all</button></div>' +
+        [...groups.entries()].map(([topic, group]) =>
+          '<details class="topic-group"><summary>' + escapeHtml(topic) + ' (' + group.length + ')</summary><div class="topic-items">' +
+          group.map((question) => '<button class="topic-button" onclick="openQuestion(\'' + question.id + '\')">' + String(question.n).padStart(3, "0") + ' · ' + escapeHtml(question.title) + '</button>').join("") +
+          '</div></details>'
+        ).join("");
+    }
+
+    function renderCards(items) {
+      const root = document.getElementById("questionSections");
+      root.innerHTML = levelInfo.map((level) => {
+        const group = items.filter((question) => question.level === level.name);
+        if (!group.length) return "";
+        return '<section class="level-panel ' + level.className + '" id="level-' + level.className + '">' +
+          '<header class="level-heading"><div><h2>' + level.icon + ' ' + level.name + '</h2><small>' + level.summary + '</small></div><span class="level-count">' + group.length + ' questions</span></header>' +
+          '<div class="cards ' + (viewMode === "list" ? "list-view" : "") + '">' +
+          group.map((question) =>
+            '<article class="question-card" role="button" tabindex="0" onclick="openQuestion(\'' + question.id + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openQuestion(\'' + question.id + '\')}">' +
+              '<div class="card-top"><span>Q' + String(question.n).padStart(3, "0") + '</span><i class="card-dot"></i></div>' +
+              '<h3>' + escapeHtml(question.title) + '</h3>' +
+              '<div class="card-bottom"><span class="topic-pill">' + escapeHtml(question.topic) + '</span><span class="open-label">Open →</span></div>' +
+            '</article>'
+          ).join("") + '</div></section>';
+      }).join("") || '<div class="empty">No questions match this search.</div>';
+    }
+
+    function filteredQuestions() {
+      const term = search.value.trim().toLowerCase();
+      return questions.filter((question) =>
+        !term || [question.title, question.topic, question.level, question.purpose, question.code].join(" ").toLowerCase().includes(term)
+      );
+    }
+
+    function render() {
+      if (activeQuestion) return;
+      const items = filteredQuestions();
+      renderCards(items);
+      renderNav(items);
+      document.getElementById("resultCount").textContent = items.length + " of " + questions.length + " questions";
+    }
+
+    function openQuestion(id) {
+      const question = questions.find((item) => item.id === id);
+      if (!question) return;
+      activeQuestion = id;
+      document.getElementById("listView").hidden = true;
+      const detail = document.getElementById("detail");
+      detail.hidden = false;
+      detail.innerHTML =
+        '<button class="back" onclick="showAll()">← All questions</button>' +
+        '<header><div class="eyebrow">' + escapeHtml(question.level) + ' · ' + escapeHtml(question.topic) + '</div><h1>' + escapeHtml(question.title) + '</h1></header>' +
+        '<section class="detail-section"><h3>Explanation</h3><p><b>Purpose:</b> ' + escapeHtml(question.purpose) + '</p><p style="margin-top:8px"><b>How it works:</b> ' + escapeHtml(question.explanation) + '</p></section>' +
+        '<section class="detail-section"><h3>Sample data / context</h3><div class="sample-box">' + escapeHtml(question.sample) + '</div></section>' +
+        '<section class="detail-section"><h3>JavaScript code</h3><pre><code>' + escapeHtml(question.code) + '</code></pre></section>' +
+        '<section class="detail-section"><h3>Expected output or effect</h3><div class="sample-box">' + escapeHtml(question.result) + '</div><p class="result-note">Examples are illustrative and are not executed in this page.</p></section>' +
+        '<section class="detail-section"><h3>Assumptions and edge cases</h3><p>' + escapeHtml(question.edge) + '</p></section>';
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    function showAll() {
+      activeQuestion = null;
+      document.getElementById("detail").hidden = true;
+      document.getElementById("detail").innerHTML = "";
+      document.getElementById("listView").hidden = false;
+      render();
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    function setTopics(expanded) {
+      document.querySelectorAll(".topic-group").forEach((group) => { group.open = expanded; });
+    }
+
+    function toggleTopics() {
+      nav.classList.toggle("open");
+    }
+
+    function setView(mode) {
+      viewMode = mode;
+      document.getElementById("cardView").classList.toggle("active", mode === "card");
+      document.getElementById("listViewButton").classList.toggle("active", mode === "list");
+      render();
+    }
+
+    search.addEventListener("input", render);
+    document.getElementById("sidebarCount").textContent = questions.length;
+    document.getElementById("totalCount").textContent = questions.length;
+    render();
+  </script>
+</body>
+</html>
