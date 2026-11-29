@@ -495,6 +495,13 @@ for display, config in TECHS.items():
 
     if 'href="../design-system.css"' not in html:
         html = html.replace("</head>", '  <link rel="stylesheet" href="../design-system.css">\n</head>')
+    if 'class="home-action"' not in html:
+        home_action = '''<a class="home-action" href="../index.html" aria-label="Go to home page">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9M9 21v-7h6v7"/></svg>
+  <span>Home</span>
+</a>
+'''
+        html = html.replace("<body>", "<body>\n" + home_action, 1)
 
     output = Path(config["folder"]) / config["filename"]
     output.parent.mkdir(parents=True, exist_ok=True)
