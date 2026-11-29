@@ -45,7 +45,6 @@ for cat, color, folders in CATS:
                     cur = {"t": line[3:].strip(), "n": 0, "q": []}; sections.append(cur)
                 elif re.match(r"\d+\.\s", line) and cur:
                     cur["n"] += 1; total += 1; cur["q"].append(re.sub(r"^\d+\.\s*", "", line).strip())
-            links.append(("Markdown", rel(mds[0])))
         topics.append({"cat": cat, "color": color, "id": f, "name": NAMES.get(f, f.title()),
                        "total": total, "sections": sections, "links": links,
                        "href": links[0][1] if links else "#"})

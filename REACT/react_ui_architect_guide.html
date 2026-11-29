@@ -16,7 +16,7 @@
       --canvas: #f5f8fb;
       --surface: #fff;
       --soft-blue: #eef6fc;
-      --font: "Segoe UI Variable", "Segoe UI", Arial, sans-serif;
+      --font: Inter, Arial, sans-serif;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
@@ -127,6 +127,7 @@
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
   </style>
   <link rel="stylesheet" href="../design-system.css">
+  <script src="../topic-description.js"></script>
 </head>
 <body>
 <a class="home-action" href="../index.html" aria-label="Go to home page">
@@ -590,7 +591,7 @@ function tenantHeaders(context: TenantContext) {
             <p><strong>Purpose:</strong> ${escapeHtml(q.details.purpose)}</p>
             <p><strong>Explanation:</strong> ${escapeHtml(q.details.explanation)}</p>
             <p><strong>Sample/context:</strong> ${escapeHtml(q.details.sample)}</p>
-            <pre><code>${escapeHtml(q.details.code)}</code></pre>
+            <pre><code>${window.prettifyCode(q.details.code, escapeHtml)}</code></pre>
             <p><strong>Expected result:</strong> ${escapeHtml(q.details.result)}</p>
             <p><strong>Assumptions and edge cases:</strong> ${escapeHtml(q.details.edge)}</p>
           </details>` : "";
@@ -606,17 +607,27 @@ function tenantHeaders(context: TenantContext) {
             <span class="count-badge">${item.questions.length} questions</span>
           </header>
           <div class="content-grid">
-            <section class="content-box">
-              <h3>Detailed explanation</h3>
+            <section class="content-box topic-description">
+              <h3>Description</h3>
+              <div class="concept-flow" role="group" aria-label="Concept diagram">
+                <div class="concept-flow-step"><b>Design intent</b><span>${escapeHtml(g.summary)}</span></div>
+                <span class="concept-flow-arrow" aria-hidden="true">&rarr;</span>
+                <div class="concept-flow-step"><b>Concept</b><span>${escapeHtml(g.title)}</span></div>
+                <span class="concept-flow-arrow" aria-hidden="true">&rarr;</span>
+                <div class="concept-flow-step"><b>In practice</b><span>${escapeHtml(g.realtime)}</span></div>
+              </div>
+              <div class="description-part"><h4>Why it exists and how it works</h4>
               <p>${escapeHtml(g.explanation)}</p>
-              <span class="use-label">Where this is used in real applications</span>
+              </div>
+              <div class="description-part"><h4>Where this is used in real applications</h4>
               <p>${escapeHtml(g.realtime)}</p>
-            </section>
-            <section class="content-box">
-              <h3>Practical React example</h3>
+              </div>
+              <div class="description-part"><h4>Practical React example</h4>
               <p class="example-intro">Illustrative snippet · adapt dependencies, contracts, and behavior to the application.</p>
-              <pre><code>${escapeHtml(g.code)}</code></pre>
-              <div class="notes"><strong>Usage:</strong> ${escapeHtml(g.use)}<br><br><strong>Architect note:</strong> ${escapeHtml(g.caution)}</div>
+              <pre><code>${window.prettifyCode(g.code, escapeHtml)}</code></pre>
+              <p><strong>Usage:</strong> ${escapeHtml(g.use)}</p>
+              <p><strong>Architect note:</strong> ${escapeHtml(g.caution)}</p>
+              </div>
             </section>
           </div>
           <details class="question-list"${term ? " open" : ""}>

@@ -311,6 +311,65 @@ summary:hover,
   font-size: 21px;
 }
 
+.topic-description .concept-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 10px;
+  margin: 4px 0 22px;
+}
+
+.content-grid > .topic-description {
+  grid-column: 1 / -1;
+}
+
+.topic-description .concept-flow-step {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.topic-description .concept-flow-step b {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--brand);
+  font-size: 12px;
+}
+
+.topic-description .concept-flow-step span {
+  display: block;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.topic-description .concept-flow-arrow {
+  align-self: center;
+  color: var(--brand);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.topic-description .description-part {
+  margin-top: 20px;
+}
+
+.topic-description .description-part h4 {
+  margin: 0 0 8px;
+  color: #24292f;
+  font-size: 17px;
+}
+
+.topic-description .description-part p {
+  margin: 0 0 10px;
+}
+
+.topic-description .description-part li {
+  margin: 5px 0;
+}
+
 .question-card:hover,
 .sec-card:hover,
 .list-item:hover,
@@ -370,19 +429,64 @@ summary:hover,
 }
 
 pre {
+  max-width: 100%;
+  min-width: 0;
   overflow: auto;
-  border: 1px solid #202124;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  border: 1px solid #30363d;
+  border-left: 4px solid var(--brand);
   border-radius: 8px;
-  background: #08090a;
-  color: #f5f5f5;
+  background: #0d1117;
+  color: #e6edf3;
   font: 14px/1.7 Consolas, "Cascadia Code", "Courier New", monospace;
   tab-size: 2;
 }
 
-pre code {
+pre code,
+.card pre code,
+.detail-section pre code {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
   background: transparent;
   color: inherit;
   font: inherit;
+  white-space: inherit;
+  overflow-wrap: inherit;
+}
+
+.code-token-keyword,
+.code-token-constant {
+  color: #ff7b72;
+  font-weight: 600;
+}
+
+.code-token-string {
+  color: #a5d6ff;
+}
+
+.code-token-comment {
+  color: #8b949e;
+  font-style: italic;
+}
+
+.code-token-number {
+  color: #79c0ff;
+}
+
+.code-token-type {
+  color: #ffa657;
+}
+
+.code-token-function {
+  color: #d2a8ff;
+}
+
+.code-token-tag {
+  color: #7ee787;
 }
 
 code {
@@ -411,6 +515,15 @@ code {
   .home-action {
     right: 12px;
     bottom: 12px;
+  }
+
+  .topic-description .concept-flow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .topic-description .concept-flow-arrow {
+    justify-self: center;
+    transform: rotate(90deg);
   }
 }
 

@@ -7,7 +7,7 @@
 <style>
 :root{--ink:#1f2a3d;--muted:#667085;--line:#dfe5ee;--brand:#0f6cbd;--soft:#f4f7fb;--green:#1f8a5b;--amber:#b4631b}
 *{box-sizing:border-box}
-body{margin:0;font:14px/1.6 "Segoe UI",Inter,Arial,sans-serif;color:var(--ink);background:#f7f9fc}
+body{margin:0;font:14px/1.6 Inter,Arial,sans-serif;color:var(--ink);background:#f7f9fc}
 aside{position:fixed;inset:0 auto 0 0;width:320px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column}
 .side-head{padding:16px 14px 10px;border-bottom:1px solid var(--line)}
 .brand{font-size:17px;font-weight:800;color:var(--brand)}
@@ -57,6 +57,7 @@ pre{margin:0;padding:14px 16px;border-radius:8px;background:#111827;color:#e6eff
 @media(max-width:850px){aside{position:relative;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--line)}nav{display:none;max-height:300px}nav.open{display:block}main{margin:0;padding:18px 14px}.mtoggle{display:block;width:100%;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff}}
 </style>
   <link rel="stylesheet" href="../design-system.css">
+  <script src="../topic-description.js"></script>
 </head>
 <body>
 <a class="home-action" href="../index.html" aria-label="Go to home page">
@@ -114,7 +115,7 @@ function showHome() {
   search.value = "";
   renderNav();
   main.innerHTML = "<h1>" + esc(BRAND) + " Guide</h1>" +
-    '<p class="lead">' + flat.length + " topics in " + sections.length + " sections. Pick a section or use the tree on the left. Every topic has a short summary, a detailed explanation, a real-time use case and a code example.</p>" +
+    '<p class="lead">' + flat.length + " topics in " + sections.length + " sections. Pick a section or use the tree on the left. Each topic includes its design motivation, detailed explanation, concept diagram, practical example and code.</p>" +
     '<div class="grid">' + sections.map(s =>
       '<div class="sec-card" onclick="openSection(' + s.id + ')"><b>Section ' + s.id + "</b><h3>" + esc(s.title) + "</h3><span>" + s.items.length + " topics</span></div>").join("") + "</div>";
   window.scrollTo(0, 0);
@@ -140,12 +141,7 @@ function openTopic(n) {
   main.innerHTML =
     '<div class="crumb"><a href="#" onclick="showHome();return false">Home</a> / <a href="#" onclick="openSection(' + i.sec + ');return false">' + i.sec + ". " + esc(i.secTitle) + "</a> / Topic " + i.n + "</div>" +
     "<h2>" + i.n + ". " + esc(i.title) + "</h2>" +
-    '<div class="card summary"><h3>Short summary</h3><p>' + esc(i.summary) + "</p></div>" +
-    '<div class="card"><h3>Detailed explanation</h3>' + rich(i.detail) + "</div>" +
-    (i.answer ? '<div class="card ans"><h3>How to answer in an interview</h3>' + rich(i.answer) + "</div>" : "") +
-    '<div class="card use"><h3>Real-time use</h3>' + rich(i.usecase) + "</div>" +
-    '<div class="card code"><h3>Example</h3><pre>' + esc(i.code) + "</pre></div>" +
-    (i.follow && i.follow.length ? '<div class="card fu"><h3>Follow-up questions to expect</h3><ul>' + i.follow.map(q => "<li>" + inline(q) + "</li>").join("") + "</ul></div>" : "") +
+    window.renderTopicDescription(i, esc, typeof rich === "function" ? rich : null) +
     '<div class="pager"><button ' + (prev ? 'onclick="openTopic(' + prev.n + ')"' : "disabled style=\"visibility:hidden\"") + ">&larr; " + (prev ? esc(prev.title) : "") + "</button>" +
     "<button " + (next ? 'onclick="openTopic(' + next.n + ')"' : "disabled style=\"visibility:hidden\"") + ">" + (next ? esc(next.title) : "") + " &rarr;</button></div>";
   window.scrollTo(0, 0);

@@ -17,7 +17,7 @@
       --canvas: #f5f8fb;
       --green: #21a366;
       --orange: #c56a16;
-      --font: "Segoe UI Variable", "Segoe UI", Arial, sans-serif;
+      --font: Inter, Arial, sans-serif;
     }
     * { box-sizing: border-box; }
     html { font-family: var(--font); scroll-behavior: smooth; }
@@ -149,6 +149,7 @@
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
   </style>
   <link rel="stylesheet" href="../design-system.css">
+  <script src="../topic-description.js"></script>
 </head>
 <body>
 <a class="home-action" href="../index.html" aria-label="Go to home page">
@@ -263,13 +264,9 @@
       const detail = document.getElementById("detail");
       detail.hidden = false;
       detail.innerHTML =
-        '<button class="back" onclick="showAll()">← All questions</button>' +
-        '<header><div class="eyebrow">' + escapeHtml(question.level) + ' · ' + escapeHtml(question.topic) + '</div><h1>' + escapeHtml(question.title) + '</h1></header>' +
-        '<section class="detail-section"><h3>Explanation</h3><p><b>Purpose:</b> ' + escapeHtml(question.purpose) + '</p><p style="margin-top:8px"><b>How it works:</b> ' + escapeHtml(question.explanation) + '</p></section>' +
-        '<section class="detail-section"><h3>Sample data / context</h3><div class="sample-box">' + escapeHtml(question.sample) + '</div></section>' +
-        '<section class="detail-section"><h3>Java implementation sketch</h3><pre><code>' + escapeHtml(question.code) + '</code></pre></section>' +
-        '<section class="detail-section"><h3>Expected output or effect</h3><div class="sample-box">' + escapeHtml(question.result) + '</div><p class="result-note">Examples are illustrative and have not been executed against your production systems.</p></section>' +
-        '<section class="detail-section"><h3>Assumptions and edge cases</h3><p>' + escapeHtml(question.edge) + '</p></section>';
+        '<button class="back" onclick="showAll()">Back to all questions</button>' +
+        '<header><div class="eyebrow">' + escapeHtml(question.level) + ' | ' + escapeHtml(question.topic) + '</div><h1>' + escapeHtml(question.title) + '</h1></header>' +
+        window.renderKnowledgeQuestionDescription(question, escapeHtml);
       window.scrollTo({top:0,behavior:"smooth"});
     }
 
