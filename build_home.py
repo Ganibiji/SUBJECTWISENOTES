@@ -33,7 +33,7 @@ for cat, color, folders in CATS:
         qs = [h for h in htmls if "knowledge_hub" not in h.name]
         main = next((h for h in qs if "interview_questions" in h.name), qs[0] if qs else None)
         links = []
-        if main: links.append(("Questions", rel(main)))
+        if main: links.append(("Architect guide", rel(main)))
         for h in qs:
             if h is not main: links.append((h.stem.split("_architect")[-1].strip("_").title() or "Guide", rel(h)))
         if hub: links.append(("Knowledge hub", rel(hub)))
