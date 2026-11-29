@@ -64,10 +64,34 @@
         ? renderRich(value)
         : "<p>" + escapeHtml(value) + "</p>";
     };
+    const optionalPart = (title, value, ordered) => {
+      if (!value || (Array.isArray(value) && !value.length)) return "";
+      const content = Array.isArray(value)
+        ? "<" + (ordered ? "ol" : "ul") + ">" +
+          value.map((entry) => "<li>" + format(entry) + "</li>").join("") +
+          "</" + (ordered ? "ol" : "ul") + ">"
+        : format(value);
+      return content ? '<div class="description-part"><h4>' + title + "</h4>" + content + "</div>" : "";
+    };
     const step = (label, value) =>
       value
         ? '<div class="concept-flow-step"><b>' + label + "</b><span>" + escapeHtml(value) + "</span></div>"
         : "";
+    const expandedSections = [
+      ["Design intent", item.designIntent],
+      ["Core concepts", item.coreConcepts],
+      ["Internal working mechanism", item.mechanism],
+      ["Architecture and data flow", item.architecture],
+      ["Step-by-step execution flow", item.executionSteps, true],
+      ["Real-world enterprise use case", item.enterpriseUseCase],
+      ["Performance implications", item.performance],
+      ["Best practices", item.bestPractices],
+      ["Common mistakes and anti-patterns", item.antiPatterns],
+      ["Alternatives and trade-offs", item.alternatives],
+      ["Testing strategy", item.testing],
+      ["Security considerations", item.security],
+      ["Architect-level perspective", item.architectPerspective],
+    ].map(([title, value, ordered]) => optionalPart(title, value, ordered)).join("");
     const followUps = Array.isArray(item.follow) && item.follow.length
       ? '<div class="description-part"><h4>Further questions to explore</h4><ul>' +
         item.follow.map((question) => "<li>" + format(question) + "</li>").join("") +
@@ -82,9 +106,10 @@
       '<span class="concept-flow-arrow" aria-hidden="true">&rarr;</span>' +
       step("In practice", item.usecase) +
       "</div>" +
+      expandedSections +
       '<div class="description-part"><h4>Why it exists and how it works</h4>' + format(item.detail) + "</div>" +
       (item.answer
-        ? '<div class="description-part"><h4>Professional reasoning</h4>' + format(item.answer) + "</div>"
+        ? '<div class="description-part"><h4>Interview answer</h4>' + format(item.answer) + "</div>"
         : "") +
       (item.usecase
         ? '<div class="description-part"><h4>Practical example</h4>' + format(item.usecase) + "</div>"
