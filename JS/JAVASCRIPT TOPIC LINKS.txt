@@ -1,0 +1,15 @@
+javascript 
+------------------
+
+SCOPE & LEXICAL ENVIRONMENT :
+----------------------------
+https://dev.to/anuradha9712/scope-chain-lexical-environment-in-javascript-31kn?via=dailydev
+
+Execution Context in Javascript
+----------------------------------
+https://dev.to/anuradha9712/execution-context-in-javascript-43l7
+
+
+Hoisting
+------------
+https://dev.to/anuradha9712/series/10557
