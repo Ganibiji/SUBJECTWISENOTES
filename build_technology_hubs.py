@@ -497,7 +497,7 @@ for display, config in TECHS.items():
         html = html.replace("</head>", '  <link rel="stylesheet" href="../design-system.css">\n</head>')
     if 'class="home-action"' not in html:
         home_action = '''<a class="home-action" href="../index.html" aria-label="Go to home page">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9M9 21v-7h6v7"/></svg>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 11h3v9h6v-6h2v6h6v-9h3L12 3z"/></svg>
   <span>Home</span>
 </a>
 '''
