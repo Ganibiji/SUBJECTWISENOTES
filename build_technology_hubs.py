@@ -493,6 +493,9 @@ for display, config in TECHS.items():
     ]
     html = html[:level_start] + "    const levelInfo = " + json.dumps(levels, ensure_ascii=False, separators=(",", ":")) + ";\n" + html[level_end:]
 
+    if 'href="../design-system.css"' not in html:
+        html = html.replace("</head>", '  <link rel="stylesheet" href="../design-system.css">\n</head>')
+
     output = Path(config["folder"]) / config["filename"]
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(html, encoding="utf-8", newline="\n")
