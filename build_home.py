@@ -37,6 +37,8 @@ for cat, color, folders in CATS:
         for h in qs:
             if h is not main: links.append((h.stem.split("_architect")[-1].strip("_").title() or "Guide", rel(h)))
         if hub: links.append(("Knowledge hub", rel(hub)))
+        for lh in sorted((d / "lab").glob("*.html")) if (d / "lab").is_dir() else []:
+            links.append(("Lab: " + lh.stem.replace("_", " ").title(), rel(lh)))
         sections, total = [], 0
         if mds:
             cur = None

@@ -1,0 +1,6907 @@
+(() => {
+  const solutions = {
+    1768: {
+      remember: "Alternate: take one from each word, then append the leftover tail.",
+      js: `var mergeAlternately = function(word1, word2) {
+  const answer = [];
+  for (let i = 0; i < Math.max(word1.length, word2.length); i++) {
+    if (i < word1.length) answer.push(word1[i]);
+    if (i < word2.length) answer.push(word2[i]);
+  }
+  return answer.join("");
+};`,
+      java: `import java.util.*;
+class Solution {
+    public String mergeAlternately(String word1, String word2) {
+        StringBuilder answer = new StringBuilder();
+        for (int i = 0; i < Math.max(word1.length(), word2.length()); i++) {
+            if (i < word1.length()) answer.append(word1.charAt(i));
+            if (i < word2.length()) answer.append(word2.charAt(i));
+        }
+        return answer.toString();
+    }
+}`
+    },
+    1071: {
+      remember: "Concatenate both orders; if they match, the answer length is gcd of lengths.",
+      js: `var gcdOfStrings = function(str1, str2) {
+  if (str1 + str2 !== str2 + str1) return "";
+  const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+  return str1.slice(0, gcd(str1.length, str2.length));
+};`,
+      java: `import java.util.*;
+class Solution {
+    public String gcdOfStrings(String str1, String str2) {
+        if (!(str1 + str2).equals(str2 + str1)) return "";
+        int a = str1.length(), b = str2.length();
+        while (b != 0) { int r = a % b; a = b; b = r; }
+        return str1.substring(0, a);
+    }
+}`
+    },
+    1431: {
+      remember: "Find the current max once; each child passes if candies + extra reaches it.",
+      js: `var kidsWithCandies = function(candies, extraCandies) {
+  const max = Math.max(...candies);
+  return candies.map(count => count + extraCandies >= max);
+};`,
+      java: `import java.util.*;
+class Solution {
+    public List<Boolean> kidsWithCandies(int[] candies, int extraCandies) {
+        int max = Arrays.stream(candies).max().orElse(0);
+        List<Boolean> answer = new ArrayList<>();
+        for (int count : candies) answer.add(count + extraCandies >= max);
+        return answer;
+    }
+}`
+    },
+    605: {
+      remember: "Plant only in an empty spot with empty (or missing) neighbors; skip the next spot.",
+      js: `var canPlaceFlowers = function(flowerbed, n) {
+  for (let i = 0; i < flowerbed.length && n > 0; i++) {
+    if (flowerbed[i] === 0 &&
+        (i === 0 || flowerbed[i - 1] === 0) &&
+        (i === flowerbed.length - 1 || flowerbed[i + 1] === 0)) {
+      flowerbed[i] = 1;
+      n--;
+    }
+  }
+  return n === 0;
+};`,
+      java: `import java.util.*;
+class Solution {
+    public boolean canPlaceFlowers(int[] flowerbed, int n) {
+        for (int i = 0; i < flowerbed.length && n > 0; i++) {
+            if (flowerbed[i] == 0 &&
+                (i == 0 || flowerbed[i - 1] == 0) &&
+                (i == flowerbed.length - 1 || flowerbed[i + 1] == 0)) {
+                flowerbed[i] = 1;
+                n--;
+            }
+        }
+        return n == 0;
+    }
+}`
+    },
+    345: {
+      remember: "Two pointers seek vowels from opposite ends; swap only when both stop on vowels.",
+      js: `var reverseVowels = function(s) {
+  const chars = s.split("");
+  const vowels = new Set("aeiouAEIOU");
+  let left = 0, right = chars.length - 1;
+  while (left < right) {
+    while (left < right && !vowels.has(chars[left])) left++;
+    while (left < right && !vowels.has(chars[right])) right--;
+    [chars[left], chars[right]] = [chars[right], chars[left]];
+    left++; right--;
+  }
+  return chars.join("");
+};`,
+      java: `import java.util.*;
+class Solution {
+    public String reverseVowels(String s) {
+        char[] chars = s.toCharArray();
+        String vowels = "aeiouAEIOU";
+        int left = 0, right = chars.length - 1;
+        while (left < right) {
+            while (left < right && vowels.indexOf(chars[left]) < 0) left++;
+            while (left < right && vowels.indexOf(chars[right]) < 0) right--;
+            char temp = chars[left]; chars[left] = chars[right]; chars[right] = temp;
+            left++; right--;
+        }
+        return new String(chars);
+    }
+}`
+    },
+    151: {
+      remember: "Scan backward: skip spaces, take the next word, and append it with one separator.",
+      js: `var reverseWords = function(s) {
+  const words = [];
+  let i = s.length - 1;
+  while (i >= 0) {
+    while (i >= 0 && s[i] === " ") i--;
+    if (i < 0) break;
+    const end = i;
+    while (i >= 0 && s[i] !== " ") i--;
+    words.push(s.slice(i + 1, end + 1));
+  }
+  return words.join(" ");
+};`,
+      java: `import java.util.*;
+class Solution {
+    public String reverseWords(String s) {
+        StringBuilder answer = new StringBuilder();
+        int i = s.length() - 1;
+        while (i >= 0) {
+            while (i >= 0 && s.charAt(i) == ' ') i--;
+            if (i < 0) break;
+            int end = i;
+            while (i >= 0 && s.charAt(i) != ' ') i--;
+            if (answer.length() > 0) answer.append(' ');
+            answer.append(s, i + 1, end + 1);
+        }
+        return answer.toString();
+    }
+}`
+    },
+    238: {
+      remember: "Answer = product on the left × product on the right; never divide.",
+      js: `var productExceptSelf = function(nums) {
+  const answer = Array(nums.length).fill(1);
+  let prefix = 1;
+  for (let i = 0; i < nums.length; i++) {
+    answer[i] = prefix;
+    prefix *= nums[i];
+  }
+  let suffix = 1;
+  for (let i = nums.length - 1; i >= 0; i--) {
+    answer[i] *= suffix;
+    suffix *= nums[i];
+  }
+  return answer;
+};`,
+      java: `import java.util.*;
+class Solution {
+    public int[] productExceptSelf(int[] nums) {
+        int[] answer = new int[nums.length];
+        int prefix = 1;
+        for (int i = 0; i < nums.length; i++) {
+            answer[i] = prefix;
+            prefix *= nums[i];
+        }
+        int suffix = 1;
+        for (int i = nums.length - 1; i >= 0; i--) {
+            answer[i] *= suffix;
+            suffix *= nums[i];
+        }
+        return answer;
+    }
+}`
+    },
+    334: {
+      remember: "Keep the smallest first and second; any number above both completes the triplet.",
+      js: `var increasingTriplet = function(nums) {
+  let first = Infinity, second = Infinity;
+  for (const n of nums) {
+    if (n <= first) first = n;
+    else if (n <= second) second = n;
+    else return true;
+  }
+  return false;
+};`,
+      java: `import java.util.Arrays;
+class Solution {
+    public boolean increasingTriplet(int[] nums) {
+        int first = Integer.MAX_VALUE, second = Integer.MAX_VALUE;
+        for (int n : nums) {
+            if (n <= first) first = n;
+            else if (n <= second) second = n;
+            else return true;
+        }
+        return false;
+    }
+}`
+    },
+    443: {
+      remember: "Read a same-character run; write its character and, if needed, each count digit.",
+      js: `var compress = function(chars) {
+  let read = 0, write = 0;
+  while (read < chars.length) {
+    const ch = chars[read];
+    let end = read;
+    while (end < chars.length && chars[end] === ch) end++;
+    chars[write++] = ch;
+    const count = end - read;
+    if (count > 1) {
+      for (const digit of String(count)) chars[write++] = digit;
+    }
+    read = end;
+  }
+  return write;
+};`,
+      java: `import java.util.*;
+class Solution {
+    public int compress(char[] chars) {
+        int read = 0, write = 0;
+        while (read < chars.length) {
+            char ch = chars[read];
+            int end = read;
+            while (end < chars.length && chars[end] == ch) end++;
+            chars[write++] = ch;
+            int count = end - read;
+            if (count > 1) {
+                for (char digit : Integer.toString(count).toCharArray())
+                    chars[write++] = digit;
+            }
+            read = end;
+        }
+        return write;
+    }
+}`
+    }
+  };
+
+  Object.assign(solutions, {
+    283: {
+      js: `var moveZeroes = function(nums) {
+  let write = 0;
+  for (const value of nums) {
+    if (value !== 0) nums[write++] = value;
+  }
+  while (write < nums.length) nums[write++] = 0;
+};`,
+      java: `import java.util.*;
+class Solution {
+    public void moveZeroes(int[] nums) {
+        int write = 0;
+        for (int value : nums) {
+            if (value != 0) nums[write++] = value;
+        }
+        while (write < nums.length) nums[write++] = 0;
+    }
+}`
+    },
+    392: {
+      js: `var isSubsequence = function(s, t) {
+  let i = 0;
+  for (const ch of t) {
+    if (i < s.length && s[i] === ch) i++;
+  }
+  return i === s.length;
+};`,
+      java: `class Solution {
+    public boolean isSubsequence(String s, String t) {
+        int i = 0;
+        for (int j = 0; j < t.length() && i < s.length(); j++) {
+            if (s.charAt(i) == t.charAt(j)) i++;
+        }
+        return i == s.length();
+    }
+}`
+    },
+    11: {
+      js: `var maxArea = function(height) {
+  let left = 0, right = height.length - 1, best = 0;
+  while (left < right) {
+    best = Math.max(best, (right - left) * Math.min(height[left], height[right]));
+    if (height[left] < height[right]) left++;
+    else right--;
+  }
+  return best;
+};`,
+      java: `class Solution {
+    public int maxArea(int[] height) {
+        int left = 0, right = height.length - 1, best = 0;
+        while (left < right) {
+            best = Math.max(best, (right - left) * Math.min(height[left], height[right]));
+            if (height[left] < height[right]) left++;
+            else right--;
+        }
+        return best;
+    }
+}`
+    },
+    1679: {
+      js: `var maxOperations = function(nums, k) {
+  nums.sort((a, b) => a - b);
+  let left = 0, right = nums.length - 1, count = 0;
+  while (left < right) {
+    const sum = nums[left] + nums[right];
+    if (sum === k) { count++; left++; right--; }
+    else if (sum < k) left++;
+    else right--;
+  }
+  return count;
+};`,
+      java: `import java.util.*;
+class Solution {
+    public int maxOperations(int[] nums, int k) {
+        Arrays.sort(nums);
+        int left = 0, right = nums.length - 1, count = 0;
+        while (left < right) {
+            int sum = nums[left] + nums[right];
+            if (sum == k) { count++; left++; right--; }
+            else if (sum < k) left++;
+            else right--;
+        }
+        return count;
+    }
+}`
+    },
+    643: {
+      js: `var findMaxAverage = function(nums, k) {
+  let sum = 0;
+  for (let i = 0; i < k; i++) sum += nums[i];
+  let best = sum;
+  for (let right = k; right < nums.length; right++) {
+    sum += nums[right] - nums[right - k];
+    best = Math.max(best, sum);
+  }
+  return best / k;
+};`,
+      java: `class Solution {
+    public double findMaxAverage(int[] nums, int k) {
+        int sum = 0;
+        for (int i = 0; i < k; i++) sum += nums[i];
+        int best = sum;
+        for (int right = k; right < nums.length; right++) {
+            sum += nums[right] - nums[right - k];
+            best = Math.max(best, sum);
+        }
+        return (double) best / k;
+    }
+}`
+    },
+    1456: {
+      js: `var maxVowels = function(s, k) {
+  const vowels = new Set("aeiou");
+  let count = 0;
+  for (let i = 0; i < k; i++) if (vowels.has(s[i])) count++;
+  let best = count;
+  for (let right = k; right < s.length; right++) {
+    if (vowels.has(s[right])) count++;
+    if (vowels.has(s[right - k])) count--;
+    best = Math.max(best, count);
+  }
+  return best;
+};`,
+      java: `import java.util.*;
+class Solution {
+    public int maxVowels(String s, int k) {
+        int count = 0;
+        for (int i = 0; i < k; i++) if (isVowel(s.charAt(i))) count++;
+        int best = count;
+        for (int right = k; right < s.length(); right++) {
+            if (isVowel(s.charAt(right))) count++;
+            if (isVowel(s.charAt(right - k))) count--;
+            best = Math.max(best, count);
+        }
+        return best;
+    }
+    private boolean isVowel(char ch) {
+        return "aeiou".indexOf(ch) >= 0;
+    }
+}`
+    },
+    1004: {
+      js: `var longestOnes = function(nums, k) {
+  let left = 0, zeros = 0, best = 0;
+  for (let right = 0; right < nums.length; right++) {
+    if (nums[right] === 0) zeros++;
+    while (zeros > k) {
+      if (nums[left++] === 0) zeros--;
+    }
+    best = Math.max(best, right - left + 1);
+  }
+  return best;
+};`,
+      java: `class Solution {
+    public int longestOnes(int[] nums, int k) {
+        int left = 0, zeros = 0, best = 0;
+        for (int right = 0; right < nums.length; right++) {
+            if (nums[right] == 0) zeros++;
+            while (zeros > k) {
+                if (nums[left++] == 0) zeros--;
+            }
+            best = Math.max(best, right - left + 1);
+        }
+        return best;
+    }
+}`
+    },
+    1493: {
+      js: `var longestSubarray = function(nums) {
+  let left = 0, zeros = 0, best = 0;
+  for (let right = 0; right < nums.length; right++) {
+    if (nums[right] === 0) zeros++;
+    while (zeros > 1) if (nums[left++] === 0) zeros--;
+    best = Math.max(best, right - left);
+  }
+  return best;
+};`,
+      java: `class Solution {
+    public int longestSubarray(int[] nums) {
+        int left = 0, zeros = 0, best = 0;
+        for (int right = 0; right < nums.length; right++) {
+            if (nums[right] == 0) zeros++;
+            while (zeros > 1) if (nums[left++] == 0) zeros--;
+            best = Math.max(best, right - left);
+        }
+        return best;
+    }
+}`
+    },
+    1732: {
+      js: `var largestAltitude = function(gain) {
+  let altitude = 0, highest = 0;
+  for (const change of gain) {
+    altitude += change;
+    highest = Math.max(highest, altitude);
+  }
+  return highest;
+};`,
+      java: `class Solution {
+    public int largestAltitude(int[] gain) {
+        int altitude = 0, highest = 0;
+        for (int change : gain) {
+            altitude += change;
+            highest = Math.max(highest, altitude);
+        }
+        return highest;
+    }
+}`
+    },
+    724: {
+      js: `var pivotIndex = function(nums) {
+  const total = nums.reduce((sum, value) => sum + value, 0);
+  let left = 0;
+  for (let i = 0; i < nums.length; i++) {
+    if (left === total - left - nums[i]) return i;
+    left += nums[i];
+  }
+  return -1;
+};`,
+      java: `class Solution {
+    public int pivotIndex(int[] nums) {
+        int total = 0;
+        for (int value : nums) total += value;
+        int left = 0;
+        for (int i = 0; i < nums.length; i++) {
+            if (left == total - left - nums[i]) return i;
+            left += nums[i];
+        }
+        return -1;
+    }
+}`
+    },
+    2215: {
+      js: `var findDifference = function(nums1, nums2) {
+  const first = new Set(nums1), second = new Set(nums2);
+  return [
+    [...first].filter(value => !second.has(value)),
+    [...second].filter(value => !first.has(value))
+  ];
+};`,
+      java: `import java.util.*;
+class Solution {
+    public List<List<Integer>> findDifference(int[] nums1, int[] nums2) {
+        Set<Integer> first = new HashSet<>(), second = new HashSet<>();
+        for (int value : nums1) first.add(value);
+        for (int value : nums2) second.add(value);
+        List<Integer> onlyFirst = new ArrayList<>(), onlySecond = new ArrayList<>();
+        for (int value : first) if (!second.contains(value)) onlyFirst.add(value);
+        for (int value : second) if (!first.contains(value)) onlySecond.add(value);
+        return Arrays.asList(onlyFirst, onlySecond);
+    }
+}`
+    },
+    1207: {
+      js: `var uniqueOccurrences = function(arr) {
+  const counts = new Map();
+  for (const value of arr) counts.set(value, (counts.get(value) || 0) + 1);
+  return new Set(counts.values()).size === counts.size;
+};`,
+      java: `import java.util.*;
+class Solution {
+    public boolean uniqueOccurrences(int[] arr) {
+        Map<Integer, Integer> counts = new HashMap<>();
+        for (int value : arr) counts.put(value, counts.getOrDefault(value, 0) + 1);
+        return new HashSet<>(counts.values()).size() == counts.size();
+    }
+}`
+    },
+    1657: {
+      js: `var closeStrings = function(word1, word2) {
+  if (word1.length !== word2.length) return false;
+  const counts = word => {
+    const map = new Map();
+    for (const ch of word) map.set(ch, (map.get(ch) || 0) + 1);
+    return map;
+  };
+  const first = counts(word1), second = counts(word2);
+  if (first.size !== second.size) return false;
+  for (const ch of first.keys()) if (!second.has(ch)) return false;
+  return [...first.values()].sort((a,b) => a-b).join(",") ===
+    [...second.values()].sort((a,b) => a-b).join(",");
+};`,
+      java: `import java.util.*;
+class Solution {
+    public boolean closeStrings(String word1, String word2) {
+        if (word1.length() != word2.length()) return false;
+        int[] first = new int[26], second = new int[26];
+        for (char ch : word1.toCharArray()) first[ch - 'a']++;
+        for (char ch : word2.toCharArray()) second[ch - 'a']++;
+        for (int i = 0; i < 26; i++)
+            if ((first[i] == 0) != (second[i] == 0)) return false;
+        Arrays.sort(first);
+        Arrays.sort(second);
+        return Arrays.equals(first, second);
+    }
+}`
+    },
+    2352: {
+      js: `var equalPairs = function(grid) {
+  const rows = new Map();
+  for (const row of grid) {
+    const key = JSON.stringify(row);
+    rows.set(key, (rows.get(key) || 0) + 1);
+  }
+  let pairs = 0;
+  for (let col = 0; col < grid.length; col++) {
+    const key = JSON.stringify(grid.map(row => row[col]));
+    pairs += rows.get(key) || 0;
+  }
+  return pairs;
+};`,
+      java: `import java.util.*;
+class Solution {
+    public int equalPairs(int[][] grid) {
+        Map<String, Integer> rows = new HashMap<>();
+        for (int[] row : grid) {
+            String key = Arrays.toString(row);
+            rows.put(key, rows.getOrDefault(key, 0) + 1);
+        }
+        int pairs = 0;
+        for (int col = 0; col < grid.length; col++) {
+            int[] values = new int[grid.length];
+            for (int row = 0; row < grid.length; row++) values[row] = grid[row][col];
+            pairs += rows.getOrDefault(Arrays.toString(values), 0);
+        }
+        return pairs;
+    }
+}`
+    },
+    2390: {
+      js: `var removeStars = function(s) {
+  const stack = [];
+  for (const ch of s) {
+    if (ch === "*") stack.pop();
+    else stack.push(ch);
+  }
+  return stack.join("");
+};`,
+      java: `class Solution {
+    public String removeStars(String s) {
+        StringBuilder stack = new StringBuilder();
+        for (char ch : s.toCharArray()) {
+            if (ch == '*') stack.deleteCharAt(stack.length() - 1);
+            else stack.append(ch);
+        }
+        return stack.toString();
+    }
+}`
+    },
+    735: {
+      js: `var asteroidCollision = function(asteroids) {
+  const stack = [];
+  for (const asteroid of asteroids) {
+    let alive = true;
+    while (alive && asteroid < 0 && stack.length && stack[stack.length - 1] > 0) {
+      const top = stack[stack.length - 1];
+      if (top < -asteroid) stack.pop();
+      else if (top === -asteroid) { stack.pop(); alive = false; }
+      else alive = false;
+    }
+    if (alive) stack.push(asteroid);
+  }
+  return stack;
+};`,
+      java: `import java.util.*;
+class Solution {
+    public int[] asteroidCollision(int[] asteroids) {
+        Deque<Integer> stack = new ArrayDeque<>();
+        for (int asteroid : asteroids) {
+            boolean alive = true;
+            while (alive && asteroid < 0 && !stack.isEmpty() && stack.peek() > 0) {
+                int top = stack.peek();
+                if (top < -asteroid) stack.pop();
+                else if (top == -asteroid) { stack.pop(); alive = false; }
+                else alive = false;
+            }
+            if (alive) stack.push(asteroid);
+        }
+        int[] answer = new int[stack.size()];
+        for (int i = answer.length - 1; i >= 0; i--) answer[i] = stack.pop();
+        return answer;
+    }
+}`
+    },
+    394: {
+      js: `var decodeString = function(s) {
+  const counts = [], prefixes = [];
+  let current = "", number = 0;
+  for (const ch of s) {
+    if (ch >= "0" && ch <= "9") number = number * 10 + Number(ch);
+    else if (ch === "[") {
+      counts.push(number); prefixes.push(current);
+      number = 0; current = "";
+    } else if (ch === "]") {
+      current = prefixes.pop() + current.repeat(counts.pop());
+    } else current += ch;
+  }
+  return current;
+};`,
+      java: `import java.util.*;
+class Solution {
+    public String decodeString(String s) {
+        Deque<Integer> counts = new ArrayDeque<>();
+        Deque<StringBuilder> prefixes = new ArrayDeque<>();
+        StringBuilder current = new StringBuilder();
+        int number = 0;
+        for (char ch : s.toCharArray()) {
+            if (Character.isDigit(ch)) number = number * 10 + ch - '0';
+            else if (ch == '[') {
+                counts.push(number); prefixes.push(current);
+                number = 0; current = new StringBuilder();
+            } else if (ch == ']') {
+                StringBuilder decoded = prefixes.pop();
+                int repeat = counts.pop();
+                for (int i = 0; i < repeat; i++) decoded.append(current);
+                current = decoded;
+            } else current.append(ch);
+        }
+        return current.toString();
+    }
+}`
+    },
+    933: {
+      js: `var RecentCounter = function() {
+  this.times = [];
+  this.head = 0;
+};
+RecentCounter.prototype.ping = function(t) {
+  this.times.push(t);
+  while (this.times[this.head] < t - 3000) this.head++;
+  if (this.head > 1024 && this.head * 2 > this.times.length) {
+    this.times = this.times.slice(this.head);
+    this.head = 0;
+  }
+  return this.times.length - this.head;
+};`,
+      java: `import java.util.*;
+class RecentCounter {
+    private final Queue<Integer> times = new ArrayDeque<>();
+    public int ping(int t) {
+        times.offer(t);
+        while (times.peek() < t - 3000) times.poll();
+        return times.size();
+    }
+}`
+    },
+    649: {
+      js: `var predictPartyVictory = function(senate) {
+  const radiant = [], dire = [], n = senate.length;
+  for (let i = 0; i < n; i++) (senate[i] === "R" ? radiant : dire).push(i);
+  let rHead = 0, dHead = 0;
+  while (rHead < radiant.length && dHead < dire.length) {
+    const r = radiant[rHead++], d = dire[dHead++];
+    if (r < d) radiant.push(r + n);
+    else dire.push(d + n);
+  }
+  return rHead < radiant.length ? "Radiant" : "Dire";
+};`,
+      java: `import java.util.*;
+class Solution {
+    public String predictPartyVictory(String senate) {
+        Queue<Integer> radiant = new ArrayDeque<>(), dire = new ArrayDeque<>();
+        int n = senate.length();
+        for (int i = 0; i < n; i++)
+            (senate.charAt(i) == 'R' ? radiant : dire).offer(i);
+        while (!radiant.isEmpty() && !dire.isEmpty()) {
+            int r = radiant.poll(), d = dire.poll();
+            if (r < d) radiant.offer(r + n);
+            else dire.offer(d + n);
+        }
+        return radiant.isEmpty() ? "Dire" : "Radiant";
+    }
+}`
+    }
+  });
+
+  Object.assign(solutions, {
+    2095: {
+      js: `var deleteMiddle = function(head) {
+  if (!head || !head.next) return null;
+  let slow = head, fast = head, previous = null;
+  while (fast && fast.next) {
+    previous = slow;
+    slow = slow.next;
+    fast = fast.next.next;
+  }
+  previous.next = slow.next;
+  return head;
+};`,
+      java: `class Solution {
+    public ListNode deleteMiddle(ListNode head) {
+        if (head == null || head.next == null) return null;
+        ListNode slow = head, fast = head, previous = null;
+        while (fast != null && fast.next != null) {
+            previous = slow;
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        previous.next = slow.next;
+        return head;
+    }
+}`
+    },
+    328: {
+      js: `var oddEvenList = function(head) {
+  if (!head || !head.next) return head;
+  let odd = head, even = head.next, evenHead = even;
+  while (even && even.next) {
+    odd.next = even.next;
+    odd = odd.next;
+    even.next = odd.next;
+    even = even.next;
+  }
+  odd.next = evenHead;
+  return head;
+};`,
+      java: `class Solution {
+    public ListNode oddEvenList(ListNode head) {
+        if (head == null || head.next == null) return head;
+        ListNode odd = head, even = head.next, evenHead = even;
+        while (even != null && even.next != null) {
+            odd.next = even.next;
+            odd = odd.next;
+            even.next = odd.next;
+            even = even.next;
+        }
+        odd.next = evenHead;
+        return head;
+    }
+}`
+    },
+    206: {
+      js: `var reverseList = function(head) {
+  let previous = null, current = head;
+  while (current) {
+    const next = current.next;
+    current.next = previous;
+    previous = current;
+    current = next;
+  }
+  return previous;
+};`,
+      java: `class Solution {
+    public ListNode reverseList(ListNode head) {
+        ListNode previous = null, current = head;
+        while (current != null) {
+            ListNode next = current.next;
+            current.next = previous;
+            previous = current;
+            current = next;
+        }
+        return previous;
+    }
+}`
+    },
+    2130: {
+      js: `var pairSum = function(head) {
+  let slow = head, fast = head;
+  while (fast && fast.next) {
+    slow = slow.next;
+    fast = fast.next.next;
+  }
+  let previous = null, current = slow;
+  while (current) {
+    const next = current.next;
+    current.next = previous;
+    previous = current;
+    current = next;
+  }
+  let left = head, right = previous, best = 0;
+  while (right) {
+    best = Math.max(best, left.val + right.val);
+    left = left.next;
+    right = right.next;
+  }
+  return best;
+};`,
+      java: `class Solution {
+    public int pairSum(ListNode head) {
+        ListNode slow = head, fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        ListNode previous = null, current = slow;
+        while (current != null) {
+            ListNode next = current.next;
+            current.next = previous;
+            previous = current;
+            current = next;
+        }
+        int best = 0;
+        ListNode left = head, right = previous;
+        while (right != null) {
+            best = Math.max(best, left.val + right.val);
+            left = left.next;
+            right = right.next;
+        }
+        return best;
+    }
+}`
+    },
+    104: {
+      js: `var maxDepth = function(root) {
+  if (!root) return 0;
+  return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
+};`,
+      java: `class Solution {
+    public int maxDepth(TreeNode root) {
+        if (root == null) return 0;
+        return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
+    }
+}`
+    },
+    872: {
+      js: `var leafSimilar = function(root1, root2) {
+  const leaves = root => {
+    const result = [];
+    const visit = node => {
+      if (!node) return;
+      if (!node.left && !node.right) { result.push(node.val); return; }
+      visit(node.left);
+      visit(node.right);
+    };
+    visit(root);
+    return result;
+  };
+  const first = leaves(root1), second = leaves(root2);
+  return first.length === second.length && first.every((value, i) => value === second[i]);
+};`,
+      java: `import java.util.*;
+class Solution {
+    public boolean leafSimilar(TreeNode root1, TreeNode root2) {
+        List<Integer> first = new ArrayList<>(), second = new ArrayList<>();
+        collect(root1, first);
+        collect(root2, second);
+        return first.equals(second);
+    }
+    private void collect(TreeNode node, List<Integer> leaves) {
+        if (node == null) return;
+        if (node.left == null && node.right == null) {
+            leaves.add(node.val);
+            return;
+        }
+        collect(node.left, leaves);
+        collect(node.right, leaves);
+    }
+}`
+    },
+    1448: {
+      js: `var goodNodes = function(root) {
+  const visit = (node, maxOnPath) => {
+    if (!node) return 0;
+    const good = node.val >= maxOnPath ? 1 : 0;
+    const nextMax = Math.max(maxOnPath, node.val);
+    return good + visit(node.left, nextMax) + visit(node.right, nextMax);
+  };
+  return visit(root, -Infinity);
+};`,
+      java: `class Solution {
+    public int goodNodes(TreeNode root) {
+        return count(root, Integer.MIN_VALUE);
+    }
+    private int count(TreeNode node, int maxOnPath) {
+        if (node == null) return 0;
+        int good = node.val >= maxOnPath ? 1 : 0;
+        int nextMax = Math.max(maxOnPath, node.val);
+        return good + count(node.left, nextMax) + count(node.right, nextMax);
+    }
+}`
+    },
+    437: {
+      js: `var pathSum = function(root, targetSum) {
+  const prefixCounts = new Map([[0, 1]]);
+  const visit = (node, sum) => {
+    if (!node) return 0;
+    sum += node.val;
+    let paths = prefixCounts.get(sum - targetSum) || 0;
+    prefixCounts.set(sum, (prefixCounts.get(sum) || 0) + 1);
+    paths += visit(node.left, sum) + visit(node.right, sum);
+    const remaining = prefixCounts.get(sum) - 1;
+    if (remaining === 0) prefixCounts.delete(sum);
+    else prefixCounts.set(sum, remaining);
+    return paths;
+  };
+  return visit(root, 0);
+};`,
+      java: `import java.util.*;
+class Solution {
+    public int pathSum(TreeNode root, int targetSum) {
+        Map<Long, Integer> prefixCounts = new HashMap<>();
+        prefixCounts.put(0L, 1);
+        return count(root, 0L, targetSum, prefixCounts);
+    }
+    private int count(TreeNode node, long sum, int target,
+                      Map<Long, Integer> prefixCounts) {
+        if (node == null) return 0;
+        sum += node.val;
+        int paths = prefixCounts.getOrDefault(sum - target, 0);
+        prefixCounts.put(sum, prefixCounts.getOrDefault(sum, 0) + 1);
+        paths += count(node.left, sum, target, prefixCounts);
+        paths += count(node.right, sum, target, prefixCounts);
+        int remaining = prefixCounts.get(sum) - 1;
+        if (remaining == 0) prefixCounts.remove(sum);
+        else prefixCounts.put(sum, remaining);
+        return paths;
+    }
+}`
+    },
+    1372: {
+      js: `var longestZigZag = function(root) {
+  let best = 0;
+  const visit = node => {
+    if (!node) return [-1, -1];
+    const left = visit(node.left), right = visit(node.right);
+    const goLeft = left[1] + 1, goRight = right[0] + 1;
+    best = Math.max(best, goLeft, goRight);
+    return [goLeft, goRight];
+  };
+  visit(root);
+  return best;
+};`,
+      java: `class Solution {
+    private int best = 0;
+    public int longestZigZag(TreeNode root) {
+        best = 0;
+        visit(root);
+        return best;
+    }
+    private int[] visit(TreeNode node) {
+        if (node == null) return new int[]{-1, -1};
+        int[] left = visit(node.left), right = visit(node.right);
+        int goLeft = left[1] + 1, goRight = right[0] + 1;
+        best = Math.max(best, Math.max(goLeft, goRight));
+        return new int[]{goLeft, goRight};
+    }
+}`
+    },
+    236: {
+      js: `var lowestCommonAncestor = function(root, p, q) {
+  if (!root || root === p || root === q) return root;
+  const left = lowestCommonAncestor(root.left, p, q);
+  const right = lowestCommonAncestor(root.right, p, q);
+  if (left && right) return root;
+  return left || right;
+};`,
+      java: `class Solution {
+    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+        if (root == null || root == p || root == q) return root;
+        TreeNode left = lowestCommonAncestor(root.left, p, q);
+        TreeNode right = lowestCommonAncestor(root.right, p, q);
+        if (left != null && right != null) return root;
+        return left != null ? left : right;
+    }
+}`
+    },
+    199: {
+      js: `var rightSideView = function(root) {
+  if (!root) return [];
+  const queue = [root], answer = [];
+  let head = 0;
+  while (head < queue.length) {
+    const levelEnd = queue.length;
+    answer.push(queue[levelEnd - 1].val);
+    while (head < levelEnd) {
+      const node = queue[head++];
+      if (node.left) queue.push(node.left);
+      if (node.right) queue.push(node.right);
+    }
+  }
+  return answer;
+};`,
+      java: `import java.util.*;
+class Solution {
+    public List<Integer> rightSideView(TreeNode root) {
+        List<Integer> answer = new ArrayList<>();
+        if (root == null) return answer;
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+            for (int i = 0; i < size; i++) {
+                TreeNode node = queue.poll();
+                if (i == size - 1) answer.add(node.val);
+                if (node.left != null) queue.offer(node.left);
+                if (node.right != null) queue.offer(node.right);
+            }
+        }
+        return answer;
+    }
+}`
+    },
+    1161: {
+      js: `var maxLevelSum = function(root) {
+  const queue = [root];
+  let head = 0, level = 0, bestLevel = 1, bestSum = -Infinity;
+  while (head < queue.length) {
+    const end = queue.length;
+    let sum = 0;
+    level++;
+    while (head < end) {
+      const node = queue[head++];
+      sum += node.val;
+      if (node.left) queue.push(node.left);
+      if (node.right) queue.push(node.right);
+    }
+    if (sum > bestSum) { bestSum = sum; bestLevel = level; }
+  }
+  return bestLevel;
+};`,
+      java: `import java.util.*;
+class Solution {
+    public int maxLevelSum(TreeNode root) {
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+        int level = 0, bestLevel = 1, bestSum = Integer.MIN_VALUE;
+        while (!queue.isEmpty()) {
+            int size = queue.size(), sum = 0;
+            level++;
+            for (int i = 0; i < size; i++) {
+                TreeNode node = queue.poll();
+                sum += node.val;
+                if (node.left != null) queue.offer(node.left);
+                if (node.right != null) queue.offer(node.right);
+            }
+            if (sum > bestSum) { bestSum = sum; bestLevel = level; }
+        }
+        return bestLevel;
+    }
+}`
+    },
+    700: {
+      js: `var searchBST = function(root, val) {
+  while (root && root.val !== val) {
+    root = val < root.val ? root.left : root.right;
+  }
+  return root;
+};`,
+      java: `class Solution {
+    public TreeNode searchBST(TreeNode root, int val) {
+        while (root != null && root.val != val) {
+            root = val < root.val ? root.left : root.right;
+        }
+        return root;
+    }
+}`
+    },
+    450: {
+      js: `var deleteNode = function(root, key) {
+  if (!root) return null;
+  if (key < root.val) root.left = deleteNode(root.left, key);
+  else if (key > root.val) root.right = deleteNode(root.right, key);
+  else {
+    if (!root.left) return root.right;
+    if (!root.right) return root.left;
+    let successor = root.right;
+    while (successor.left) successor = successor.left;
+    root.val = successor.val;
+    root.right = deleteNode(root.right, successor.val);
+  }
+  return root;
+};`,
+      java: `class Solution {
+    public TreeNode deleteNode(TreeNode root, int key) {
+        if (root == null) return null;
+        if (key < root.val) root.left = deleteNode(root.left, key);
+        else if (key > root.val) root.right = deleteNode(root.right, key);
+        else {
+            if (root.left == null) return root.right;
+            if (root.right == null) return root.left;
+            TreeNode successor = root.right;
+            while (successor.left != null) successor = successor.left;
+            root.val = successor.val;
+            root.right = deleteNode(root.right, successor.val);
+        }
+        return root;
+    }
+}`
+    },
+    841: {
+      js: `var canVisitAllRooms = function(rooms) {
+  const seen = new Set([0]), stack = [0];
+  while (stack.length) {
+    const room = stack.pop();
+    for (const key of rooms[room]) {
+      if (!seen.has(key)) { seen.add(key); stack.push(key); }
+    }
+  }
+  return seen.size === rooms.length;
+};`,
+      java: `import java.util.*;
+class Solution {
+    public boolean canVisitAllRooms(List<List<Integer>> rooms) {
+        boolean[] seen = new boolean[rooms.size()];
+        Deque<Integer> stack = new ArrayDeque<>();
+        seen[0] = true; stack.push(0);
+        int visited = 1;
+        while (!stack.isEmpty()) {
+            int room = stack.pop();
+            for (int key : rooms.get(room)) {
+                if (!seen[key]) { seen[key] = true; visited++; stack.push(key); }
+            }
+        }
+        return visited == rooms.size();
+    }
+}`
+    },
+    547: {
+      js: `var findCircleNum = function(isConnected) {
+  const n = isConnected.length, seen = new Array(n).fill(false);
+  let provinces = 0;
+  for (let start = 0; start < n; start++) {
+    if (seen[start]) continue;
+    provinces++;
+    const stack = [start];
+    seen[start] = true;
+    while (stack.length) {
+      const city = stack.pop();
+      for (let next = 0; next < n; next++) {
+        if (isConnected[city][next] && !seen[next]) {
+          seen[next] = true; stack.push(next);
+        }
+      }
+    }
+  }
+  return provinces;
+};`,
+      java: `import java.util.*;
+class Solution {
+    public int findCircleNum(int[][] isConnected) {
+        int n = isConnected.length, provinces = 0;
+        boolean[] seen = new boolean[n];
+        for (int start = 0; start < n; start++) {
+            if (seen[start]) continue;
+            provinces++;
+            Deque<Integer> stack = new ArrayDeque<>();
+            stack.push(start); seen[start] = true;
+            while (!stack.isEmpty()) {
+                int city = stack.pop();
+                for (int next = 0; next < n; next++) {
+                    if (isConnected[city][next] == 1 && !seen[next]) {
+                        seen[next] = true; stack.push(next);
+                    }
+                }
+            }
+        }
+        return provinces;
+    }
+}`
+    },
+    1466: {
+      js: `var minReorder = function(n, connections) {
+  const graph = Array.from({length: n}, () => []);
+  for (const [from, to] of connections) {
+    graph[from].push([to, 1]);
+    graph[to].push([from, 0]);
+  }
+  let changes = 0;
+  const stack = [[0, -1]];
+  while (stack.length) {
+    const [city, parent] = stack.pop();
+    for (const [next, cost] of graph[city]) {
+      if (next === parent) continue;
+      changes += cost;
+      stack.push([next, city]);
+    }
+  }
+  return changes;
+};`,
+      java: `import java.util.*;
+class Solution {
+    public int minReorder(int n, int[][] connections) {
+        List<int[]>[] graph = new ArrayList[n];
+        for (int i = 0; i < n; i++) graph[i] = new ArrayList<>();
+        for (int[] edge : connections) {
+            graph[edge[0]].add(new int[]{edge[1], 1});
+            graph[edge[1]].add(new int[]{edge[0], 0});
+        }
+        int changes = 0;
+        Deque<int[]> stack = new ArrayDeque<>();
+        stack.push(new int[]{0, -1});
+        while (!stack.isEmpty()) {
+            int[] state = stack.pop();
+            for (int[] edge : graph[state[0]]) {
+                if (edge[0] == state[1]) continue;
+                changes += edge[1];
+                stack.push(new int[]{edge[0], state[0]});
+            }
+        }
+        return changes;
+    }
+}`
+    },
+    399: {
+      js: `var calcEquation = function(equations, values, queries) {
+  const graph = new Map();
+  const add = (from, to, weight) => {
+    if (!graph.has(from)) graph.set(from, []);
+    graph.get(from).push([to, weight]);
+  };
+  equations.forEach(([a, b], i) => {
+    add(a, b, values[i]);
+    add(b, a, 1 / values[i]);
+  });
+  const find = (from, to, product, seen) => {
+    if (from === to) return product;
+    seen.add(from);
+    for (const [next, weight] of graph.get(from) || []) {
+      if (!seen.has(next)) {
+        const result = find(next, to, product * weight, seen);
+        if (result !== -1) return result;
+      }
+    }
+    return -1;
+  };
+  return queries.map(([a, b]) =>
+    !graph.has(a) || !graph.has(b) ? -1 : find(a, b, 1, new Set()));
+};`,
+      java: `import java.util.*;
+class Solution {
+    private static class Edge {
+        String to; double weight;
+        Edge(String to, double weight) { this.to = to; this.weight = weight; }
+    }
+    public double[] calcEquation(List<List<String>> equations, double[] values,
+                                 List<List<String>> queries) {
+        Map<String, List<Edge>> graph = new HashMap<>();
+        for (int i = 0; i < equations.size(); i++) {
+            String a = equations.get(i).get(0), b = equations.get(i).get(1);
+            double value = values[i];
+            graph.computeIfAbsent(a, key -> new ArrayList<>()).add(new Edge(b, value));
+            graph.computeIfAbsent(b, key -> new ArrayList<>()).add(new Edge(a, 1.0 / value));
+        }
+        double[] answer = new double[queries.size()];
+        for (int i = 0; i < queries.size(); i++) {
+            String a = queries.get(i).get(0), b = queries.get(i).get(1);
+            if (!graph.containsKey(a) || !graph.containsKey(b)) answer[i] = -1.0;
+            else answer[i] = search(a, b, 1.0, graph, new HashSet<>());
+        }
+        return answer;
+    }
+    private double search(String current, String target, double product,
+                          Map<String, List<Edge>> graph, Set<String> seen) {
+        if (current.equals(target)) return product;
+        seen.add(current);
+        for (Edge edge : graph.get(current)) {
+            if (!seen.contains(edge.to)) {
+                double result = search(edge.to, target, product * edge.weight, graph, seen);
+                if (result != -1.0) return result;
+            }
+        }
+        return -1.0;
+    }
+}`
+    },
+    1926: {
+      js: `var nearestExit = function(maze, entrance) {
+  const rows = maze.length, cols = maze[0].length;
+  const queue = [[entrance[0], entrance[1], 0]];
+  maze[entrance[0]][entrance[1]] = "+";
+  let head = 0;
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+  while (head < queue.length) {
+    const [r, c, distance] = queue[head++];
+    if (distance > 0 && (r === 0 || c === 0 || r === rows - 1 || c === cols - 1)) return distance;
+    for (const [dr, dc] of dirs) {
+      const nr = r + dr, nc = c + dc;
+      if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && maze[nr][nc] === ".") {
+        maze[nr][nc] = "+";
+        queue.push([nr, nc, distance + 1]);
+      }
+    }
+  }
+  return -1;
+};`,
+      java: `import java.util.*;
+class Solution {
+    public int nearestExit(char[][] maze, int[] entrance) {
+        int rows = maze.length, cols = maze[0].length;
+        Queue<int[]> queue = new ArrayDeque<>();
+        queue.offer(new int[]{entrance[0], entrance[1], 0});
+        maze[entrance[0]][entrance[1]] = '+';
+        int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
+        while (!queue.isEmpty()) {
+            int[] cell = queue.poll();
+            int r = cell[0], c = cell[1], distance = cell[2];
+            if (distance > 0 && (r == 0 || c == 0 || r == rows - 1 || c == cols - 1))
+                return distance;
+            for (int[] dir : dirs) {
+                int nr = r + dir[0], nc = c + dir[1];
+                if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && maze[nr][nc] == '.') {
+                    maze[nr][nc] = '+';
+                    queue.offer(new int[]{nr, nc, distance + 1});
+                }
+            }
+        }
+        return -1;
+    }
+}`
+    },
+    994: {
+      js: `var orangesRotting = function(grid) {
+  const rows = grid.length, cols = grid[0].length, queue = [];
+  let fresh = 0, head = 0, minutes = 0;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    if (grid[r][c] === 2) queue.push([r,c]);
+    else if (grid[r][c] === 1) fresh++;
+  }
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+  while (head < queue.length && fresh > 0) {
+    const end = queue.length;
+    while (head < end) {
+      const [r,c] = queue[head++];
+      for (const [dr,dc] of dirs) {
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc] === 1) {
+          grid[nr][nc] = 2; fresh--; queue.push([nr,nc]);
+        }
+      }
+    }
+    minutes++;
+  }
+  return fresh === 0 ? minutes : -1;
+};`,
+      java: `import java.util.*;
+class Solution {
+    public int orangesRotting(int[][] grid) {
+        int rows = grid.length, cols = grid[0].length, fresh = 0, minutes = 0;
+        Queue<int[]> queue = new ArrayDeque<>();
+        for (int r = 0; r < rows; r++) for (int c = 0; c < cols; c++) {
+            if (grid[r][c] == 2) queue.offer(new int[]{r,c});
+            else if (grid[r][c] == 1) fresh++;
+        }
+        int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
+        while (!queue.isEmpty() && fresh > 0) {
+            int size = queue.size();
+            for (int i = 0; i < size; i++) {
+                int[] cell = queue.poll();
+                for (int[] dir : dirs) {
+                    int nr = cell[0] + dir[0], nc = cell[1] + dir[1];
+                    if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc] == 1) {
+                        grid[nr][nc] = 2; fresh--; queue.offer(new int[]{nr,nc});
+                    }
+                }
+            }
+            minutes++;
+        }
+        return fresh == 0 ? minutes : -1;
+    }
+}`
+    }
+  });
+
+  Object.assign(solutions, {
+    215: {
+      js: `var findKthLargest = function(nums, k) {
+  const target = nums.length - k;
+  let left = 0, right = nums.length - 1;
+  while (left <= right) {
+    const pivot = nums[left + Math.floor(Math.random() * (right - left + 1))];
+    let low = left, current = left, high = right;
+    while (current <= high) {
+      if (nums[current] < pivot) {
+        const temp = nums[low]; nums[low] = nums[current]; nums[current] = temp;
+        low++; current++;
+      } else if (nums[current] > pivot) {
+        const temp = nums[current]; nums[current] = nums[high]; nums[high] = temp;
+        high--;
+      } else current++;
+    }
+    if (target < low) right = low - 1;
+    else if (target > high) left = high + 1;
+    else return nums[target];
+  }
+};`,
+      java: `import java.util.*;
+class Solution {
+    public int findKthLargest(int[] nums, int k) {
+        int target = nums.length - k, left = 0, right = nums.length - 1;
+        Random random = new Random();
+        while (left <= right) {
+            int pivot = nums[left + random.nextInt(right - left + 1)];
+            int low = left, current = left, high = right;
+            while (current <= high) {
+                if (nums[current] < pivot) {
+                    int temp = nums[low]; nums[low++] = nums[current]; nums[current++] = temp;
+                } else if (nums[current] > pivot) {
+                    int temp = nums[current]; nums[current] = nums[high]; nums[high--] = temp;
+                } else current++;
+            }
+            if (target < low) right = low - 1;
+            else if (target > high) left = high + 1;
+            else return nums[target];
+        }
+        return -1;
+    }
+}`
+    },
+    2336: {
+      js: `var SmallestInfiniteSet = function() {
+  this.next = 1;
+  this.heap = [];
+  this.restored = new Set();
+};
+SmallestInfiniteSet.prototype.popSmallest = function() {
+  if (!this.heap.length) return this.next++;
+  const smallest = this.heap[0], last = this.heap.pop();
+  this.restored.delete(smallest);
+  if (this.heap.length) {
+    this.heap[0] = last;
+    let i = 0;
+    while (true) {
+      let child = i * 2 + 1;
+      if (child >= this.heap.length) break;
+      if (child + 1 < this.heap.length && this.heap[child + 1] < this.heap[child]) child++;
+      if (this.heap[i] <= this.heap[child]) break;
+      [this.heap[i], this.heap[child]] = [this.heap[child], this.heap[i]];
+      i = child;
+    }
+  }
+  return smallest;
+};
+SmallestInfiniteSet.prototype.addBack = function(num) {
+  if (num >= this.next || this.restored.has(num)) return;
+  this.restored.add(num);
+  this.heap.push(num);
+  let i = this.heap.length - 1;
+  while (i > 0) {
+    const parent = Math.floor((i - 1) / 2);
+    if (this.heap[parent] <= this.heap[i]) break;
+    [this.heap[parent], this.heap[i]] = [this.heap[i], this.heap[parent]];
+    i = parent;
+  }
+};`,
+      java: `import java.util.*;
+class SmallestInfiniteSet {
+    private int next = 1;
+    private final PriorityQueue<Integer> restored = new PriorityQueue<>();
+    private final Set<Integer> present = new HashSet<>();
+    public int popSmallest() {
+        if (restored.isEmpty()) return next++;
+        int value = restored.poll();
+        present.remove(value);
+        return value;
+    }
+    public void addBack(int num) {
+        if (num < next && present.add(num)) restored.offer(num);
+    }
+}`
+    },
+    2542: {
+      js: `var maxScore = function(nums1, nums2, k) {
+  const pairs = nums1.map((value, i) => [nums2[i], value]).sort((a,b) => b[0] - a[0]);
+  const heap = [];
+  const push = value => {
+    heap.push(value);
+    let i = heap.length - 1;
+    while (i > 0) {
+      const p = Math.floor((i - 1) / 2);
+      if (heap[p] <= heap[i]) break;
+      [heap[p], heap[i]] = [heap[i], heap[p]]; i = p;
+    }
+  };
+  const pop = () => {
+    const min = heap[0], last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      let i = 0;
+      while (true) {
+        let c = i * 2 + 1;
+        if (c >= heap.length) break;
+        if (c + 1 < heap.length && heap[c + 1] < heap[c]) c++;
+        if (heap[i] <= heap[c]) break;
+        [heap[i], heap[c]] = [heap[c], heap[i]]; i = c;
+      }
+    }
+    return min;
+  };
+  let sum = 0, best = 0;
+  for (const [minimum, value] of pairs) {
+    push(value); sum += value;
+    if (heap.length > k) sum -= pop();
+    if (heap.length === k) best = Math.max(best, sum * minimum);
+  }
+  return best;
+};`,
+      java: `import java.util.*;
+class Solution {
+    public long maxScore(int[] nums1, int[] nums2, int k) {
+        int n = nums1.length;
+        int[][] pairs = new int[n][2];
+        for (int i = 0; i < n; i++) { pairs[i][0] = nums2[i]; pairs[i][1] = nums1[i]; }
+        Arrays.sort(pairs, (a, b) -> Integer.compare(b[0], a[0]));
+        PriorityQueue<Integer> minHeap = new PriorityQueue<>();
+        long sum = 0, best = 0;
+        for (int[] pair : pairs) {
+            minHeap.offer(pair[1]); sum += pair[1];
+            if (minHeap.size() > k) sum -= minHeap.poll();
+            if (minHeap.size() == k) best = Math.max(best, sum * pair[0]);
+        }
+        return best;
+    }
+}`
+    },
+    2462: {
+      js: `var totalCost = function(costs, k, candidates) {
+  const leftHeap = [], rightHeap = [], n = costs.length;
+  const less = (a,b) => a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
+  const push = (heap, item) => {
+    heap.push(item);
+    let i = heap.length - 1;
+    while (i > 0) {
+      const p = Math.floor((i - 1) / 2);
+      if (!less(heap[i], heap[p])) break;
+      [heap[i], heap[p]] = [heap[p], heap[i]]; i = p;
+    }
+  };
+  const pop = heap => {
+    const item = heap[0], last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      let i = 0;
+      while (true) {
+        let c = i * 2 + 1;
+        if (c >= heap.length) break;
+        if (c + 1 < heap.length && less(heap[c + 1], heap[c])) c++;
+        if (!less(heap[c], heap[i])) break;
+        [heap[i], heap[c]] = [heap[c], heap[i]]; i = c;
+      }
+    }
+    return item;
+  };
+  let left = 0, right = n - 1;
+  for (let i = 0; i < candidates && left <= right; i++) push(leftHeap, [costs[left], left++]);
+  for (let i = 0; i < candidates && left <= right; i++) push(rightHeap, [costs[right], right--]);
+  let total = 0;
+  while (k-- > 0) {
+    if (!rightHeap.length || (leftHeap.length && less(leftHeap[0], rightHeap[0]))) {
+      const [cost] = pop(leftHeap); total += cost;
+      if (left <= right) push(leftHeap, [costs[left], left++]);
+    } else {
+      const [cost] = pop(rightHeap); total += cost;
+      if (left <= right) push(rightHeap, [costs[right], right--]);
+    }
+  }
+  return total;
+};`,
+      java: `import java.util.*;
+class Solution {
+    public long totalCost(int[] costs, int k, int candidates) {
+        Comparator<int[]> order = (a, b) -> a[0] != b[0]
+            ? Integer.compare(a[0], b[0]) : Integer.compare(a[1], b[1]);
+        PriorityQueue<int[]> leftHeap = new PriorityQueue<>(order);
+        PriorityQueue<int[]> rightHeap = new PriorityQueue<>(order);
+        int left = 0, right = costs.length - 1;
+        for (int i = 0; i < candidates && left <= right; i++)
+            leftHeap.offer(new int[]{costs[left], left++});
+        for (int i = 0; i < candidates && left <= right; i++)
+            rightHeap.offer(new int[]{costs[right], right--});
+        long total = 0;
+        for (int hired = 0; hired < k; hired++) {
+            if (rightHeap.isEmpty() || (!leftHeap.isEmpty() &&
+                order.compare(leftHeap.peek(), rightHeap.peek()) <= 0)) {
+                total += leftHeap.poll()[0];
+                if (left <= right) leftHeap.offer(new int[]{costs[left], left++});
+            } else {
+                total += rightHeap.poll()[0];
+                if (left <= right) rightHeap.offer(new int[]{costs[right], right--});
+            }
+        }
+        return total;
+    }
+}`
+    },
+    374: {
+      js: `var guessNumber = function(n) {
+  let low = 1, high = n;
+  while (low <= high) {
+    const mid = Math.floor(low + (high - low) / 2);
+    const result = guess(mid);
+    if (result === 0) return mid;
+    if (result < 0) high = mid - 1;
+    else low = mid + 1;
+  }
+};`,
+      java: `// LeetCode provides guess(int num) through GuessGame.
+public class Solution extends GuessGame {
+    public int guessNumber(int n) {
+        int low = 1, high = n;
+        while (low <= high) {
+            int mid = low + (high - low) / 2;
+            int result = guess(mid);
+            if (result == 0) return mid;
+            if (result < 0) high = mid - 1;
+            else low = mid + 1;
+        }
+        return -1;
+    }
+}`
+    },
+    2300: {
+      js: `var successfulPairs = function(spells, potions, success) {
+  potions.sort((a, b) => a - b);
+  const answer = [];
+  for (const spell of spells) {
+    let low = 0, high = potions.length;
+    while (low < high) {
+      const mid = low + Math.floor((high - low) / 2);
+      if (spell * potions[mid] >= success) high = mid;
+      else low = mid + 1;
+    }
+    answer.push(potions.length - low);
+  }
+  return answer;
+};`,
+      java: `import java.util.*;
+class Solution {
+    public int[] successfulPairs(int[] spells, int[] potions, long success) {
+        Arrays.sort(potions);
+        int[] answer = new int[spells.length];
+        for (int i = 0; i < spells.length; i++) {
+            int low = 0, high = potions.length;
+            while (low < high) {
+                int mid = low + (high - low) / 2;
+                if ((long) spells[i] * potions[mid] >= success) high = mid;
+                else low = mid + 1;
+            }
+            answer[i] = potions.length - low;
+        }
+        return answer;
+    }
+}`
+    },
+    162: {
+      js: `var findPeakElement = function(nums) {
+  let left = 0, right = nums.length - 1;
+  while (left < right) {
+    const mid = left + Math.floor((right - left) / 2);
+    if (nums[mid] > nums[mid + 1]) right = mid;
+    else left = mid + 1;
+  }
+  return left;
+};`,
+      java: `class Solution {
+    public int findPeakElement(int[] nums) {
+        int left = 0, right = nums.length - 1;
+        while (left < right) {
+            int mid = left + (right - left) / 2;
+            if (nums[mid] > nums[mid + 1]) right = mid;
+            else left = mid + 1;
+        }
+        return left;
+    }
+}`
+    },
+    875: {
+      js: `var minEatingSpeed = function(piles, h) {
+  let low = 1, high = Math.max(...piles);
+  while (low < high) {
+    const speed = low + Math.floor((high - low) / 2);
+    let hours = 0;
+    for (const pile of piles) hours += Math.ceil(pile / speed);
+    if (hours <= h) high = speed;
+    else low = speed + 1;
+  }
+  return low;
+};`,
+      java: `class Solution {
+    public int minEatingSpeed(int[] piles, int h) {
+        int low = 1, high = 0;
+        for (int pile : piles) high = Math.max(high, pile);
+        while (low < high) {
+            int speed = low + (high - low) / 2;
+            long hours = 0;
+            for (int pile : piles) hours += (pile + (long) speed - 1) / speed;
+            if (hours <= h) high = speed;
+            else low = speed + 1;
+        }
+        return low;
+    }
+}`
+    },
+    17: {
+      js: `var letterCombinations = function(digits) {
+  if (!digits.length) return [];
+  const letters = ["","","abc","def","ghi","jkl","mno","pqrs","tuv","wxyz"];
+  const answer = [], path = [];
+  const backtrack = index => {
+    if (index === digits.length) { answer.push(path.join("")); return; }
+    for (const ch of letters[Number(digits[index])]) {
+      path.push(ch); backtrack(index + 1); path.pop();
+    }
+  };
+  backtrack(0);
+  return answer;
+};`,
+      java: `import java.util.*;
+class Solution {
+    private static final String[] LETTERS = {"", "", "abc", "def", "ghi",
+        "jkl", "mno", "pqrs", "tuv", "wxyz"};
+    public List<String> letterCombinations(String digits) {
+        List<String> answer = new ArrayList<>();
+        if (!digits.isEmpty()) build(digits, 0, new StringBuilder(), answer);
+        return answer;
+    }
+    private void build(String digits, int index, StringBuilder path, List<String> answer) {
+        if (index == digits.length()) { answer.add(path.toString()); return; }
+        for (char ch : LETTERS[digits.charAt(index) - '0'].toCharArray()) {
+            path.append(ch); build(digits, index + 1, path, answer); path.deleteCharAt(path.length() - 1);
+        }
+    }
+}`
+    },
+    216: {
+      js: `var combinationSum3 = function(k, n) {
+  const answer = [], path = [];
+  const backtrack = (start, remaining) => {
+    if (path.length === k) {
+      if (remaining === 0) answer.push([...path]);
+      return;
+    }
+    for (let value = start; value <= 9; value++) {
+      if (value > remaining) break;
+      path.push(value);
+      backtrack(value + 1, remaining - value);
+      path.pop();
+    }
+  };
+  backtrack(1, n);
+  return answer;
+};`,
+      java: `import java.util.*;
+class Solution {
+    public List<List<Integer>> combinationSum3(int k, int n) {
+        List<List<Integer>> answer = new ArrayList<>();
+        build(1, k, n, new ArrayList<>(), answer);
+        return answer;
+    }
+    private void build(int start, int k, int remaining, List<Integer> path,
+                       List<List<Integer>> answer) {
+        if (path.size() == k) {
+            if (remaining == 0) answer.add(new ArrayList<>(path));
+            return;
+        }
+        for (int value = start; value <= 9 && value <= remaining; value++) {
+            path.add(value);
+            build(value + 1, k, remaining - value, path, answer);
+            path.remove(path.size() - 1);
+        }
+    }
+}`
+    }
+  });
+
+  Object.assign(solutions, {
+    1137: {
+      js: `var tribonacci = function(n) {
+  if (n === 0) return 0;
+  if (n < 3) return 1;
+  let a = 0, b = 1, c = 1;
+  for (let i = 3; i <= n; i++) [a, b, c] = [b, c, a + b + c];
+  return c;
+};`,
+      java: `class Solution {
+    public int tribonacci(int n) {
+        if (n == 0) return 0;
+        if (n < 3) return 1;
+        int a = 0, b = 1, c = 1;
+        for (int i = 3; i <= n; i++) {
+            int next = a + b + c;
+            a = b; b = c; c = next;
+        }
+        return c;
+    }
+}`
+    },
+    746: {
+      js: `var minCostClimbingStairs = function(cost) {
+  let twoBack = 0, oneBack = 0;
+  for (let step = 2; step <= cost.length; step++) {
+    const current = Math.min(oneBack + cost[step - 1], twoBack + cost[step - 2]);
+    twoBack = oneBack;
+    oneBack = current;
+  }
+  return oneBack;
+};`,
+      java: `class Solution {
+    public int minCostClimbingStairs(int[] cost) {
+        int twoBack = 0, oneBack = 0;
+        for (int step = 2; step <= cost.length; step++) {
+            int current = Math.min(oneBack + cost[step - 1], twoBack + cost[step - 2]);
+            twoBack = oneBack;
+            oneBack = current;
+        }
+        return oneBack;
+    }
+}`
+    },
+    198: {
+      js: `var rob = function(nums) {
+  let twoBack = 0, oneBack = 0;
+  for (const money of nums) {
+    const current = Math.max(oneBack, twoBack + money);
+    twoBack = oneBack;
+    oneBack = current;
+  }
+  return oneBack;
+};`,
+      java: `class Solution {
+    public int rob(int[] nums) {
+        int twoBack = 0, oneBack = 0;
+        for (int money : nums) {
+            int current = Math.max(oneBack, twoBack + money);
+            twoBack = oneBack;
+            oneBack = current;
+        }
+        return oneBack;
+    }
+}`
+    },
+    790: {
+      js: `var numTilings = function(n) {
+  const mod = 1000000007;
+  if (n < 3) return n;
+  let a = 1, b = 1, c = 2;
+  for (let i = 3; i <= n; i++) {
+    const next = (2 * c + a) % mod;
+    a = b; b = c; c = next;
+  }
+  return c;
+};`,
+      java: `class Solution {
+    public int numTilings(int n) {
+        int mod = 1_000_000_007;
+        if (n < 3) return n;
+        long a = 1, b = 1, c = 2;
+        for (int i = 3; i <= n; i++) {
+            long next = (2 * c + a) % mod;
+            a = b; b = c; c = next;
+        }
+        return (int) c;
+    }
+}`
+    },
+    62: {
+      js: `var uniquePaths = function(m, n) {
+  const dp = new Array(n).fill(1);
+  for (let row = 1; row < m; row++) {
+    for (let col = 1; col < n; col++) dp[col] += dp[col - 1];
+  }
+  return dp[n - 1];
+};`,
+      java: `import java.util.Arrays;
+class Solution {
+    public int uniquePaths(int m, int n) {
+        int[] dp = new int[n];
+        Arrays.fill(dp, 1);
+        for (int row = 1; row < m; row++)
+            for (int col = 1; col < n; col++) dp[col] += dp[col - 1];
+        return dp[n - 1];
+    }
+}`
+    },
+    1143: {
+      js: `var longestCommonSubsequence = function(text1, text2) {
+  let a = text1, b = text2;
+  if (b.length > a.length) [a, b] = [b, a];
+  const dp = new Array(b.length + 1).fill(0);
+  for (let i = 1; i <= a.length; i++) {
+    let diagonal = 0;
+    for (let j = 1; j <= b.length; j++) {
+      const old = dp[j];
+      dp[j] = a[i - 1] === b[j - 1] ? diagonal + 1 : Math.max(dp[j], dp[j - 1]);
+      diagonal = old;
+    }
+  }
+  return dp[b.length];
+};`,
+      java: `class Solution {
+    public int longestCommonSubsequence(String text1, String text2) {
+        String a = text1, b = text2;
+        if (b.length() > a.length()) { a = text2; b = text1; }
+        int[] dp = new int[b.length() + 1];
+        for (int i = 1; i <= a.length(); i++) {
+            int diagonal = 0;
+            for (int j = 1; j <= b.length(); j++) {
+                int old = dp[j];
+                dp[j] = a.charAt(i - 1) == b.charAt(j - 1)
+                    ? diagonal + 1 : Math.max(dp[j], dp[j - 1]);
+                diagonal = old;
+            }
+        }
+        return dp[b.length()];
+    }
+}`
+    },
+    714: {
+      js: `var maxProfit = function(prices, fee) {
+  let cash = 0, hold = -prices[0];
+  for (let i = 1; i < prices.length; i++) {
+    const previousCash = cash;
+    cash = Math.max(cash, hold + prices[i] - fee);
+    hold = Math.max(hold, previousCash - prices[i]);
+  }
+  return cash;
+};`,
+      java: `class Solution {
+    public int maxProfit(int[] prices, int fee) {
+        int cash = 0, hold = -prices[0];
+        for (int i = 1; i < prices.length; i++) {
+            int previousCash = cash;
+            cash = Math.max(cash, hold + prices[i] - fee);
+            hold = Math.max(hold, previousCash - prices[i]);
+        }
+        return cash;
+    }
+}`
+    },
+    72: {
+      js: `var minDistance = function(word1, word2) {
+  let a = word1, b = word2;
+  if (b.length > a.length) [a, b] = [b, a];
+  let dp = Array.from({length: b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let diagonal = dp[0];
+    dp[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const old = dp[j];
+      dp[j] = a[i - 1] === b[j - 1]
+        ? diagonal
+        : 1 + Math.min(diagonal, dp[j], dp[j - 1]);
+      diagonal = old;
+    }
+  }
+  return dp[b.length];
+};`,
+      java: `class Solution {
+    public int minDistance(String word1, String word2) {
+        String a = word1, b = word2;
+        if (b.length() > a.length()) { a = word2; b = word1; }
+        int[] dp = new int[b.length() + 1];
+        for (int j = 0; j <= b.length(); j++) dp[j] = j;
+        for (int i = 1; i <= a.length(); i++) {
+            int diagonal = dp[0];
+            dp[0] = i;
+            for (int j = 1; j <= b.length(); j++) {
+                int old = dp[j];
+                dp[j] = a.charAt(i - 1) == b.charAt(j - 1)
+                    ? diagonal : 1 + Math.min(diagonal, Math.min(dp[j], dp[j - 1]));
+                diagonal = old;
+            }
+        }
+        return dp[b.length()];
+    }
+}`
+    },
+    338: {
+      js: `var countBits = function(n) {
+  const bits = new Array(n + 1).fill(0);
+  for (let i = 1; i <= n; i++) bits[i] = bits[i >> 1] + (i & 1);
+  return bits;
+};`,
+      java: `class Solution {
+    public int[] countBits(int n) {
+        int[] bits = new int[n + 1];
+        for (int i = 1; i <= n; i++) bits[i] = bits[i >> 1] + (i & 1);
+        return bits;
+    }
+}`
+    },
+    136: {
+      js: `var singleNumber = function(nums) {
+  let result = 0;
+  for (const value of nums) result ^= value;
+  return result;
+};`,
+      java: `class Solution {
+    public int singleNumber(int[] nums) {
+        int result = 0;
+        for (int value : nums) result ^= value;
+        return result;
+    }
+}`
+    },
+    1318: {
+      js: `var minFlips = function(a, b, c) {
+  let flips = 0;
+  while (a || b || c) {
+    const bitA = a & 1, bitB = b & 1, bitC = c & 1;
+    if (bitC === 1) {
+      if (bitA === 0 && bitB === 0) flips++;
+    } else {
+      flips += bitA + bitB;
+    }
+    a >>>= 1; b >>>= 1; c >>>= 1;
+  }
+  return flips;
+};`,
+      java: `class Solution {
+    public int minFlips(int a, int b, int c) {
+        int flips = 0;
+        while (a != 0 || b != 0 || c != 0) {
+            int bitA = a & 1, bitB = b & 1, bitC = c & 1;
+            if (bitC == 1) {
+                if (bitA == 0 && bitB == 0) flips++;
+            } else flips += bitA + bitB;
+            a >>>= 1; b >>>= 1; c >>>= 1;
+        }
+        return flips;
+    }
+}`
+    },
+    208: {
+      js: `var Trie = function() {
+  this.root = { children: new Map(), isWord: false };
+};
+Trie.prototype.insert = function(word) {
+  let node = this.root;
+  for (const ch of word) {
+    if (!node.children.has(ch)) node.children.set(ch, { children: new Map(), isWord: false });
+    node = node.children.get(ch);
+  }
+  node.isWord = true;
+};
+Trie.prototype.search = function(word) {
+  let node = this.root;
+  for (const ch of word) {
+    if (!node.children.has(ch)) return false;
+    node = node.children.get(ch);
+  }
+  return node.isWord;
+};
+Trie.prototype.startsWith = function(prefix) {
+  let node = this.root;
+  for (const ch of prefix) {
+    if (!node.children.has(ch)) return false;
+    node = node.children.get(ch);
+  }
+  return true;
+};`,
+      java: `class Trie {
+    private static class Node {
+        Node[] children = new Node[26];
+        boolean isWord;
+    }
+    private final Node root = new Node();
+    public void insert(String word) {
+        Node node = root;
+        for (char ch : word.toCharArray()) {
+            int index = ch - 'a';
+            if (node.children[index] == null) node.children[index] = new Node();
+            node = node.children[index];
+        }
+        node.isWord = true;
+    }
+    public boolean search(String word) {
+        Node node = find(word);
+        return node != null && node.isWord;
+    }
+    public boolean startsWith(String prefix) {
+        return find(prefix) != null;
+    }
+    private Node find(String text) {
+        Node node = root;
+        for (char ch : text.toCharArray()) {
+            node = node.children[ch - 'a'];
+            if (node == null) return null;
+        }
+        return node;
+    }
+}`
+    },
+    1268: {
+      js: `var suggestedProducts = function(products, searchWord) {
+  products.sort();
+  const answer = [];
+  let prefix = "";
+  for (const ch of searchWord) {
+    prefix += ch;
+    let low = 0, high = products.length;
+    while (low < high) {
+      const mid = low + Math.floor((high - low) / 2);
+      if (products[mid] < prefix) low = mid + 1;
+      else high = mid;
+    }
+    const suggestions = [];
+    for (let i = low; i < products.length && suggestions.length < 3; i++) {
+      if (!products[i].startsWith(prefix)) break;
+      suggestions.push(products[i]);
+    }
+    answer.push(suggestions);
+  }
+  return answer;
+};`,
+      java: `import java.util.*;
+class Solution {
+    public List<List<String>> suggestedProducts(String[] products, String searchWord) {
+        Arrays.sort(products);
+        List<List<String>> answer = new ArrayList<>();
+        StringBuilder prefix = new StringBuilder();
+        for (char ch : searchWord.toCharArray()) {
+            prefix.append(ch);
+            String key = prefix.toString();
+            int low = 0, high = products.length;
+            while (low < high) {
+                int mid = low + (high - low) / 2;
+                if (products[mid].compareTo(key) < 0) low = mid + 1;
+                else high = mid;
+            }
+            List<String> suggestions = new ArrayList<>();
+            for (int i = low; i < products.length && suggestions.size() < 3; i++) {
+                if (!products[i].startsWith(key)) break;
+                suggestions.add(products[i]);
+            }
+            answer.add(suggestions);
+        }
+        return answer;
+    }
+}`
+    },
+    435: {
+      js: `var eraseOverlapIntervals = function(intervals) {
+  if (!intervals.length) return 0;
+  intervals.sort((a, b) => a[1] - b[1]);
+  let kept = 1, end = intervals[0][1];
+  for (let i = 1; i < intervals.length; i++) {
+    if (intervals[i][0] >= end) { kept++; end = intervals[i][1]; }
+  }
+  return intervals.length - kept;
+};`,
+      java: `import java.util.*;
+class Solution {
+    public int eraseOverlapIntervals(int[][] intervals) {
+        if (intervals.length == 0) return 0;
+        Arrays.sort(intervals, (a, b) -> Integer.compare(a[1], b[1]));
+        int kept = 1, end = intervals[0][1];
+        for (int i = 1; i < intervals.length; i++) {
+            if (intervals[i][0] >= end) { kept++; end = intervals[i][1]; }
+        }
+        return intervals.length - kept;
+    }
+}`
+    },
+    452: {
+      js: `var findMinArrowShots = function(points) {
+  if (!points.length) return 0;
+  points.sort((a, b) => a[1] - b[1]);
+  let arrows = 1, position = points[0][1];
+  for (let i = 1; i < points.length; i++) {
+    if (points[i][0] > position) { arrows++; position = points[i][1]; }
+  }
+  return arrows;
+};`,
+      java: `import java.util.*;
+class Solution {
+    public int findMinArrowShots(int[][] points) {
+        if (points.length == 0) return 0;
+        Arrays.sort(points, (a, b) -> Integer.compare(a[1], b[1]));
+        int arrows = 1, position = points[0][1];
+        for (int i = 1; i < points.length; i++) {
+            if (points[i][0] > position) { arrows++; position = points[i][1]; }
+        }
+        return arrows;
+    }
+}`
+    },
+    739: {
+      js: `var dailyTemperatures = function(temperatures) {
+  const answer = new Array(temperatures.length).fill(0), stack = [];
+  for (let i = 0; i < temperatures.length; i++) {
+    while (stack.length && temperatures[i] > temperatures[stack[stack.length - 1]]) {
+      const previous = stack.pop();
+      answer[previous] = i - previous;
+    }
+    stack.push(i);
+  }
+  return answer;
+};`,
+      java: `import java.util.*;
+class Solution {
+    public int[] dailyTemperatures(int[] temperatures) {
+        int[] answer = new int[temperatures.length];
+        Deque<Integer> stack = new ArrayDeque<>();
+        for (int i = 0; i < temperatures.length; i++) {
+            while (!stack.isEmpty() && temperatures[i] > temperatures[stack.peek()]) {
+                int previous = stack.pop();
+                answer[previous] = i - previous;
+            }
+            stack.push(i);
+        }
+        return answer;
+    }
+}`
+    },
+    901: {
+      js: `var StockSpanner = function() {
+  this.stack = [];
+};
+StockSpanner.prototype.next = function(price) {
+  let span = 1;
+  while (this.stack.length && this.stack[this.stack.length - 1][0] <= price) {
+    span += this.stack.pop()[1];
+  }
+  this.stack.push([price, span]);
+  return span;
+};`,
+      java: `import java.util.*;
+class StockSpanner {
+    private final Deque<int[]> stack = new ArrayDeque<>();
+    public int next(int price) {
+        int span = 1;
+        while (!stack.isEmpty() && stack.peek()[0] <= price) span += stack.pop()[1];
+        stack.push(new int[]{price, span});
+        return span;
+    }
+}`
+    }
+  });
+
+  const modal = document.querySelector("#solutionModal");
+  if (!modal) return;
+  const card = modal.querySelector(".modal-card");
+  const guides = {
+    1768: {
+      recognize: "Two sequences must be interleaved in order.",
+      rule: "At each index, append word1[i] if it exists, then word2[i] if it exists.",
+      cost: "Time O(m + n); extra space O(m + n).",
+      steps: ["Create an empty result.", "Walk to the longer word's length.", "Append each word's character when that index exists.", "Return the joined result."]
+    },
+    1071: {
+      recognize: "Both strings may be repetitions of one shared base string.",
+      rule: "Check str1 + str2 equals str2 + str1; the base length is gcd of lengths.",
+      cost: "Time O(m + n); extra space O(m + n) for concatenation.",
+      steps: ["Check whether the strings are compatible by comparing both concatenation orders.", "If they differ, return an empty string.", "Compute gcd of the two lengths.", "Return that many characters from either string."]
+    },
+    1431: {
+      recognize: "Each item is checked independently against one fixed target.",
+      rule: "Find the maximum once, then test candies[i] + extraCandies >= maximum.",
+      cost: "Time O(n); extra space O(n) for the returned booleans.",
+      steps: ["Find the largest current candy count.", "For each child, add the extra candies.", "Compare the new count with the maximum.", "Return the boolean results in input order."]
+    },
+    605: {
+      recognize: "A local choice is safe when this plot and both neighbors are empty.",
+      rule: "Treat out-of-bounds neighbors as empty; plant greedily and count down n.",
+      cost: "Time O(n); extra space O(1).",
+      steps: ["Scan each plot from left to right.", "Skip occupied plots.", "Check that the left and right neighbors are empty or outside the bed.", "Plant, decrement n, and finish early once n reaches zero."]
+    },
+    345: {
+      recognize: "Reverse only selected characters while leaving all other positions in place.",
+      rule: "Move two pointers inward until both point at vowels, then swap.",
+      cost: "Time O(n); extra space O(n) for the mutable character array.",
+      steps: ["Convert the string to a mutable character array.", "Move the left pointer to the next vowel.", "Move the right pointer to the previous vowel.", "Swap, move both inward, and return the rebuilt string."]
+    },
+    151: {
+      recognize: "Reverse word order and normalize any repeated spaces.",
+      rule: "Split on whitespace, reverse the words, and join with one space.",
+      cost: "Time O(n); extra space O(n).",
+      steps: ["Trim leading and trailing spaces.", "Split into words using one-or-more whitespace.", "Reverse the word sequence.", "Join with a single space."]
+    },
+    238: {
+      recognize: "Each output needs all values except its own; division is not allowed.",
+      rule: "Store the prefix product, then multiply by a running suffix product.",
+      cost: "Time O(n); extra space O(1) beyond the required output array.",
+      steps: ["Create the answer array.", "Scan left to right, storing the product before each index.", "Scan right to left, multiplying by the product after each index.", "Return the answer without using division."]
+    },
+    334: {
+      recognize: "Determine whether three values exist in increasing index and value order.",
+      rule: "Track the smallest first value and smallest second value; a larger third completes it.",
+      cost: "Time O(n); extra space O(1).",
+      steps: ["Initialize first and second thresholds to infinity.", "For each number, lower first if possible.", "Otherwise lower second if possible.", "If neither threshold can be lowered, an increasing triplet exists."]
+    },
+    443: {
+      recognize: "Compress consecutive runs in place and return the new length.",
+      rule: "Use a read pointer for runs and a write pointer for compressed output.",
+      cost: "Time O(n); extra space O(1) beyond count digits.",
+      steps: ["Start read and write pointers at zero.", "Find the end of the current same-character run.", "Write the character, then the run length digits if it exceeds one.", "Continue at the next run and return the write pointer."]
+    }
+  };
+  const beginnerGuides = {
+    1768: {
+      why: "This trains you to combine two ordered lists without losing the order inside either one. The same idea appears when merging timelines, alternating turns, or combining two streams of data.",
+      analogy: "Imagine dealing one card from your left hand, then one from your right hand. If one hand runs out, keep dealing from the other.",
+      walkthrough: "Take 'abc' and 'pqr': choose a, then p; choose b, then q; choose c, then r. The result is 'apbqcr'.",
+      extraInput: "word1 = 'ab', word2 = 'pqrs'",
+      extraOutput: "'apbqrs'",
+      extraWalkthrough: "Alternate a, p, b, q. word1 is finished, so append the remaining 'rs'."
+    },
+    1071: {
+      why: "This teaches how a repeated pattern can be the common building block of two strings. It is useful for detecting periodic strings and reasoning about common divisors.",
+      analogy: "Two patterned ribbons share a base pattern only if laying them end-to-end looks the same whichever ribbon comes first.",
+      walkthrough: "'ABCABC' and 'ABC' are both made from repeating 'ABC'; the longest shared repeating block is 'ABC'.",
+      extraInput: "str1 = 'ABABAB', str2 = 'ABAB'",
+      extraOutput: "'AB'",
+      extraWalkthrough: "Both strings can be built by repeating 'AB'. Their lengths are 6 and 4, whose gcd is 2."
+    },
+    1431: {
+      why: "This practices comparing every item against one shared target. That pattern is useful for threshold checks, eligibility lists, and ranking questions.",
+      analogy: "Ask each child the same question: 'After receiving these extra candies, do you tie or beat today's leader?'",
+      walkthrough: "For [2,3,5,1,3] with 3 extra, the maximum is 5. The first child reaches 5, so the first answer is true.",
+      extraInput: "candies = [4,2,1,1,2], extraCandies = 1",
+      extraOutput: "[true,false,false,false,false]",
+      extraWalkthrough: "The current maximum is 4. Only the child with 4 reaches or exceeds 4 after adding one."
+    },
+    605: {
+      why: "This is a safe-choice problem: make a placement only when it cannot break the neighbor rule. Greedy choices help when each valid local choice is immediately safe.",
+      analogy: "Place people in seats with one empty seat between neighbors; choose the first seat that has enough space around it.",
+      walkthrough: "In [1,0,0,0,1], the middle plot has empty neighbors, so planting there is safe and one flower fits.",
+      extraInput: "flowerbed = [1,0,0,0,0,1], n = 1",
+      extraOutput: "true",
+      extraWalkthrough: "Plot 2 (zero-based) has empty neighbors, so plant there and the requested count reaches zero."
+    },
+    345: {
+      why: "This separates positions that matter (vowels) from positions that must stay fixed (consonants). The same two-pointer technique is useful whenever only selected characters should be rearranged.",
+      analogy: "Keep every consonant's seat reserved; only the vowels trade seats, starting from the two ends.",
+      walkthrough: "In 'hello', the vowels are e and o. Swap them while h, l, and l stay in place to get 'holle'.",
+      extraInput: "s = 'leetcode'",
+      extraOutput: "'leotcede'",
+      extraWalkthrough: "The vowels are e, e, o, e. Swap from the ends inward; the middle e and o change places."
+    },
+    151: {
+      why: "This combines tokenizing text with cleaning inconsistent spacing. It is useful for normalizing user-entered text before processing or display.",
+      analogy: "Treat each word as a separate card: ignore the gaps, turn the stack around, then put exactly one space between cards.",
+      walkthrough: "'the sky is blue' becomes the word list [the, sky, is, blue]. Reverse it and join: 'blue is sky the'.",
+      extraInput: "s = 'a good   example'",
+      extraOutput: "'example good a'",
+      extraWalkthrough: "Repeated spaces do not create extra words; reverse [a, good, example] and join with single spaces."
+    },
+    238: {
+      why: "This teaches how to combine information from both sides of each position. It is useful when division is forbidden or zero values make division unsafe.",
+      analogy: "For each seat, multiply everyone sitting to its left by everyone sitting to its right, leaving out the person in that seat.",
+      walkthrough: "For [1,2,3,4], the answer for index 1 is left product 1 times right product 12, giving 12.",
+      extraInput: "nums = [-1,1,0,-3,3]",
+      extraOutput: "[0,0,9,0,0]",
+      extraWalkthrough: "Because there is one zero, products for every other index include that zero. The zero's answer is (-1) × 1 × (-3) × 3 = 9."
+    },
+    334: {
+      why: "This practices remembering the best small candidates seen so far instead of storing every possible pair. It is useful for subsequence and ordered-pattern detection.",
+      analogy: "Keep the cheapest first ticket and cheapest second ticket; if a later price is above both, you found an increasing trio.",
+      walkthrough: "For [2,1,5,0,4,6], 0 becomes the best first value, 4 becomes the second, and 6 is larger than both: true.",
+      extraInput: "nums = [5,4,3,2,1]",
+      extraOutput: "false",
+      extraWalkthrough: "The values only decrease, so no earlier-small, middle, later-large trio can exist."
+    },
+    443: {
+      why: "This teaches in-place compression: store a shorter representation in the same array instead of creating another full array. This matters when memory is limited.",
+      analogy: "Read a line of repeated letters, then write one letter and its count on top of the old line.",
+      walkthrough: "The run 'a,a,b,b,b' becomes 'a,2,b,3'. Single letters are written without a count.",
+      extraInput: "chars = ['a','a','a','b','b','a','a']",
+      extraOutput: "['a','3','b','2','a','2'] (length 6)",
+      extraWalkthrough: "There are three runs: aaa, bb, aa. Write each letter followed by its run length."
+    }
+  };
+  const patternWhy = {
+    "Two pointers": "Two moving positions help compare, pair, or rearrange data in one pass instead of repeatedly searching.",
+    "String math": "String lengths and repeating patterns can reveal a shared structure without trying every possible substring.",
+    "Array scan": "A single scan answers many per-item questions while reusing a shared fact such as the maximum.",
+    "Greedy": "A locally safe choice can solve the problem without exploring every possible arrangement.",
+    "String processing": "Breaking text into meaningful pieces makes ordering and spacing rules easier to apply.",
+    "Prefix/suffix": "Values from the left and right can be combined to answer each position efficiently.",
+    "Fixed window": "A fixed-size window reuses most of the previous calculation instead of starting over.",
+    "Variable window": "A growing and shrinking range efficiently finds a longest or shortest valid contiguous segment.",
+    "Prefix sum": "A running total makes cumulative changes and range comparisons easier to calculate.",
+    "Set": "A set gives a quick way to remember which distinct values have already appeared.",
+    "Frequency map": "Counting occurrences turns repeated comparisons into simple lookups.",
+    "Hashing": "A hash map can record seen values or counts for fast matching.",
+    "Stack": "A stack is useful when the newest unresolved item must be handled first.",
+    "Queue": "A queue processes items in arrival order, which is central to simulations and breadth-first search.",
+    "Slow/fast pointers": "Pointers moving at different speeds can find a middle, detect structure, or split a linked list.",
+    "Pointer rearrangement": "Changing links in place rearranges a list without rebuilding its values.",
+    "Pointer reversal": "Reversing links one at a time lets a singly linked list be traversed backward.",
+    "DFS recursion": "Depth-first search follows one branch fully and returns information as it unwinds.",
+    "DFS": "Depth-first search explores a path before backtracking, which works well for trees and connected regions.",
+    "DFS path state": "Carrying information along a path lets each node be checked using its ancestors.",
+    "DFS + prefix sum": "Prefix totals along a path let us count matching path sums efficiently.",
+    "DFS state": "A small state passed between nodes can track direction or path length.",
+    "BFS": "Breadth-first search checks nearby nodes first and finds the closest level or path in an unweighted graph.",
+    "BST traversal": "A binary-search tree's ordering tells us which direction to search.",
+    "BST": "Using the tree's sorted property avoids exploring branches that cannot contain the answer.",
+    "Graph traversal": "Tracking visited nodes prevents repeated work while exploring connections.",
+    "DFS components": "Repeated graph searches reveal how many separate connected groups exist.",
+    "DFS + graph": "A graph traversal can collect reachability and edge information for every location.",
+    "Weighted graph": "Storing relative weights on edges lets a traversal combine ratios along a route.",
+    "BFS shortest path": "Breadth-first search discovers the fewest-step route in an unweighted maze.",
+    "Multi-source BFS": "Starting a queue from every source at once models simultaneous spreading.",
+    "Heap / selection": "A heap keeps the most important candidate accessible without sorting everything.",
+    "Heap + set": "A heap chooses the next smallest value while a set tracks values that were removed or restored.",
+    "Heap + greedy": "A heap keeps the best current choice while a greedy rule decides what to retain.",
+    "Two heaps": "Separate heaps let us compare the best candidate from two different groups.",
+    "Binary search": "A sorted or monotonic search space can be cut in half after each comparison.",
+    "Binary search on answer": "If a candidate answer is feasible, testing feasibility lets binary search find the smallest or largest valid answer.",
+    "Backtracking": "Backtracking builds choices one at a time and undoes a choice when that path is finished.",
+    "DP / iteration": "Dynamic programming saves earlier answers so each next state is computed only once.",
+    "DP": "Dynamic programming breaks a problem into smaller overlapping subproblems and reuses their answers.",
+    "DP state recurrence": "A recurrence expresses each answer using a small number of previous states.",
+    "2D DP": "A table records answers for pairs of positions or prefixes so choices can be compared systematically.",
+    "DP states": "Keeping a small number of states captures the best outcomes for different choices.",
+    "Bit DP": "A number's bits can reuse information from a smaller number to compute the next result.",
+    "XOR": "XOR cancels pairs of equal values, leaving an unpaired value.",
+    "Bitwise": "Thinking one bit at a time exposes which positions must change to satisfy a bitwise condition.",
+    "Trie": "A trie shares common prefixes so words can be searched by their starting characters.",
+    "Trie / sorted search": "Sorting or indexing by prefix narrows suggestions to words that match the typed beginning.",
+    "Greedy intervals": "Sorting intervals by their ending points helps keep the most room for future intervals.",
+    "Monotonic stack": "A stack kept in sorted order quickly finds the next larger or smaller value."
+  };
+  const problemConcepts = {
+    1768: {
+      concepts: "Two-pointer/index scan; alternating merge; string construction.",
+      structure: "Two input strings, index variables, and an output character array (no specialized data structure).",
+      explanation: "The index is the position being read from both words. The output array collects characters in order and is joined once, avoiding repeated rebuilding of a long string.",
+      algorithm: "At each index, append the character from each word if it exists. Stop after the longer word is exhausted."
+    },
+    1071: {
+      concepts: "Repeating string patterns; common divisors; Euclid's GCD algorithm.",
+      structure: "Strings and integer variables; no specialized data structure.",
+      explanation: "The concatenation check verifies both strings repeat the same base pattern. Euclid's algorithm finds the greatest common divisor of their lengths, which gives the longest possible base-pattern length.",
+      algorithm: "Check str1 + str2 equals str2 + str1, calculate gcd(length1, length2), then return that prefix."
+    },
+    1431: {
+      concepts: "Array traversal; precomputation; threshold comparison.",
+      structure: "Input array, one maximum-value variable, and a boolean output array.",
+      explanation: "The maximum is a single summary value reused for every child. The output array stores one independent true/false result per input position.",
+      algorithm: "Find the maximum once, then check whether each count plus extraCandies reaches it."
+    },
+    605: {
+      concepts: "Greedy choice; local-neighbor checks; one-pass array scan.",
+      structure: "The flowerbed array itself; no extra data structure is needed.",
+      explanation: "Only the current plot and its immediate neighbors determine whether planting is safe. Updating the array records each new flower so the next check sees it.",
+      algorithm: "Scan left to right, plant in an empty spot whose neighbors are empty or outside the array, and stop once enough flowers are planted."
+    },
+    345: {
+      concepts: "Two pointers; filtering; swapping selected characters.",
+      structure: "A mutable character array plus a Set for quick vowel membership checks.",
+      explanation: "The character array allows swapping in place. The Set answers whether a character is a vowel; left and right indices find the next pair to swap.",
+      algorithm: "Move inward from both ends, skip non-vowels, swap the vowels found, and continue until the pointers meet."
+    },
+    151: {
+      concepts: "String normalization; token boundaries; reverse traversal.",
+      structure: "The input string, two index variables, and a StringBuilder/output string.",
+      explanation: "The indices locate each word from right to left without storing a separate word array. StringBuilder efficiently collects the answer with normalized single spaces.",
+      algorithm: "Skip spaces from the end, find one word, append it, and repeat until the beginning is reached."
+    },
+    238: {
+      concepts: "Prefix products; suffix products; two-pass accumulation.",
+      structure: "The required output array plus two scalar running products; no helper arrays are needed.",
+      explanation: "The output slot first stores the product to its left. A backward running suffix product is then multiplied into that slot, so the current number is never included and division is unnecessary.",
+      algorithm: "Fill output with left-side products in a forward pass, then multiply in right-side products during a backward pass."
+    },
+    334: {
+      concepts: "Greedy invariant; subsequence detection; one-pass thresholds.",
+      structure: "Two scalar variables representing the smallest first and second values seen so far.",
+      explanation: "These thresholds summarize the best possible start and middle of an increasing triplet. A later value larger than both completes the sequence; positions are preserved by scanning left to right.",
+      algorithm: "Update the smallest first value, then the smallest valid second value; if neither changes for a number, a triplet exists."
+    },
+    443: {
+      concepts: "Run-length encoding; read/write pointers; in-place compression.",
+      structure: "The input character array with a read index and a write index.",
+      explanation: "The read index finds a whole run while the write index stores its shorter encoding at the beginning of the same array. Since the compressed output never grows beyond the input, unread characters are not overwritten.",
+      algorithm: "Count each consecutive run, write its character and any count digits, then return the final write index."
+    }
+  };
+  const conceptsForPattern = (pattern, idea) => {
+    let structure;
+    let explanation;
+    const normalizedPattern = pattern.toLowerCase();
+    if (normalizedPattern.indexOf("linked") >= 0 || normalizedPattern.indexOf("slow/fast") >= 0 ||
+        normalizedPattern.indexOf("pointer reversal") >= 0 || normalizedPattern.indexOf("pointer rearrangement") >= 0) {
+      structure = "Linked-list nodes and next pointers.";
+      explanation = "Each node stores a value and a link to the next node. Moving or changing links lets the algorithm traverse or rearrange the list without shifting array elements.";
+    } else if (normalizedPattern.indexOf("bst") >= 0) {
+      structure = "Binary search tree (BST).";
+      explanation = "Each node's left subtree contains smaller values and its right subtree contains larger values. The ordering lets a search discard one side at each step.";
+    } else if (normalizedPattern.indexOf("heap") >= 0 && normalizedPattern.indexOf("set") >= 0) {
+      structure = "Min-heap plus a set.";
+      explanation = "The heap exposes the next smallest candidate, while the set tracks values already used or restored so they are not processed incorrectly.";
+    } else if (normalizedPattern.indexOf("two heaps") >= 0) {
+      structure = "Two heaps / priority queues.";
+      explanation = "Each heap keeps the best candidate for one group, so the two group leaders can be compared without sorting all values.";
+    } else if (normalizedPattern.indexOf("heap") >= 0) {
+      structure = "Heap / priority queue.";
+      explanation = "A heap keeps the smallest or largest current candidate at its root, so the next priority item can be selected efficiently without sorting everything.";
+    } else if (normalizedPattern.indexOf("trie") >= 0) {
+      structure = "Trie (prefix tree).";
+      explanation = "Each edge represents a character and shared prefixes share the same path. This makes prefix lookup direct, at the cost of storing nodes for the indexed characters.";
+    } else if (normalizedPattern.indexOf("stack") >= 0) {
+      structure = "Stack (last in, first out).";
+      explanation = "The most recently added unresolved item is handled first. This is useful for nested structure and next-greater/smaller relationships.";
+    } else if (normalizedPattern.indexOf("queue") >= 0 || normalizedPattern.indexOf("bfs") >= 0) {
+      structure = "Queue (first in, first out), often with a visited set.";
+      explanation = "A queue processes earlier discoveries first. BFS therefore visits graph levels in order; a visited set prevents processing the same node repeatedly.";
+    } else if (normalizedPattern.indexOf("set") >= 0) {
+      structure = "Set.";
+      explanation = "A set stores distinct values and supports quick membership checks, which helps avoid duplicate work or detect previously seen items.";
+    } else if (normalizedPattern.indexOf("frequency") >= 0 || normalizedPattern.indexOf("hashing") >= 0) {
+      structure = "Hash map / frequency map.";
+      explanation = "A map associates each key with a count or saved value, making it quick to record and look up information about items already seen.";
+    } else if (normalizedPattern.indexOf("dfs") >= 0 || normalizedPattern.indexOf("graph") >= 0 || normalizedPattern.indexOf("weighted") >= 0) {
+      structure = "Graph/tree adjacency data, a visited set, and a DFS call stack.";
+      explanation = "An adjacency list records each node's neighbors. DFS follows one route deeply; visited state prevents cycles or repeated work.";
+    } else if (normalizedPattern.indexOf("backtracking") >= 0) {
+      structure = "A recursion call stack and a path/choice list.";
+      explanation = "The call stack remembers earlier choices. The algorithm adds one choice, explores it, then undoes it before trying the next branch.";
+    } else if (normalizedPattern.indexOf("binary search") >= 0) {
+      structure = "A sorted array or monotonic search range with low, middle, and high indices.";
+      explanation = "Each comparison rules out half of the remaining candidates, so the search range shrinks quickly.";
+    } else if (normalizedPattern.indexOf("dp") >= 0) {
+      structure = "DP array/table or a small set of running state variables.";
+      explanation = "Each stored state is the answer to a smaller subproblem. Later states reuse these answers instead of repeating the same work.";
+    } else if (normalizedPattern.indexOf("prefix sum") >= 0 || normalizedPattern.indexOf("prefix/suffix") >= 0) {
+      structure = "Input array plus prefix/suffix totals or running values.";
+      explanation = "A prefix or suffix summary stores information from one side of each position, so range or per-position answers can be combined without rescanning that side.";
+    } else if (normalizedPattern.indexOf("window") >= 0) {
+      structure = "Input array/string, two boundary indices, and any needed counts.";
+      explanation = "The indices mark a contiguous window. Moving its boundaries reuses the old window's information instead of recalculating the whole range.";
+    } else {
+      structure = "Input array/string and a few index or state variables; no specialized data structure is required.";
+      explanation = "The algorithm processes the input directly and keeps only the values needed for its current decision.";
+    }
+    return {
+      concepts: `${pattern}. ${patternWhy[pattern] || "The pattern provides a reusable way to process the input."}`,
+      structure,
+      explanation,
+      algorithm: idea
+    };
+  };
+  const approachDetails = {
+    1768: [
+      { name: "Brute force — recursion", idea: "Build the answer one character at a time by making the required choice at each step.", time: "O(m + n)", space: "O(m + n)", why: "Each character is handled once; the recursive calls and result use extra space." },
+      { name: "Better — loop and concatenate", idea: "Walk across both words and add the available character from each.", time: "O(m + n) typical; may be O((m+n)^2) with repeated string copies", space: "O(m + n)", why: "It removes recursion, but repeatedly copying a growing string can cost extra in some languages." },
+      { name: "Most efficient — character buffer", idea: "Append chosen characters to a buffer, then join once.", time: "O(m + n)", space: "O(m + n)", why: "Every character is added once without rebuilding the result on each step." }
+    ],
+    1071: [
+      { name: "Brute force — try every prefix", idea: "Try candidate prefix lengths from largest to smallest; check whether each prefix repeats to form both strings.", time: "O(min(m,n) × (m+n))", space: "O(m + n)", why: "A candidate may require checking most of both strings, and many lengths may be tested." },
+      { name: "Better — test common divisors", idea: "Only test lengths that divide both string lengths, then verify the repeated pattern.", time: "O((m+n) × d)", space: "O(m + n)", why: "Skipping lengths that cannot divide both strings reduces the number of candidates; d is the number of tested divisors." },
+      { name: "Most efficient — concatenation + GCD", idea: "Check str1+str2 equals str2+str1. If it does, take the prefix whose length is gcd(m,n).", time: "O(m + n)", space: "O(m + n) for concatenation", why: "The order check proves the same pattern fits both strings, and Euclid's algorithm finds the longest valid length." }
+    ],
+    1431: [
+      { name: "Brute force — recompute the leader", idea: "For every child, scan the whole list to find the current maximum, then compare.", time: "O(n^2)", space: "O(n) for the answer", why: "The same maximum search is repeated n times." },
+      { name: "Better — find maximum once", idea: "Scan once for the maximum, then scan again to make the boolean answers.", time: "O(n)", space: "O(n) for the answer", why: "Each scan is linear, so the total work is still linear." },
+      { name: "Most efficient — two linear passes", idea: "Keep one maximum value, then map each count + extra against it.", time: "O(n)", space: "O(n) for the required answer", why: "This meets the lower bound: every child must be checked and every result returned." }
+    ],
+    605: [
+      { name: "Brute force — try planting combinations", idea: "Explore possible sets of empty plots and keep only sets with no neighboring flowers.", time: "O(2^n) worst case", space: "O(n) recursion depth", why: "Each plot can branch into plant or skip, so the number of choices can double." },
+      { name: "Better — test each plot locally", idea: "Scan from left to right and check the current plot and its neighbors before planting.", time: "O(n)", space: "O(1)", why: "Only nearby positions matter, so one pass is enough." },
+      { name: "Most efficient — greedy safe planting", idea: "Plant immediately in every currently safe spot and stop when n reaches zero.", time: "O(n)", space: "O(1)", why: "A safe plant cannot block an earlier valid choice; no extra data structure is needed." }
+    ],
+    345: [
+      { name: "Brute force — collect and put back vowels", idea: "Collect vowels, reverse that small list, then fill vowel positions in order.", time: "O(n)", space: "O(n)", why: "The string is scanned to collect and replace vowels, and a separate list is stored." },
+      { name: "Better — save vowels in a stack", idea: "Collect vowels, then replace vowel positions by popping them in reverse order.", time: "O(n)", space: "O(n)", why: "The stack stores the vowels, so they can be placed back from last to first." },
+      { name: "Most efficient — two pointers", idea: "Move inward from both ends, skip consonants, and swap when both pointers find vowels.", time: "O(n)", space: "O(n) for the mutable character buffer", why: "Each pointer only moves inward, so no character is searched repeatedly." }
+    ],
+    151: [
+      { name: "Brute force — repeatedly prepend words", idea: "Read each word and insert it at the beginning of the answer.", time: "O(n^2) worst case", space: "O(n)", why: "Prepending may shift or copy the answer built so far for every word." },
+      { name: "Better — split and reverse", idea: "Trim, split on whitespace, reverse the word array, and join with spaces.", time: "O(n)", space: "O(n)", why: "Each character and word is processed a small number of times." },
+      { name: "Most efficient — scan from the end", idea: "Skip spaces from right to left, append each word, and add one separator.", time: "O(n)", space: "O(n) for the returned string", why: "It avoids a separate word array while still reading the input only once." }
+    ],
+    238: [
+      { name: "Brute force — multiply all other values", idea: "For each index, loop over every other index and multiply those values.", time: "O(n^2)", space: "O(n) for the answer", why: "Nearly every pair of indices is visited." },
+      { name: "Better — store prefix and suffix arrays", idea: "Build products before and after each index in two helper arrays, then multiply them.", time: "O(n)", space: "O(n) extra, plus answer", why: "Each element is processed a few times, but both helper arrays consume memory." },
+      { name: "Most efficient — prefix then running suffix", idea: "Write prefix products into the answer, then multiply by a suffix value while scanning backward.", time: "O(n)", space: "O(1) extra, excluding answer", why: "The answer array replaces helper storage; every input value is handled twice." }
+    ],
+    334: [
+      { name: "Brute force — test every triple", idea: "Try every i, j, k combination and check whether indices and values increase.", time: "O(n^3)", space: "O(1)", why: "Three nested choices can inspect every possible triple." },
+      { name: "Better — suffix maximum + pair scan", idea: "Precompute the largest value to the right, then check whether a smaller middle value has a larger value after it.", time: "O(n^2)", space: "O(n)", why: "The suffix table answers the 'is there a larger value later?' question in O(1), avoiding a third loop." },
+      { name: "Most efficient — keep two smallest thresholds", idea: "Track the smallest first value and smallest second value; a value above both finishes the triplet.", time: "O(n)", space: "O(1)", why: "Only two numbers need to be remembered while scanning once." }
+    ],
+    443: [
+      { name: "Brute force — build a new compressed list", idea: "Count each run and write its character and count into a separate list.", time: "O(n)", space: "O(n)", why: "Each character is read once, but a second output structure is stored." },
+      { name: "Better — cache compressed groups", idea: "Count each run and store its short encoded form, then copy those groups back.", time: "O(n)", space: "O(n)", why: "Caching avoids rescanning groups but uses extra storage; the best method writes directly into the input." },
+      { name: "Most efficient — read/write pointers", idea: "Read one run at a time and immediately write its character and count digits at the front.", time: "O(n)", space: "O(1)", why: "Every character is read and written only as needed, without extra storage." }
+    ]
+  };
+  const genericApproaches = pattern => [
+    { name: "Brute-force strategy to consider", idea: "Try the most direct solution: check candidates one by one or repeat a full scan whenever needed.", time: "Often O(n^2) or O(2^n); exact cost depends on the choices explored.", space: "Often O(1) to O(n).", why: "Easy to understand, but repeated work or many possible choices can make it slow." },
+    { name: "Improved strategy template (not verified)", idea: `Use a helpful structure or organize the input before applying ${pattern}.`, time: "Often O(n log n) or O(n); verify against the exact method.", space: "Often O(n) for stored helper data.", why: "Remembering useful information avoids rechecking the same facts." },
+    { name: "Pattern-based strategy to verify", idea: `Apply this problem's core idea: ${patternWhy[pattern] || "process only the information needed for each step."}`, time: "Commonly O(n) for a one-pass method, or O(n log n) when sorting/search is required; verify the implementation.", space: "Often O(1) to O(n), depending on required output and helper structures.", why: "The pattern aims to remove unnecessary work while keeping the result correct." }
+  ];
+  const approachCode = {
+    1768: {
+      brute: {
+        js: `var mergeAlternately = function(word1, word2) {
+  function build(i, answer) {
+    if (i === Math.max(word1.length, word2.length)) return answer;
+    if (i < word1.length) answer += word1[i];
+    if (i < word2.length) answer += word2[i];
+    return build(i + 1, answer);
+  }
+  return build(0, "");
+};`,
+        java: `class Solution {
+    private String build(String a, String b, int i, String answer) {
+        if (i == Math.max(a.length(), b.length())) return answer;
+        if (i < a.length()) answer += a.charAt(i);
+        if (i < b.length()) answer += b.charAt(i);
+        return build(a, b, i + 1, answer);
+    }
+    public String mergeAlternately(String word1, String word2) {
+        return build(word1, word2, 0, "");
+    }
+}`
+      },
+      better: {
+        js: `var mergeAlternately = function(word1, word2) {
+  let answer = "";
+  for (let i = 0; i < Math.max(word1.length, word2.length); i++) {
+    if (i < word1.length) answer += word1[i];
+    if (i < word2.length) answer += word2[i];
+  }
+  return answer;
+};`,
+        java: `class Solution {
+    public String mergeAlternately(String word1, String word2) {
+        String answer = "";
+        for (int i = 0; i < Math.max(word1.length(), word2.length()); i++) {
+            if (i < word1.length()) answer += word1.charAt(i);
+            if (i < word2.length()) answer += word2.charAt(i);
+        }
+        return answer;
+    }
+}`
+      }
+    },
+    1071: {
+      brute: {
+        js: `var gcdOfStrings = function(str1, str2) {
+  for (let len = Math.min(str1.length, str2.length); len >= 1; len--) {
+    if (str1.length % len || str2.length % len) continue;
+    const base = str1.slice(0, len);
+    if (base.repeat(str1.length / len) === str1 &&
+        base.repeat(str2.length / len) === str2) return base;
+  }
+  return "";
+};`,
+        java: `class Solution {
+    public String gcdOfStrings(String str1, String str2) {
+        for (int len = Math.min(str1.length(), str2.length()); len >= 1; len--) {
+            if (str1.length() % len != 0 || str2.length() % len != 0) continue;
+            String base = str1.substring(0, len);
+            if (base.repeat(str1.length() / len).equals(str1) &&
+                base.repeat(str2.length() / len).equals(str2)) return base;
+        }
+        return "";
+    }
+}`
+      },
+      better: {
+        js: `var gcdOfStrings = function(str1, str2) {
+  let answer = "";
+  for (let len = 1; len <= Math.min(str1.length, str2.length); len++) {
+    if (str1.length % len !== 0 || str2.length % len !== 0) continue;
+    const base = str1.slice(0, len);
+    if (base.repeat(str1.length / len) === str1 &&
+        base.repeat(str2.length / len) === str2) answer = base;
+  }
+  return answer;
+};`,
+        java: `class Solution {
+    public String gcdOfStrings(String str1, String str2) {
+        String answer = "";
+        for (int len = 1; len <= Math.min(str1.length(), str2.length()); len++) {
+            if (str1.length() % len != 0 || str2.length() % len != 0) continue;
+            String base = str1.substring(0, len);
+            if (base.repeat(str1.length() / len).equals(str1) &&
+                base.repeat(str2.length() / len).equals(str2)) answer = base;
+        }
+        return answer;
+    }
+}`
+      }
+    },
+    1431: {
+      brute: {
+        js: `var kidsWithCandies = function(candies, extraCandies) {
+  return candies.map((_, i) => {
+    const max = Math.max(...candies);
+    return candies[i] + extraCandies >= max;
+  });
+};`,
+        java: `import java.util.*;
+class Solution {
+    public List<Boolean> kidsWithCandies(int[] candies, int extraCandies) {
+        List<Boolean> answer = new ArrayList<>();
+        for (int i = 0; i < candies.length; i++) {
+            int max = 0;
+            for (int value : candies) max = Math.max(max, value);
+            answer.add(candies[i] + extraCandies >= max);
+        }
+        return answer;
+    }
+}`
+      },
+      better: {
+        js: `var kidsWithCandies = function(candies, extraCandies) {
+  let max = 0;
+  for (const count of candies) max = Math.max(max, count);
+  const answer = [];
+  for (const count of candies) answer.push(count + extraCandies >= max);
+  return answer;
+};`,
+        java: `import java.util.*;
+class Solution {
+    public List<Boolean> kidsWithCandies(int[] candies, int extraCandies) {
+        int max = 0;
+        for (int count : candies) max = Math.max(max, count);
+        List<Boolean> answer = new ArrayList<>();
+        for (int count : candies) answer.add(count + extraCandies >= max);
+        return answer;
+    }
+}`
+      }
+    },
+    605: {
+      brute: {
+        js: `var canPlaceFlowers = function(flowerbed, n) {
+  const bed = flowerbed.slice();
+  function search(i, left) {
+    if (left === 0) return true;
+    if (i >= bed.length) return false;
+    if (bed[i] === 0 && (i === 0 || bed[i - 1] === 0) &&
+        (i === bed.length - 1 || bed[i + 1] === 0)) {
+      bed[i] = 1;
+      if (search(i + 1, left - 1)) return true;
+      bed[i] = 0;
+    }
+    return search(i + 1, left);
+  }
+  return search(0, n);
+};`,
+        java: `class Solution {
+    private boolean search(int[] bed, int i, int left) {
+        if (left == 0) return true;
+        if (i >= bed.length) return false;
+        if (bed[i] == 0 && (i == 0 || bed[i - 1] == 0) &&
+            (i == bed.length - 1 || bed[i + 1] == 0)) {
+            bed[i] = 1;
+            if (search(bed, i + 1, left - 1)) return true;
+            bed[i] = 0;
+        }
+        return search(bed, i + 1, left);
+    }
+    public boolean canPlaceFlowers(int[] flowerbed, int n) {
+        return search(flowerbed.clone(), 0, n);
+    }
+}`
+      },
+      better: {
+        js: `var canPlaceFlowers = function(flowerbed, n) {
+  for (let i = 0; i < flowerbed.length; i++) {
+    if (flowerbed[i] === 0 &&
+        (i === 0 || flowerbed[i - 1] === 0) &&
+        (i === flowerbed.length - 1 || flowerbed[i + 1] === 0)) {
+      flowerbed[i] = 1;
+      n--;
+    }
+  }
+  return n <= 0;
+};`,
+        java: `class Solution {
+    public boolean canPlaceFlowers(int[] flowerbed, int n) {
+        for (int i = 0; i < flowerbed.length; i++) {
+            if (flowerbed[i] == 0 && (i == 0 || flowerbed[i - 1] == 0) &&
+                (i == flowerbed.length - 1 || flowerbed[i + 1] == 0)) {
+                flowerbed[i] = 1;
+                n--;
+            }
+        }
+        return n <= 0;
+    }
+}`
+      }
+    },
+    345: {
+      brute: {
+        js: `var reverseVowels = function(s) {
+  const chars = s.split("");
+  const vowels = chars.filter(ch => "aeiouAEIOU".includes(ch)).reverse();
+  let index = 0;
+  for (let i = 0; i < chars.length; i++) {
+    if ("aeiouAEIOU".includes(chars[i])) chars[i] = vowels[index++];
+  }
+  return chars.join("");
+};`,
+        java: `import java.util.*;
+class Solution {
+    public String reverseVowels(String s) {
+        char[] chars = s.toCharArray();
+        List<Character> vowels = new ArrayList<>();
+        for (char ch : chars) if ("aeiouAEIOU".indexOf(ch) >= 0) vowels.add(ch);
+        Collections.reverse(vowels);
+        int index = 0;
+        for (int i = 0; i < chars.length; i++)
+            if ("aeiouAEIOU".indexOf(chars[i]) >= 0) chars[i] = vowels.get(index++);
+        return new String(chars);
+    }
+}`
+      },
+      better: {
+        js: `var reverseVowels = function(s) {
+  const chars = s.split("");
+  const isVowel = ch => "aeiouAEIOU".includes(ch);
+  const stack = [];
+  for (const ch of chars) if (isVowel(ch)) stack.push(ch);
+  for (let i = 0; i < chars.length; i++) {
+    if (isVowel(chars[i])) chars[i] = stack.pop();
+  }
+  return chars.join("");
+};`,
+        java: `import java.util.*;
+class Solution {
+    public String reverseVowels(String s) {
+        char[] chars = s.toCharArray();
+        Deque<Character> stack = new ArrayDeque<>();
+        for (char ch : chars) if ("aeiouAEIOU".indexOf(ch) >= 0) stack.push(ch);
+        for (int i = 0; i < chars.length; i++)
+            if ("aeiouAEIOU".indexOf(chars[i]) >= 0) chars[i] = stack.pop();
+        return new String(chars);
+    }
+}`
+      }
+    },
+    151: {
+      brute: {
+        js: `var reverseWords = function(s) {
+  const words = s.trim().split(/\\s+/);
+  let answer = "";
+  for (const word of words) answer = word + (answer ? " " + answer : "");
+  return answer;
+};`,
+        java: `import java.util.*;
+class Solution {
+    public String reverseWords(String s) {
+        String[] words = s.trim().split("\\\\s+");
+        String answer = "";
+        for (String word : words) answer = answer.isEmpty() ? word : word + " " + answer;
+        return answer;
+    }
+}`
+      },
+      better: {
+        js: `var reverseWords = function(s) {
+  return s.trim().split(/\\s+/).reverse().join(" ");
+};`,
+        java: `import java.util.*;
+class Solution {
+    public String reverseWords(String s) {
+        String[] words = s.trim().split("\\\\s+");
+        Collections.reverse(Arrays.asList(words));
+        return String.join(" ", words);
+    }
+}`
+      }
+    },
+    238: {
+      brute: {
+        js: `var productExceptSelf = function(nums) {
+  return nums.map((_, i) => {
+    let product = 1;
+    for (let j = 0; j < nums.length; j++) if (i !== j) product *= nums[j];
+    return product;
+  });
+};`,
+        java: `class Solution {
+    public int[] productExceptSelf(int[] nums) {
+        int[] answer = new int[nums.length];
+        for (int i = 0; i < nums.length; i++) {
+            answer[i] = 1;
+            for (int j = 0; j < nums.length; j++)
+                if (i != j) answer[i] *= nums[j];
+        }
+        return answer;
+    }
+}`
+      },
+      better: {
+        js: `var productExceptSelf = function(nums) {
+  const n = nums.length;
+  const left = Array(n).fill(1), right = Array(n).fill(1);
+  for (let i = 1; i < n; i++) left[i] = left[i - 1] * nums[i - 1];
+  for (let i = n - 2; i >= 0; i--) right[i] = right[i + 1] * nums[i + 1];
+  return nums.map((_, i) => left[i] * right[i]);
+};`,
+        java: `import java.util.Arrays;
+class Solution {
+    public int[] productExceptSelf(int[] nums) {
+        int n = nums.length;
+        int[] left = new int[n], right = new int[n], answer = new int[n];
+        Arrays.fill(left, 1); Arrays.fill(right, 1);
+        for (int i = 1; i < n; i++) left[i] = left[i - 1] * nums[i - 1];
+        for (int i = n - 2; i >= 0; i--) right[i] = right[i + 1] * nums[i + 1];
+        for (int i = 0; i < n; i++) answer[i] = left[i] * right[i];
+        return answer;
+    }
+}`
+      }
+    },
+    334: {
+      brute: {
+        js: `var increasingTriplet = function(nums) {
+  for (let i = 0; i < nums.length; i++)
+    for (let j = i + 1; j < nums.length; j++)
+      for (let k = j + 1; k < nums.length; k++)
+        if (nums[i] < nums[j] && nums[j] < nums[k]) return true;
+  return false;
+};`,
+        java: `class Solution {
+    public boolean increasingTriplet(int[] nums) {
+        for (int i = 0; i < nums.length; i++)
+            for (int j = i + 1; j < nums.length; j++)
+                for (int k = j + 1; k < nums.length; k++)
+                    if (nums[i] < nums[j] && nums[j] < nums[k]) return true;
+        return false;
+    }
+}`
+      },
+      better: {
+        js: `var increasingTriplet = function(nums) {
+  const suffixMax = Array(nums.length).fill(-Infinity);
+  for (let i = nums.length - 2; i >= 0; i--) {
+    suffixMax[i] = Math.max(suffixMax[i + 1], nums[i + 1]);
+  }
+  for (let i = 0; i < nums.length; i++) {
+    for (let j = i + 1; j < nums.length - 1; j++)
+      if (nums[i] < nums[j] && nums[j] < suffixMax[j + 1]) return true;
+  }
+  return false;
+};`,
+        java: `class Solution {
+    public boolean increasingTriplet(int[] nums) {
+        int[] suffixMax = new int[nums.length];
+        suffixMax[nums.length - 1] = Integer.MIN_VALUE;
+        for (int i = nums.length - 2; i >= 0; i--)
+            suffixMax[i] = Math.max(suffixMax[i + 1], nums[i + 1]);
+        for (int i = 0; i < nums.length; i++) {
+            for (int j = i + 1; j < nums.length - 1; j++)
+                if (nums[i] < nums[j] && nums[j] < suffixMax[j + 1]) return true;
+        }
+        return false;
+    }
+}`
+      }
+    },
+    443: {
+      brute: {
+        js: `var compress = function(chars) {
+  const output = [];
+  for (let i = 0; i < chars.length;) {
+    let end = i;
+    while (end < chars.length && chars[end] === chars[i]) end++;
+    output.push(chars[i]);
+    if (end - i > 1) output.push(...String(end - i));
+    i = end;
+  }
+  for (let i = 0; i < output.length; i++) chars[i] = output[i];
+  return output.length;
+};`,
+        java: `import java.util.*;
+class Solution {
+    public int compress(char[] chars) {
+        List<Character> output = new ArrayList<>();
+        for (int i = 0; i < chars.length;) {
+            int end = i;
+            while (end < chars.length && chars[end] == chars[i]) end++;
+            output.add(chars[i]);
+            if (end - i > 1)
+                for (char digit : Integer.toString(end - i).toCharArray()) output.add(digit);
+            i = end;
+        }
+        for (int i = 0; i < output.size(); i++) chars[i] = output.get(i);
+        return output.size();
+    }
+}`
+      },
+      better: {
+        js: `var compress = function(chars) {
+  const groups = [];
+  for (let i = 0; i < chars.length;) {
+    let end = i;
+    while (end < chars.length && chars[end] === chars[i]) end++;
+    const count = end - i;
+    groups.push(chars[i] + (count > 1 ? count : ""));
+    i = end;
+  }
+  let write = 0;
+  for (const group of groups)
+    for (const ch of group) chars[write++] = ch;
+  return write;
+};`,
+        java: `import java.util.*;
+class Solution {
+    public int compress(char[] chars) {
+        List<String> groups = new ArrayList<>();
+        for (int i = 0; i < chars.length;) {
+            int end = i;
+            while (end < chars.length && chars[end] == chars[i]) end++;
+            int count = end - i;
+            groups.add(Character.toString(chars[i]) + (count > 1 ? count : ""));
+            i = end;
+        }
+        int write = 0;
+        for (String group : groups)
+            for (char ch : group.toCharArray()) chars[write++] = ch;
+        return write;
+    }
+}`
+      }
+    }
+  };
+  const codeWalkthroughs = {
+    1768: {
+      brute: ["Base case: stop when the index reaches the longer word's length.", "At each call, add any characters present at this index, then recurse with the next index."],
+      better: ["Scan indices from left to right up to the longer word's length.", "Append a character from each word only while that word still has one."],
+      best: ["The output array collects chosen characters without repeated string concatenation.", "Append available characters in alternating order, then join the array once."]
+    },
+    1071: {
+      brute: ["Try candidate prefix lengths from longest to shortest.", "Skip lengths that do not divide both strings; return the first prefix that rebuilds both strings."],
+      better: ["Try lengths that divide both strings and verify the repeated prefix.", "Keep replacing the answer so the longest valid prefix remains."],
+      best: ["The concatenation equality checks that both strings share a repeating base.", "Euclid's GCD gives the base length; return that prefix."]
+    },
+    1431: {
+      brute: ["For each child, recompute the current maximum by scanning the array.", "Compare that child's candies plus the extra against the maximum."],
+      better: ["Find the maximum once, then compare every child against it.", "Store each comparison in the returned boolean list."],
+      best: ["Compute one shared maximum, then map each count to a true/false result.", "Every child is checked once after the maximum scan."]
+    },
+    605: {
+      brute: ["At each empty plot, explore planting and skipping as separate choices.", "Return whether any complete choice sequence can plant the requested number."],
+      better: ["Check each plot and its immediate neighbors before planting.", "Update the flowerbed after planting so later checks respect that choice."],
+      best: ["Plant immediately whenever the current plot is safely available.", "Count down the remaining flowers and stop as soon as the target is met."]
+    },
+    345: {
+      brute: ["Copy the string into a mutable character array and collect its vowels.", "Reverse the collected vowels, then place them back only at vowel positions."],
+      better: ["Push each vowel onto a stack while scanning the characters.", "Replace vowel positions by popping, which returns them in reverse order."],
+      best: ["Use a Set to recognize vowels and two indices moving inward.", "Skip consonants, swap the next vowel pair, and return the joined characters."]
+    },
+    151: {
+      brute: ["Read each word and insert it before the answer built so far.", "Prepending is easy to understand but can repeatedly copy the growing result."],
+      better: ["Trim and split the sentence into words, then reverse the word array.", "Join with one space to discard repeated and leading/trailing spaces."],
+      best: ["Scan from right to left, skipping spaces to find each word boundary.", "Append each word and one separator to the StringBuilder."]
+    },
+    238: {
+      brute: ["For each output index, multiply every input value except the one at that index.", "This directly follows the definition but repeats many multiplications."],
+      better: ["Build arrays of products strictly to the left and strictly to the right.", "Multiply the two saved products for each output position."],
+      best: ["Store each left-side product directly in the answer array.", "Scan backward with one running suffix product and multiply it into each answer."]
+    },
+    334: {
+      brute: ["Try every ordered triple of indices.", "Return true only when both the indices and values increase."],
+      better: ["Build a suffix-maximum array to summarize the largest later value.", "For each middle index, check whether a smaller earlier value and larger later value exist."],
+      best: ["Keep the smallest first value and smallest valid second value seen so far.", "A number larger than both completes an increasing triplet."]
+    },
+    443: {
+      brute: ["Read each consecutive run and write its character plus count to a new list.", "Copy the compressed list back and return its length."],
+      better: ["Save each run's compressed text in a temporary list.", "Copy those saved groups into the input array and return the write position."],
+      best: ["The read index finds the end of one repeated-character run.", "The write index stores its character and count digits in place; return the final write index."]
+    }
+  };
+  const withCodeComments = (source, number) => {
+    const lines = codeWalkthroughs[number] && codeWalkthroughs[number][activeCodeApproach] ||
+      activeCodeApproach === "best" && [`Core idea: ${activeIdea}`];
+    return lines && source
+      ? `${lines.map((line, index) => `// Step ${index + 1}: ${line}`).join("\n")}\n\n${source}`
+      : source;
+  };
+  const bestComplexities = {
+    1768: { time: "O(m + n)", space: "O(m + n), including the output" },
+    1071: { time: "O(m + n)", space: "O(m + n) for concatenation" },
+    1431: { time: "O(n)", space: "O(n) for the required answer" },
+    605: { time: "O(n)", space: "O(1)" },
+    345: { time: "O(n)", space: "O(n) for the mutable character buffer" },
+    151: { time: "O(n)", space: "O(n) for the output" },
+    238: { time: "O(n)", space: "O(1) extra, excluding the answer" },
+    334: { time: "O(n)", space: "O(1)" },
+    443: { time: "O(n)", space: "O(1) extra" },
+    283: { time: "O(n)", space: "O(1)" },
+    392: { time: "O(m + n)", space: "O(1)" },
+    11: { time: "O(n)", space: "O(1)" },
+    1679: { time: "O(n log n)", space: "O(log n) for sorting" },
+    643: { time: "O(n)", space: "O(1)" },
+    1456: { time: "O(n)", space: "O(1)" },
+    1004: { time: "O(n)", space: "O(1)" },
+    1493: { time: "O(n)", space: "O(1)" },
+    1732: { time: "O(n)", space: "O(1)" },
+    724: { time: "O(n)", space: "O(1)" },
+    2215: { time: "O(n + m)", space: "O(n + m) for sets and output" },
+    1207: { time: "O(n)", space: "O(n)" },
+    1657: { time: "O(n + m)", space: "O(1) for the fixed 26-letter alphabet" },
+    2352: { time: "O(n²)", space: "O(n²) for encoded rows" },
+    2390: { time: "O(n)", space: "O(n)" },
+    735: { time: "O(n)", space: "O(n)" },
+    394: { time: "O(n + k)", space: "O(n + k), including decoded output" },
+    933: { time: "O(1) amortized per ping", space: "O(w) for calls in the active time window" },
+    649: { time: "O(n)", space: "O(n)" },
+    2095: { time: "O(n)", space: "O(1)" },
+    328: { time: "O(n)", space: "O(1)" },
+    206: { time: "O(n)", space: "O(1)" },
+    2130: { time: "O(n)", space: "O(1)" },
+    104: { time: "O(n)", space: "O(h) recursion depth" },
+    872: { time: "O(n + m)", space: "O(n + m) for leaf sequences" },
+    1448: { time: "O(n)", space: "O(h) recursion depth" },
+    437: { time: "O(n)", space: "O(h) path-prefix map and recursion" },
+    1372: { time: "O(n)", space: "O(h) recursion depth" },
+    236: { time: "O(n)", space: "O(h) recursion depth" },
+    199: { time: "O(n)", space: "O(w) BFS queue" },
+    1161: { time: "O(n)", space: "O(w) BFS queue" },
+    700: { time: "O(h)", space: "O(1) iterative" },
+    450: { time: "O(h)", space: "O(h) recursion depth" },
+    841: { time: "O(V + E)", space: "O(V)" },
+    547: { time: "O(n²)", space: "O(n) extra" },
+    1466: { time: "O(V + E)", space: "O(V + E)" },
+    399: { time: "O(E + Q(V + E))", space: "O(V + E)" },
+    1926: { time: "O(R × C)", space: "O(R × C) queue in the worst case" },
+    994: { time: "O(R × C)", space: "O(R × C) queue in the worst case" },
+    215: { time: "O(n) expected; O(n²) worst case", space: "O(1) extra" },
+    2336: { time: "O(log r) per add/pop", space: "O(r) restored values" },
+    2542: { time: "O(n log n + n log k)", space: "O(n + k)" },
+    2462: { time: "O((c + k) log c)", space: "O(c)" },
+    374: { time: "O(log n)", space: "O(1)" },
+    2300: { time: "O(p log p + s log p)", space: "O(p) for sorting and output" },
+    162: { time: "O(log n)", space: "O(1)" },
+    875: { time: "O(n log M)", space: "O(1)" },
+    17: { time: "O(4^d × d), including combinations", space: "O(d) recursion, excluding output" },
+    216: { time: "O(C(9,k) × k), including results", space: "O(k) recursion, excluding output" },
+    1137: { time: "O(n)", space: "O(1)" },
+    746: { time: "O(n)", space: "O(1)" },
+    198: { time: "O(n)", space: "O(1)" },
+    790: { time: "O(n)", space: "O(1)" },
+    62: { time: "O(m × n)", space: "O(n)" },
+    1143: { time: "O(m × n)", space: "O(min(m, n))" },
+    714: { time: "O(n)", space: "O(1)" },
+    72: { time: "O(m × n)", space: "O(min(m, n))" },
+    338: { time: "O(n)", space: "O(n) for the required answer" },
+    136: { time: "O(n)", space: "O(1)" },
+    1318: { time: "O(1) for 32-bit integers", space: "O(1)" },
+    208: { time: "O(L) per operation", space: "O(total characters stored)" },
+    1268: { time: "O(P log P + W log P)", space: "O(P + output)" },
+    435: { time: "O(n log n)", space: "O(log n) for sorting" },
+    452: { time: "O(n log n)", space: "O(log n) for sorting" },
+    739: { time: "O(n)", space: "O(n)" },
+    901: { time: "O(1) amortized per next call", space: "O(n) for unresolved prices" }
+  };
+  const teluguGuides = {
+    1768: "రెండు పదాల్లోని అక్షరాలను ఒక్కొక్కటిగా మారుస్తూ కలపాలి. ఒక పదం ముందే అయిపోతే, మరో పదంలోని మిగిలిన అక్షరాలను చివర చేర్చాలి.",
+    1071: "రెండు పదాలూ ఒకే చిన్న భాగాన్ని మళ్లీ మళ్లీ రాసి తయారయ్యాయా అని చూడాలి. కలిపిన క్రమం రెండువైపులా ఒకేలా ఉంటే, పొడవుల గరిష్ఠ సామాన్య భాగహారం సమాధానం పొడవును ఇస్తుంది.",
+    1431: "ముందుగా ఎక్కువ క్యాండీలు ఉన్న పిల్లవాడిని కనుక్కోండి. ప్రతి పిల్లవాడికి అదనపు క్యాండీలు కలిపి, ఆ గరిష్ఠ సంఖ్యను చేరుతాడా అని చూడండి.",
+    605: "పువ్వు పెట్టే చోటు ఖాళీగా ఉండాలి; దాని పక్కనున్న చోట్లలో కూడా పువ్వు ఉండకూడదు. సురక్షితమైన చోటు కనిపిస్తే అక్కడ పెట్టి, ఇంకా ఎన్ని కావాలో తగ్గించండి.",
+    345: "అచ్చులను మాత్రమే తిప్పాలి; మిగతా అక్షరాలు తమ చోటే ఉండాలి. రెండు చివరల నుంచి అచ్చుల కోసం వెతికి, దొరికినప్పుడు వాటిని మార్చండి.",
+    151: "వాక్యాన్ని పదాలుగా విడగొట్టి, పదాల క్రమాన్ని తిప్పాలి. చివరలో ప్రతి పదం మధ్య ఒక్క ఖాళీ మాత్రమే పెట్టాలి.",
+    238: "ప్రతి స్థానానికి తన స్థానాన్ని మినహాయించి మిగతా సంఖ్యల గుణితం కావాలి. ఎడమవైపు గుణితాన్ని, కుడివైపు గుణితంతో కలపండి; భాగహారం అవసరం లేదు.",
+    334: "పెరుగుతున్న క్రమంలో మూడు సంఖ్యలు ఉన్నాయా చూడాలి. ఇప్పటివరకు వచ్చిన చిన్న మొదటి సంఖ్య, దాని కంటే పెద్ద చిన్న రెండో సంఖ్య గుర్తుంచుకోండి; వాటికంటే పెద్ద సంఖ్య దొరికితే సమాధానం అవును.",
+    443: "ఒకే అక్షరం వరుసగా ఎన్ని సార్లు వచ్చిందో లెక్కించాలి. ఆ అక్షరాన్ని, అవసరమైతే దాని సంఖ్యను, అదే జాబితాలో రాయాలి."
+  };
+  const teluguDryRuns = {
+    1768: "మొదట a, తర్వాత p; తర్వాత b, తర్వాత q; చివరగా c, తర్వాత r. అందుకే సమాధానం 'apbqcr'.",
+    1071: "'ABCABC'లో 'ABC' రెండు సార్లు, 'ABC'లో అదే భాగం ఒకసారి ఉంది. కాబట్టి పెద్దగా సరిపడే సాధారణ భాగం 'ABC'.",
+    1431: "గరిష్ఠం 5. మొదటి పిల్లవాడికి 2 + 3 = 5 కాబట్టి true. మిగతా పిల్లలకు కూడా ఇదే పోలిక చేయాలి.",
+    605: "మధ్యలోని ఖాళీ చోటుకు ఎడమ, కుడి రెండువైపులా ఖాళీ ఉంది. అక్కడ ఒక పువ్వు పెట్టవచ్చు; కావాల్సిన సంఖ్య 0 అవుతుంది.",
+    345: "'hello'లో అచ్చులు e, o. వాటి స్థానాలు మార్చితే 'holle' వస్తుంది; మిగతా అక్షరాలు అలాగే ఉంటాయి.",
+    151: "'the sky is blue'ను [the, sky, is, blue]గా విడగొట్టి, వెనుక నుంచి కలిపితే 'blue is sky the'.",
+    238: "[1,2,3,4]లో index 1 కోసం ఎడమ గుణితం 1, కుడి గుణితం 3×4=12. కాబట్టి ఆ స్థానపు సమాధానం 12.",
+    334: "[2,1,5,0,4,6]లో 0 చిన్న మొదటి విలువ, 4 రెండో విలువ, 6 వాటికంటే పెద్దది. అందువల్ల true.",
+    443: "'a,a,b,b,c,c,c'లో వరుసలు aa, bb, ccc. వాటిని a2, b2, c3గా రాస్తే పొడవు 6."
+  };
+  const teluguExtraDryRuns = {
+    1768: "మొదట a,p; తర్వాత b,q చేర్చండి. మొదటి పదం అయిపోయిన తర్వాత మిగిలిన rsను చివర చేర్చండి.",
+    1071: "'ABABAB' మరియు 'ABAB' రెండూ 'AB'తో తయారవుతాయి. పొడవుల gcd 2 కాబట్టి సమాధానం 'AB'.",
+    1431: "గరిష్ఠం 4. మొదటి పిల్లవాడు 4+1=5తో గరిష్ఠాన్ని చేరుతాడు. మిగతావారికి 1 కలిపినా 4 రాదు.",
+    605: "index 2లో పువ్వు పెట్టడానికి రెండు పొరుగుచోట్లూ ఖాళీగా ఉన్నాయి. ఒక పువ్వు పెట్టగానే కావాల్సిన సంఖ్య పూర్తవుతుంది.",
+    345: "'leetcode'లో అచ్చుల స్థానాలను రెండు చివరల నుంచి జతగా మార్చండి. హల్లులు తమ స్థానాల్లోనే ఉంటాయి.",
+    151: "'a', 'good', 'example' అనే మూడు పదాలను వెనుక నుంచి కలిపి, మధ్యలో ఒక్క ఖాళీ మాత్రమే పెట్టండి.",
+    238: "జాబితాలో 0 ఉన్నందున, ఇతర స్థానాల గుణితాలు 0. 0 ఉన్న స్థానానికి మిగతావి (-1)×1×(-3)×3 = 9.",
+    334: "సంఖ్యలు తగ్గుతూనే ఉన్నాయి. అందువల్ల ముందున్న చిన్న సంఖ్య, మధ్య సంఖ్య, తర్వాతి పెద్ద సంఖ్యల క్రమం ఏర్పడదు.",
+    443: "మూడు వరుస అక్షరాలు a3, తర్వాత b2, తర్వాత a2గా కుదుస్తాయి. మొత్తం రాసే అక్షరాలు 6."
+  };
+  const teluguLogic = {
+    1768: "i అనే indexతో రెండు పదాలనూ చూడండి. ఆ index ఒక పదంలో ఉంటే దాని అక్షరాన్ని చేర్చండి; తర్వాత రెండో పదంలో ఉంటే దానిదీ చేర్చండి.",
+    1071: "ముందుగా str1+str2 మరియు str2+str1 సమానమా చూడండి. సమానమైతే రెండు పొడవుల gcd తీసుకుని, అంత పొడవున్న prefixని సమాధానంగా ఇవ్వండి.",
+    1431: "మొదట గరిష్ఠ క్యాండీల సంఖ్యను కనుక్కోండి. తర్వాత ప్రతి countకి extraCandies కలిపి, గరిష్ఠంతో పోల్చండి.",
+    605: "ప్రతి ఖాళీ స్థానంలో ఎడమ, కుడి పొరుగువారిని చూడండి. రెండూ ఖాళీ అయితే అక్కడ నాటండి; ఇంకా కావాల్సిన సంఖ్యను తగ్గించండి.",
+    345: "ఎడమ, కుడి pointersను string చివరల్లో పెట్టండి. అచ్చు దొరికే వరకు కదిలించి, రెండు అచ్చులు దొరికినప్పుడు మార్చండి.",
+    151: "ఖాళీలను తొలగించి పదాలుగా విడగొట్టండి. పదాలను వెనుక నుంచి ముందుకు ఒక్క ఖాళీతో కలపండి.",
+    238: "ఎడమ నుంచి వచ్చే productను answerలో రాయండి. తర్వాత కుడి నుంచి వచ్చే productతో దాన్ని గుణించండి.",
+    334: "first, second అనే రెండు చిన్న విలువలను ఉంచండి. వాటికంటే పెద్ద సంఖ్య దొరికితే పెరుగుతున్న మూడు సంఖ్యలు ఉన్నాయి.",
+    443: "read pointer ఒకే అక్షరాల వరుసను లెక్కిస్తుంది. write pointer ఆ అక్షరాన్ని, అవసరమైతే count అంకెలను, ముందుభాగంలో రాస్తుంది."
+  };
+  const teluguComplexityWhy = {
+    1768: ["ప్రతి అక్షరాన్ని ఒక్కసారి చూస్తాం.", "ఫలిత అక్షరాలను కొత్తగా నిల్వ చేయాలి."],
+    1071: ["రెండు strings ను ఒకసారి పోల్చి, gcd లెక్కిస్తాం.", "కలిపిన strings కోసం తాత్కాలిక స్థలం అవసరం."],
+    1431: ["గరిష్ఠం కనుక్కోవడానికి, పిల్లలను పోల్చడానికి ఒక్కోసారి జాబితా చూస్తాం.", "ప్రతి పిల్లవాడికి true/false ఫలితం నిల్వ చేయాలి."],
+    605: ["ప్రతి flowerbed స్థానాన్ని గరిష్ఠంగా ఒక్కసారి చూస్తాం.", "కొన్ని counters తప్ప అదనపు జాబితా అవసరం లేదు."],
+    345: ["రెండు pointers అక్షరాల మీదుగా లోపలికి కదులుతాయి.", "మార్చగలిగే అక్షరాల array అవసరం."],
+    151: ["అక్షరాలను పదాలుగా విడదీసి, ఒక్కసారి క్రమపరుస్తాం.", "పదాలు మరియు తిరిగిన ఫలితం నిల్వ అవుతాయి."],
+    238: ["ఎడమ నుంచి, కుడి నుంచి ఒక్కోసారి scan చేస్తాం.", "Output array తప్ప helper arrays అవసరం లేదు."],
+    334: ["ప్రతి సంఖ్యకు ఒక చిన్న update మాత్రమే చేస్తాం.", "రెండు విలువలే గుర్తుంచుకుంటాం."],
+    443: ["ప్రతి అక్షరాన్ని read/write pointers తో పరిశీలిస్తాం.", "అదే arrayలో రాస్తాం; కొన్ని counters మాత్రమే వాడతాం."]
+  };
+  const patternTelugu = {
+    "2D DP": "రెండు strings లేదా స్థానాల జంటల కోసం పట్టికలో చిన్న సమాధానాలను నిల్వ చేసి, వాటితో పెద్ద సమాధానాన్ని కనుగొనండి.",
+    "Two pointers": "రెండు సూచికలను వాడి, ప్రతి దశలో కొంచెం ముందుకు కదిలించండి.",
+    "String math": "పదాల పొడవులు, పునరావృతమయ్యే భాగాలను గణితంతో పోల్చండి.",
+    "Array scan": "జాబితాను ఒకసారి పరిశీలించి, అవసరమైన గరిష్ఠం లేదా సమాచారాన్ని గుర్తుంచుకోండి.",
+    "Greedy": "తర్వాతి దశను చెడగొట్టని సురక్షితమైన ఎంపికను తీసుకోండి.",
+    "String processing": "మొదట వాక్యాన్ని పదాలుగా విడగొట్టి, తర్వాత వాటిని క్రమపరచండి.",
+    "Prefix/suffix": "ప్రతి స్థానానికి ఎడమవైపు, కుడివైపు ఉన్న సమాచారాన్ని కలపండి.",
+    "Fixed window": "నిర్దిష్ట పరిమాణం గల పరిధిని కదుపుతూ పాత లెక్కను సరిచేయండి.",
+    "Variable window": "పరిధిని పెంచండి; నియమం తప్పితే ఎడమ వైపు నుంచి తగ్గించండి.",
+    "Prefix sum": "ఇప్పటివరకు వచ్చిన మొత్తం మొత్తాన్ని గుర్తుంచుకోండి.",
+    "Set": "ఇప్పటికే చూసిన ప్రత్యేక విలువలను ఒక సెట్‌లో ఉంచండి.",
+    "Frequency map": "ప్రతి విలువ ఎన్నిసార్లు వచ్చిందో లెక్కించండి.",
+    "Hashing": "విలువను mapలో ఉంచి, తర్వాత దాన్ని వేగంగా వెతకండి.",
+    "Stack": "చివరగా వచ్చిన కానీ ఇంకా పరిష్కరించని అంశాన్ని ముందుగా చూడండి.",
+    "Queue": "ముందుగా వచ్చిన అంశాన్ని ముందుగా పరిశీలించండి.",
+    "Queue simulation": "వచ్చిన క్రమంలో అంశాలను queueలో ఉంచి, నియమం ప్రకారం ముందున్నదాన్ని తీసుకోండి.",
+    "Slow/fast + reversal": "మధ్యను కనుగొని, రెండో భాగాన్ని తిప్పి, జతలుగా పోల్చండి.",
+    "Slow/fast pointers": "ఒక pointerను వేగంగా, మరొకదాన్ని నెమ్మదిగా కదిపి మధ్య లేదా చక్రాన్ని కనుగొనండి.",
+    "Pointer rearrangement": "కొత్త జాబితా చేయకుండా, nodes యొక్క linksను మార్చండి.",
+    "Pointer reversal": "ప్రతి node యొక్క linkను వెనుక node వైపు మార్చండి.",
+    "DFS recursion": "ఒక branchను పూర్తిగా చూసి, recursion ద్వారా తిరిగి వచ్చే సమాధానాలను కలపండి.",
+    "DFS": "ఒక మార్గాన్ని పూర్తిగా చూసి, తర్వాత వెనక్కి వచ్చి మరో మార్గాన్ని చూడండి.",
+    "DFS + graph": "ప్రతి node నుంచి దాని పొరుగువారిని DFSతో సందర్శించి అవసరమైన సమాచారాన్ని సేకరించండి.",
+    "DFS + prefix sum": "మార్గంలో prefix sumను ఉంచి, అవసరమైన path sumలను లెక్కించండి.",
+    "DFS components": "ప్రతి సందర్శించని node నుంచి DFS మొదలుపెట్టి, వేర్వేరు groupsను లెక్కించండి.",
+    "DFS path state": "ప్రస్తుత nodeకి వచ్చే మార్గం నుంచి అవసరమైన stateను వెంట తీసుకెళ్లండి.",
+    "DFS state": "ప్రతి childకి చిన్న stateను పంపి, తిరిగి వచ్చినప్పుడు సమాధానాన్ని నవీకరించండి.",
+    "BFS": "ముందుగా దగ్గరలో ఉన్న స్థానాలను పరిశీలించండి.",
+    "BFS shortest path": "ప్రారంభ స్థానం నుంచి level by levelగా వెతకండి; మొదట చేరిన మార్గమే అతి తక్కువ దూరం.",
+    "Multi-source BFS": "అన్ని ప్రారంభ స్థానాలను ఒకేసారి queueలో పెట్టి, ఒకేసారి వ్యాప్తి చెందే ప్రక్రియను అనుకరించండి.",
+    "Binary search": "సమాధానం ఎడమా కుడినా అని చూసి, వెతుకుతున్న పరిధిని సగం చేయండి.",
+    "Binary search on answer": "ఒక సమాధానం సాధ్యమా అని పరీక్షించండి; సాధ్యమైతే చిన్నదాన్ని, కాకపోతే పెద్దదాన్ని వెతకండి.",
+    "Backtracking": "ఒక ఎంపిక చేసి ముందుకు వెళ్లండి; అది సరిపోకపోతే వెనక్కి వచ్చి మరోదాన్ని ప్రయత్నించండి.",
+    "DP": "చిన్న ప్రశ్నల సమాధానాలను దాచుకుని, వాటితో పెద్ద సమాధానాన్ని కట్టండి.",
+    "DP / iteration": "ప్రతి దశలో ముందరి సమాధానాలను ఉపయోగించి, అదే లెక్కను మళ్లీ చేయకుండా ముందుకు వెళ్లండి.",
+    "DP state recurrence": "ప్రస్తుత స్థితి విలువను కొన్ని ముందరి states నుంచి లెక్కించండి.",
+    "DP states": "వేర్వేరు నిర్ణయాలకు అవసరమైన కొద్ది statesను మాత్రమే నిల్వ చేయండి.",
+    "Bit DP": "ముందరి సంఖ్యలోని bitల లెక్కను ఉపయోగించి తర్వాతి సంఖ్యకు సమాధానం కనుగొనండి.",
+    "Bitwise": "ప్రతి bit స్థానాన్ని విడిగా చూసి, సరిపోని bitలను సరిచేయండి.",
+    "BST": "చిన్నవి ఎడమవైపు, పెద్దవి కుడివైపు ఉంటాయనే నియమంతో అవసరం లేని branchలను వదలండి.",
+    "BST traversal": "ప్రస్తుత విలువతో పోల్చి, ఎడమ లేదా కుడి branchలో మాత్రమే వెతకండి.",
+    "Graph traversal": "ప్రతి nodeను సందర్శించినట్టు గుర్తించి, దాని connectionsను అన్వేషించండి.",
+    "Weighted graph": "ప్రతి connectionపై ఉన్న ratio లేదా weightను గుర్తుంచుకుని, మార్గంలో వాటిని కలపండి.",
+    "Heap / selection": "heapలో అవసరమైన పెద్ద లేదా చిన్న candidateను వెంటనే తీసుకోండి.",
+    "Heap + set": "తదుపరి చిన్న సంఖ్య కోసం heap, తిరిగి చేర్చిన సంఖ్యల కోసం set వాడండి.",
+    "Heap + greedy": "ప్రతి దశలో ఉత్తమ candidateను heap నుంచి తీసుకుని greedy నిర్ణయం చేయండి.",
+    "Two heaps": "రెండు వేర్వేరు సమూహాల ఉత్తమ candidateలను రెండు heapsలో నిర్వహించండి.",
+    "Greedy intervals": "intervalలను ముగింపు సమయంతో క్రమపరచి, ఎక్కువ స్థలం మిగిలే ఎంపిక చేయండి.",
+    "XOR": "ఒకే విలువల జంటలు తొలగిపోయేలా XOR లక్షణాన్ని వాడండి.",
+    "Trie": "ఒకే మొదటి అక్షరాలు ఉన్న పదాలను కలిపి, అక్షరం అక్షరంగా వెతకండి.",
+    "Trie / sorted search": "పదాలను క్రమపరచి లేదా trieలో ఉంచి, ఇచ్చిన prefixకి సరిపోయేవాటిని కనుగొనండి.",
+    "Monotonic stack": "స్టాక్‌లో విలువలను క్రమంలో ఉంచి, తదుపరి పెద్ద లేదా చిన్న విలువను కనుగొనండి."
+  };
+  const specificAlgorithms = {
+    1768: {
+      start: "Start with word1 and word2.",
+      setup: "Set i = 0 and result = empty.",
+      question: "Do either words still have a character at index i?",
+      yes: "Add word1[i] if it exists, then add word2[i] if it exists.",
+      update: "Increase i by 1 and repeat the check.",
+      no: "No characters remain to add.",
+      result: "Return result."
+    },
+    1071: {
+      start: "Start with str1 and str2.",
+      setup: "Prepare both concatenation orders: str1 + str2 and str2 + str1.",
+      question: "Are the two concatenations equal?",
+      yes: "Find gcd of the string lengths.",
+      update: "Take that many characters from the start of str1.",
+      no: "The strings do not share a repeating base.",
+      result: "Return the prefix, or an empty string when the check failed."
+    },
+    1431: {
+      start: "Start with the candies list and extraCandies.",
+      setup: "Find the current maximum candy count.",
+      question: "Is there another child to check?",
+      yes: "Add extraCandies to this child's count and compare it with the maximum.",
+      update: "Save true or false, then move to the next child.",
+      no: "Every child has been checked.",
+      result: "Return the list of true/false answers."
+    },
+    605: {
+      start: "Start with the flowerbed and the number n.",
+      setup: "Set the plot index to 0; treat plots outside the bed as empty.",
+      question: "Are flowers still needed and plots left to inspect?",
+      yes: "If this plot and both neighbors are empty, plant a flower here.",
+      update: "Decrease n after planting, then move to the next plot.",
+      no: "Stop when n reaches 0 or the last plot is checked.",
+      result: "Return whether n is 0."
+    },
+    345: {
+      start: "Start with string s.",
+      setup: "Copy s into a character array; put left and right pointers at its ends.",
+      question: "Are left and right still before each other?",
+      yes: "Move each pointer until it finds a vowel, then swap those vowels.",
+      update: "Move left forward and right backward.",
+      no: "The pointers met or crossed; all vowel pairs have been handled.",
+      result: "Return the rebuilt string."
+    },
+    151: {
+      start: "Start with the input sentence.",
+      setup: "Set i at the last character and create an empty result.",
+      question: "Is there another word before or at i?",
+      yes: "Skip spaces, then find the current word by scanning left.",
+      update: "Append that word with one separator, then continue before it.",
+      no: "The scan has reached the beginning of the sentence.",
+      result: "Return the words in reverse order with single spaces."
+    },
+    238: {
+      start: "Start with nums.",
+      setup: "Create answer; set prefix = 1.",
+      question: "Are there positions left in the left-to-right pass?",
+      yes: "Write the product before this position into answer[i].",
+      update: "Multiply prefix by nums[i], then move right.",
+      no: "The prefix pass is done; start a right-to-left pass with suffix = 1.",
+      result: "Multiply each answer position by its suffix product, then return answer without division.",
+      repeat: "↻ Continue the prefix pass; then run the suffix pass.",
+      noLabel: "NO · SUFFIX PASS"
+    },
+    334: {
+      start: "Start with nums.",
+      setup: "Set first and second to infinity.",
+      question: "Is there another number to inspect?",
+      yes: "Replace first or second with a smaller value; if the number is larger than both, a triplet is found.",
+      update: "Move to the next number.",
+      no: "The list ended without finding a triplet.",
+      result: "Return true as soon as the triplet is found; otherwise return false."
+    },
+    443: {
+      start: "Start with the character array.",
+      setup: "Set read = 0 and write = 0.",
+      question: "Are unread characters left?",
+      yes: "Find this character's full run; write the character and its count when greater than 1.",
+      update: "Set read to the next run and continue writing at write.",
+      no: "All character runs have been compressed.",
+      result: "Return write, the new length."
+    }
+  };
+  const makeAlgorithmFlow = (setup, question, yes, update, no, result, repeat, yesLabel, noLabel) => ({
+    setup,
+    question,
+    yes,
+    update,
+    no,
+    result,
+    repeat: repeat || "↻ Repeat the check",
+    yesLabel,
+    noLabel
+  });
+  Object.assign(specificAlgorithms, {
+    283: makeAlgorithmFlow(
+      "Set write = 0, the next position for a non-zero value.",
+      "Are there unread values?",
+      "If nums[read] is non-zero, copy it to nums[write].",
+      "Advance read and write only when a non-zero value is copied.",
+      "All values have been scanned.",
+      "Fill the remaining positions with zeroes and return the modified array.",
+      "↻ Scan the next value."
+    ),
+    392: makeAlgorithmFlow(
+      "Set i = 0 for s and j = 0 for t.",
+      "Are there characters left in t and unmatched characters in s?",
+      "If t[j] equals s[i], advance i to match the next character of s.",
+      "Advance j for every character examined in t.",
+      "t ended or every character of s was matched.",
+      "Return whether i reached s.length.",
+      "↻ Continue scanning t."
+    ),
+    11: makeAlgorithmFlow(
+      "Place left and right at the two ends; set bestArea = 0.",
+      "Are left and right still different positions?",
+      "Compute (right - left) × min(height[left], height[right]) and keep the larger area.",
+      "Move the pointer at the shorter wall inward; it is the only move that can improve the limiting height.",
+      "The pointers met, so every useful pair has been considered.",
+      "Return bestArea.",
+      "↻ Recalculate with the narrower container."
+    ),
+    1679: makeAlgorithmFlow(
+      "Sort nums; place left and right at opposite ends and set pairs = 0.",
+      "Are at least two values left and fewer than maxOperations pairs found?",
+      "Compare nums[left] + nums[right] with k.",
+      "If equal, count the pair and move both pointers; if low, move left; if high, move right.",
+      "No valid pair of positions remains or the operation limit is reached.",
+      "Return pairs.",
+      "↻ Try the next candidate pair."
+    ),
+    643: makeAlgorithmFlow(
+      "Sum the first k values; set bestSum to that window sum.",
+      "Is there another complete window after the current one?",
+      "Slide one step: subtract the value leaving and add the value entering.",
+      "Keep the larger window sum and advance the right edge.",
+      "Every length-k window has been checked.",
+      "Return bestSum / k.",
+      "↻ Evaluate the next length-k window."
+    ),
+    1456: makeAlgorithmFlow(
+      "Count vowels in the first k characters; set best to that count.",
+      "Can the length-k window move one character to the right?",
+      "Remove the outgoing character's vowel contribution and add the incoming character's contribution.",
+      "Update best with the new vowel count.",
+      "The last length-k substring has been checked.",
+      "Return best.",
+      "↻ Slide the window by one character."
+    ),
+    1004: makeAlgorithmFlow(
+      "Set left = 0, zeroCount = 0, and bestLength = 0.",
+      "Are there more values to add at the right edge?",
+      "Add nums[right]; increase zeroCount if it is zero.",
+      "While zeroCount > k, move left forward and remove any departed zero; then update bestLength.",
+      "Every right edge has been processed.",
+      "Return bestLength.",
+      "↻ Extend the window, shrinking it only when it has too many zeroes."
+    ),
+    1493: makeAlgorithmFlow(
+      "Set left = 0, zeroCount = 0, and bestLength = 0.",
+      "Are there more values to add at the right edge?",
+      "Add nums[right] and count it if it is zero.",
+      "Shrink until at most one zero remains; record right - left because one element must be deleted.",
+      "The array has been scanned.",
+      "Return bestLength.",
+      "↻ Grow the window and keep at most one zero inside it."
+    ),
+    1732: makeAlgorithmFlow(
+      "Set altitude = 0 and highest = 0, since the trip starts at altitude zero.",
+      "Are there gains left to apply?",
+      "Add the current gain to altitude.",
+      "Update highest if the new altitude is larger.",
+      "Every gain has been applied.",
+      "Return highest.",
+      "↻ Move to the next altitude change."
+    ),
+    724: makeAlgorithmFlow(
+      "Compute total = sum(nums); set leftSum = 0.",
+      "Is there an index left to test?",
+      "At index i, compare leftSum with total - leftSum - nums[i].",
+      "If equal, return i; otherwise add nums[i] to leftSum and continue.",
+      "No index has equal left and right sums.",
+      "Return -1.",
+      "↻ Test the next index."
+    ),
+    2215: makeAlgorithmFlow(
+      "Build a set for each array and prepare two result lists.",
+      "Are there values left in either array to check?",
+      "Add a value from nums1 only if absent from set2; add a value from nums2 only if absent from set1.",
+      "Continue through both arrays, keeping each result unique.",
+      "Both arrays have been checked.",
+      "Return the two lists of distinct values.",
+      "↻ Check the next value against the opposite set."
+    ),
+    1207: makeAlgorithmFlow(
+      "Count each number's frequency in a map.",
+      "Are any frequencies left to examine?",
+      "Try to add the frequency to a set of frequencies.",
+      "If it is already present, return false; otherwise continue.",
+      "Every frequency was unique.",
+      "Return true.",
+      "↻ Check the next frequency."
+    ),
+    1657: makeAlgorithmFlow(
+      "Count each character in both strings.",
+      "Do both strings have the same set of present characters?",
+      "If not, return false; otherwise sort both lists of nonzero frequencies.",
+      "Compare the sorted frequency lists.",
+      "The character sets differ or a frequency differs.",
+      "Return true only when both the character sets and frequency lists match.",
+      "↻ Compare the next character or frequency."
+    ),
+    2352: makeAlgorithmFlow(
+      "Encode each row and count how often each row key occurs.",
+      "Are there columns left to form and check?",
+      "Build the current column key and add its row-key frequency to the pair count.",
+      "Move to the next column.",
+      "Every column has been checked.",
+      "Return the number of equal row-column pairs.",
+      "↻ Build the next column key."
+    ),
+    2390: makeAlgorithmFlow(
+      "Create an empty character stack.",
+      "Are there characters left in s?",
+      "Push an ordinary character; when a star appears, pop the most recent character.",
+      "Continue with the next character.",
+      "The full string has been processed.",
+      "Join the remaining stack characters and return them.",
+      "↻ Apply the rule to the next character."
+    ),
+    735: makeAlgorithmFlow(
+      "Create an empty stack for asteroids that survive so far.",
+      "Are there asteroids left to process?",
+      "While the stack top moves right and the current asteroid moves left, resolve their size-based collision.",
+      "Push the current asteroid only if it survived; continue to the next one.",
+      "Every asteroid has been processed.",
+      "Return the stack of surviving asteroids.",
+      "↻ Resolve any collision, then inspect the next asteroid."
+    ),
+    394: makeAlgorithmFlow(
+      "Create stacks for repeat counts and saved text; set current text to empty.",
+      "Are there encoded characters left?",
+      "Accumulate digits; on '[', save the count and prefix; on ']', expand the saved prefix plus repeated text.",
+      "Append ordinary letters to the current text and advance.",
+      "The encoded string has ended.",
+      "Return the fully expanded text.",
+      "↻ Read the next character, nesting or closing a repeat as needed."
+    ),
+    933: makeAlgorithmFlow(
+      "Receive request time t and append it to the queue.",
+      "Is the oldest queued time smaller than t - 3000?",
+      "Remove that outdated time from the front of the queue.",
+      "Repeat until the front is within the inclusive 3000-millisecond window.",
+      "No outdated request remains.",
+      "Return the queue size for this request.",
+      "↻ Remove another outdated request, if present."
+    ),
+    649: makeAlgorithmFlow(
+      "Queue Radiant and Dire senator indices separately; set n to the senate length.",
+      "Do both queues still contain a senator?",
+      "Remove the front senator from each queue; the earlier index bans the other.",
+      "Re-enqueue the winner at index + n so it acts in a later round.",
+      "One party's queue is empty.",
+      "Return the party whose queue is not empty.",
+      "↻ Compare the next active senators."
+    ),
+    2095: makeAlgorithmFlow(
+      "Set slow and fast to head; keep prev to track the node before slow.",
+      "Can fast advance by two nodes?",
+      "Advance slow by one and fast by two, updating prev before moving slow.",
+      "When fast cannot advance, bypass slow through prev.next.",
+      "slow is at the middle node (the second middle for an even length).",
+      "Return prev.next for a one-node list, otherwise return head after unlinking slow.",
+      "↻ Move toward the list's midpoint."
+    ),
+    328: makeAlgorithmFlow(
+      "Keep pointers to the odd-position and even-position nodes and save the even head.",
+      "Is another even-position node available to link?",
+      "Link the next odd node to the next odd node, and the next even node to the next even node.",
+      "Advance both chains while preserving their next pointers.",
+      "The nodes have been split into odd and even positions.",
+      "Attach the even chain after the odd tail and return head.",
+      "↻ Extend each position chain."
+    ),
+    206: makeAlgorithmFlow(
+      "Set prev = null and current = head.",
+      "Is current a node?",
+      "Save current.next before changing the link.",
+      "Point current.next to prev, then advance prev and current.",
+      "current is null, so every link has been reversed.",
+      "Return prev as the new head.",
+      "↻ Reverse one link and advance."
+    ),
+    2130: makeAlgorithmFlow(
+      "Find the midpoint with slow/fast pointers; prepare the second half for reversal.",
+      "Are there nodes left in the reversed half?",
+      "Pair its current value with the corresponding first-half value and update the maximum sum.",
+      "Advance both pointers.",
+      "All twin pairs have been compared.",
+      "Return the maximum twin sum.",
+      "↻ Compare the next pair of nodes."
+    ),
+    104: makeAlgorithmFlow(
+      "Start a recursive depth calculation at the root.",
+      "Is the current node null?",
+      "Return depth 0 for this empty child.",
+      "Pass the base-case value back to the parent call.",
+      "The node exists; recursively calculate its left and right depths.",
+      "Return 1 + max(leftDepth, rightDepth) for this call; the root call is the answer.",
+      "↻ Recurse into children, then combine their returned depths.",
+      "YES · BASE CASE",
+      "NO · RECURSE"
+    ),
+    872: makeAlgorithmFlow(
+      "Traverse each tree left-to-right and collect values only at leaf nodes.",
+      "Are there nodes left in either tree traversal?",
+      "Visit left before right; append a node's value only when it has no children.",
+      "Build the two leaf-value sequences.",
+      "Both trees have been fully traversed.",
+      "Return whether the two leaf sequences are equal.",
+      "↻ Visit the next node in left-to-right order."
+    ),
+    1448: makeAlgorithmFlow(
+      "Start DFS at the root with the path maximum initialized below any node value.",
+      "Is there a node on this path to process?",
+      "Count it as good when its value is at least the maximum seen before it.",
+      "Pass max(previous maximum, node value) to both children.",
+      "The current path has reached a null child.",
+      "Return the total good-node count.",
+      "↻ Continue DFS with the updated path maximum."
+    ),
+    437: makeAlgorithmFlow(
+      "Set prefixSum = 0 and seed a frequency map with prefix 0 occurring once.",
+      "Is there a node in the current DFS path?",
+      "Add its value; count prior prefixes equal to prefixSum - targetSum.",
+      "Add this prefix to the map, recurse into children, then remove it when backtracking.",
+      "The current path has reached a null child.",
+      "Return the accumulated count of downward target-sum paths.",
+      "↻ Carry the path prefix into a child, then undo it on return."
+    ),
+    1372: makeAlgorithmFlow(
+      "Start DFS with left- and right-starting ZigZag lengths for the root.",
+      "Is there a node whose child states need processing?",
+      "A left move continues the parent's right-starting path; a right move continues its left-starting path.",
+      "Update the global maximum and pass the two lengths to each child.",
+      "Every root-to-descendant choice has been explored.",
+      "Return the longest ZigZag length.",
+      "↻ Recurse with the direction-specific lengths."
+    ),
+    236: makeAlgorithmFlow(
+      "Start a recursive search at the root for p and q.",
+      "Is the current node null, p, or q?",
+      "Return this node (including null) to the parent call.",
+      "Pass the returned value upward.",
+      "Otherwise search both children; if both results exist, this node is the split point.",
+      "Return the non-null child result, or the root call's lowest common ancestor.",
+      "↻ Search both subtrees and combine their returned nodes.",
+      "YES · RETURN NODE",
+      "NO · SEARCH CHILDREN"
+    ),
+    199: makeAlgorithmFlow(
+      "Queue the root and prepare a list for rightmost values.",
+      "Is the queue nonempty at the start of a level?",
+      "Process exactly the current queue size so only one tree level is handled.",
+      "Append the level's last value, then queue its children from left to right.",
+      "All levels have been processed.",
+      "Return the recorded right-side view.",
+      "↻ Move to the next level."
+    ),
+    1161: makeAlgorithmFlow(
+      "Queue the root; initialize the best level sum and level number.",
+      "Is another tree level waiting in the queue?",
+      "Remove exactly that level's nodes and add their values.",
+      "Update the best sum/level if larger, then enqueue children.",
+      "The queue is empty.",
+      "Return the level with the greatest sum.",
+      "↻ Sum the next level."
+    ),
+    700: makeAlgorithmFlow(
+      "Set current to the BST root.",
+      "Is current non-null and not the target value?",
+      "If target is smaller, move left; otherwise move right.",
+      "Continue until the value is found or the search falls off the tree.",
+      "The target is found or current becomes null.",
+      "Return current (the matching node, or null).",
+      "↻ Compare at the next BST node."
+    ),
+    450: makeAlgorithmFlow(
+      "Start at the root and keep track of the parent while searching for key.",
+      "Is the current node present and different from key?",
+      "Move left or right according to the BST ordering.",
+      "At the match, reconnect its child if it has at most one; otherwise copy the right-subtree successor and remove that successor.",
+      "The key was found or the search reached null.",
+      "Return the possibly updated root.",
+      "↻ Follow the one BST branch that can contain key."
+    ),
+    841: makeAlgorithmFlow(
+      "Start DFS or BFS at room 0 and mark it visited.",
+      "Are there reachable rooms left to explore?",
+      "For each key in the current room, visit the room if it has not been seen.",
+      "Add newly discovered rooms to the traversal.",
+      "No unvisited keyed room remains reachable.",
+      "Return whether every room was visited.",
+      "↻ Follow another key."
+    ),
+    547: makeAlgorithmFlow(
+      "Set provinceCount = 0 and mark every city unvisited.",
+      "Is there an unvisited city?",
+      "Start a traversal there and mark every city connected to it.",
+      "Increment provinceCount once for that complete connected component.",
+      "Every city belongs to a discovered component.",
+      "Return provinceCount.",
+      "↻ Start the next component, if any."
+    ),
+    1466: makeAlgorithmFlow(
+      "Build adjacency entries from city 0, recording whether each traversed road points the wrong way.",
+      "Are there neighboring cities left in the DFS/BFS?",
+      "Visit each unvisited neighbor and add its reversal cost.",
+      "Continue outward from city 0, marking cities visited.",
+      "All cities have been reached.",
+      "Return the total number of roads to reverse.",
+      "↻ Follow the next edge away from city 0."
+    ),
+    399: makeAlgorithmFlow(
+      "Build a weighted graph with a/b = value and b/a = 1/value.",
+      "Are there queries left to answer?",
+      "Search from the query's source while multiplying edge ratios along the path.",
+      "Return -1 for an unknown or unreachable pair; otherwise save the path product.",
+      "Every query has been answered.",
+      "Return the list of query results.",
+      "↻ Search the graph for the next query."
+    ),
+    1926: makeAlgorithmFlow(
+      "Queue the entrance with distance 0 and mark it visited.",
+      "Is there a maze cell left in the BFS queue?",
+      "Explore its four open, unvisited neighbors at distance +1.",
+      "If a dequeued cell is a border exit other than the entrance, return its distance.",
+      "The queue empties without reaching an exit.",
+      "Return -1 when no exit is reachable.",
+      "↻ Explore the next distance layer."
+    ),
+    994: makeAlgorithmFlow(
+      "Queue every rotten orange and count all fresh oranges.",
+      "Are fresh oranges left and any newly rotten oranges to spread from?",
+      "Process the current queue level; each adjacent fresh orange becomes rotten.",
+      "Decrease fresh for each change and increment minutes after the level.",
+      "No fresh orange remains or no more spread is possible.",
+      "Return minutes if fresh is zero; otherwise return -1.",
+      "↻ Spread rot for one more minute."
+    ),
+    215: makeAlgorithmFlow(
+      "Set target index = nums.length - k and choose a pivot.",
+      "Is the pivot's final partition index different from target?",
+      "Partition values so smaller values are on one side and larger values on the other.",
+      "Keep only the side containing target and partition again.",
+      "The pivot is at target.",
+      "Return nums[target], the kth largest value.",
+      "↻ Narrow the search to the target's side."
+    ),
+    2336: makeAlgorithmFlow(
+      "Track nextFresh, the smallest never-popped value, plus a min-heap/set of restored values.",
+      "Is there a restored value smaller than nextFresh?",
+      "If yes, pop and return the smallest restored value; otherwise return nextFresh and increment it.",
+      "For addBack(num), store it only when num < nextFresh and it is not already stored.",
+      "A popSmallest operation always has a value available.",
+      "Return the smallest available value for each pop operation.",
+      "↻ Handle the next operation."
+    ),
+    2542: makeAlgorithmFlow(
+      "Sort indices by nums2 descending; create a min-heap and running sum for nums1.",
+      "Are candidate indices left to process?",
+      "Add this nums1 value; keep only the k largest nums1 values in the heap.",
+      "When heap size is k, score sum(nums1) × current nums2 and update the best.",
+      "Every nums2 threshold has been considered.",
+      "Return the maximum subsequence score.",
+      "↻ Add the next candidate threshold."
+    ),
+    2462: makeAlgorithmFlow(
+      "Fill min-heaps with up to candidates workers from the left and right ends.",
+      "Have fewer than k workers been hired?",
+      "Hire the cheaper heap top; on a tie, choose the smaller original index.",
+      "Add that worker's cost and refill from the same side if workers remain.",
+      "k hires have been made.",
+      "Return the total hiring cost.",
+      "↻ Compare the next available candidates."
+    ),
+    374: makeAlgorithmFlow(
+      "Set low = 1 and high = n.",
+      "Is low <= high?",
+      "Guess mid and read whether the secret is lower, higher, or equal.",
+      "Move high to mid - 1 or low to mid + 1 according to the feedback.",
+      "The guess matched the secret.",
+      "Return mid.",
+      "↻ Guess the middle of the remaining range."
+    ),
+    2300: makeAlgorithmFlow(
+      "Sort potions in ascending order and set successfulPairs = 0.",
+      "Are spells left to check?",
+      "For this spell, binary-search the first potion where spell × potion >= success.",
+      "Add the number of potions from that index to the end.",
+      "Every spell has been processed.",
+      "Return successfulPairs.",
+      "↻ Find the threshold for the next spell."
+    ),
+    162: makeAlgorithmFlow(
+      "Set low = 0 and high = nums.length - 1; treat outside neighbors as negative infinity.",
+      "Are low and high different?",
+      "Compare nums[mid] with nums[mid + 1].",
+      "If the slope rises, keep the right half; otherwise keep the left half including mid.",
+      "One candidate index remains.",
+      "Return the remaining peak index.",
+      "↻ Keep the half that must contain a peak."
+    ),
+    875: makeAlgorithmFlow(
+      "Set the minimum speed to 1 and maximum speed to the largest pile.",
+      "Is there a speed range left to test?",
+      "Try mid speed and sum ceil(pile / mid) hours across all piles.",
+      "If hours <= h, save mid and search slower; otherwise search faster.",
+      "The range is exhausted after recording the smallest feasible speed.",
+      "Return the minimum speed that finishes within h hours.",
+      "↻ Halve the possible speed range."
+    ),
+    17: makeAlgorithmFlow(
+      "Map each digit to letters and start with an empty path.",
+      "Are there digits left at the current depth?",
+      "Try each letter mapped from the current digit and append it to the path.",
+      "Recurse to the next digit, then remove the letter to try its sibling.",
+      "The path has one letter per input digit.",
+      "Add the completed path to the answer; return all combinations.",
+      "↻ Explore the next letter choice."
+    ),
+    216: makeAlgorithmFlow(
+      "Start with next digit 1, an empty path, k picks, and target sum.",
+      "Can another increasing digit be chosen without exceeding the target?",
+      "Choose a digit, reduce picks and remaining sum, then recurse using only larger digits.",
+      "Undo the choice; prune when too few digits remain or the sum is impossible.",
+      "The path has k digits or no valid choice remains.",
+      "Save a path only when k picks are used and remaining sum is zero; return all paths.",
+      "↻ Try the next larger digit."
+    ),
+    1137: makeAlgorithmFlow(
+      "Handle n = 0, 1, or 2 directly; initialize the first three Tribonacci values.",
+      "Are there indices from 3 through n left?",
+      "Compute next = first + second + third.",
+      "Shift the three saved values forward.",
+      "The nth value has been computed.",
+      "Return the value for index n.",
+      "↻ Compute the next Tribonacci number."
+    ),
+    746: makeAlgorithmFlow(
+      "Use the first two costs as starting states (or zero when already at the top).",
+      "Are there steps from index 2 onward?",
+      "Set costToReachHere = cost[i] + min(cost to reach i-1, cost to reach i-2).",
+      "Keep the latest two costs and move to the next step.",
+      "All step costs have been processed.",
+      "Return the cheaper cost of reaching the top from the final two steps.",
+      "↻ Reuse the previous two minimum costs."
+    ),
+    198: makeAlgorithmFlow(
+      "Set the best robbery amounts for the first two houses.",
+      "Are there houses left to consider?",
+      "Compare skipping this house with robbing it plus the best amount from two houses back.",
+      "Save the larger amount and shift the two rolling states.",
+      "Every house has been considered.",
+      "Return the best amount without robbing adjacent houses.",
+      "↻ Decide whether to rob or skip the next house."
+    ),
+    790: makeAlgorithmFlow(
+      "Return n directly when n < 3; otherwise set dp[0] = 1, dp[1] = 1, and dp[2] = 2.",
+      "Are there widths i from 3 through n left to compute?",
+      "Use dp[i] = (2 × dp[i - 1] + dp[i - 3]) mod 1,000,000,007.",
+      "Shift the three rolling values forward to represent dp[i - 3], dp[i - 2], and dp[i - 1].",
+      "The board width n is fully processed.",
+      "Return the number of tilings modulo 1,000,000,007.",
+      "↻ Compute the next full-width tiling count."
+    ),
+    62: makeAlgorithmFlow(
+      "Create a one-dimensional ways array; initialize the start cell to one path.",
+      "Are there grid cells left in row-major order?",
+      "For a non-first-column cell, add paths from the left to the paths from above.",
+      "Keep the updated count in ways[column].",
+      "The bottom-right cell has been processed.",
+      "Return the path count stored for the destination.",
+      "↻ Update the next grid cell."
+    ),
+    1143: makeAlgorithmFlow(
+      "Create a DP table for prefixes of text1 and text2; empty-prefix values are zero.",
+      "Are there character pairs left in the table?",
+      "If characters match, use diagonal + 1; otherwise take the larger top or left value.",
+      "Store the result for this pair of prefixes.",
+      "The full prefix table has been filled.",
+      "Return the bottom-right LCS length.",
+      "↻ Fill the next DP cell."
+    ),
+    714: makeAlgorithmFlow(
+      "Initialize cash (not holding) and hold (holding a share) states.",
+      "Are there prices left to process?",
+      "Update cash by possibly selling; update hold by possibly buying and paying the fee.",
+      "Use the previous day's states for both transitions.",
+      "The last price has been processed.",
+      "Return cash, the best profit while not holding a share.",
+      "↻ Apply both state transitions for the next price."
+    ),
+    72: makeAlgorithmFlow(
+      "Initialize the first DP row and column as insertion/deletion counts.",
+      "Are there character pairs left to compare?",
+      "If characters match, copy the diagonal cost; otherwise add one to the cheapest insert, delete, or replace.",
+      "Store the edit distance for the two current prefixes.",
+      "The full DP table has been filled.",
+      "Return the bottom-right edit distance.",
+      "↻ Fill the next prefix-pair state."
+    ),
+    338: makeAlgorithmFlow(
+      "Set bits[0] = 0.",
+      "Are there values from 1 through n left?",
+      "Use bits[i] = bits[i >> 1] + (i & 1).",
+      "Store the count and advance i.",
+      "Every number through n has been processed.",
+      "Return the bits array.",
+      "↻ Derive the next count from an already-computed smaller number."
+    ),
+    136: makeAlgorithmFlow(
+      "Set result = 0.",
+      "Are numbers left in the array?",
+      "XOR the current number into result.",
+      "Continue; each duplicated pair cancels because x XOR x = 0.",
+      "All numbers have been combined.",
+      "Return result, the unpaired number.",
+      "↻ XOR the next number into the running result."
+    ),
+    1318: makeAlgorithmFlow(
+      "Set flips = 0 and inspect the bits of a, b, and c.",
+      "Are any relevant bits left?",
+      "If c's bit is 1, a and b need at least one 1; if c's bit is 0, count every 1 in a and b.",
+      "Add the required flips and shift to the next bit.",
+      "All bits have been inspected.",
+      "Return flips.",
+      "↻ Evaluate the next bit position."
+    ),
+    208: makeAlgorithmFlow(
+      "Start at the trie root for the requested insert, search, or prefix operation.",
+      "Are characters left in the input word?",
+      "Follow the matching child; create it for insert, or fail search/prefix if it is absent.",
+      "Advance to the child for the next character.",
+      "The word's characters have been consumed.",
+      "For insert mark the final node as a word; for search check word-end, and for prefix return true.",
+      "↻ Follow or create the next character edge."
+    ),
+    1268: makeAlgorithmFlow(
+      "Sort products lexicographically and start with an empty prefix.",
+      "Are search-word characters left?",
+      "Append the next character and find products beginning with the prefix.",
+      "Keep the first three matching products in sorted order.",
+      "All characters have been used or no products match.",
+      "Return the suggestion list for each prefix.",
+      "↻ Extend the prefix by one character."
+    ),
+    435: makeAlgorithmFlow(
+      "Sort intervals by end time; set lastEnd before the first interval.",
+      "Are intervals left to inspect?",
+      "Keep the interval if its start is at least lastEnd; otherwise count it as removed.",
+      "When kept, update lastEnd to this interval's end.",
+      "Every interval has been considered.",
+      "Return the number removed: total intervals minus kept intervals.",
+      "↻ Choose the next interval with the earliest ending time."
+    ),
+    452: makeAlgorithmFlow(
+      "Sort balloons by their end coordinate and set arrows = 0.",
+      "Are balloons left outside the current arrow's coverage?",
+      "Shoot an arrow at the current balloon's end coordinate.",
+      "Skip every balloon whose start is at or before that coordinate; then find the next uncovered balloon.",
+      "All balloons are covered.",
+      "Return arrows.",
+      "↻ Place the next arrow at the earliest uncovered balloon's end."
+    ),
+    739: makeAlgorithmFlow(
+      "Create a stack of unresolved day indices and a zero-filled answer array.",
+      "Are days left to process?",
+      "While today's temperature is warmer than the stack top, pop that day and write the day difference.",
+      "Push today's index after resolving any colder days.",
+      "No warmer future day exists for the remaining stack entries.",
+      "Return the answer array; unresolved days keep value zero.",
+      "↻ Process the next day's temperature."
+    ),
+    901: makeAlgorithmFlow(
+      "Create a decreasing stack of price/span pairs.",
+      "Has a new price arrived?",
+      "Pop and add spans for all prior prices less than or equal to today's price.",
+      "Push today's price with its combined span.",
+      "The next call is made with a future price.",
+      "Return the combined span for this call.",
+      "↻ Apply the rule to each next price."
+    )
+  });
+  const algorithmPlanFor = (number, title, pattern, idea) => {
+    const plan = specificAlgorithms[number];
+    if (!plan) throw new Error(`Missing problem-specific algorithm flow for ${number} — ${title}.`);
+    return {
+      start: `Start with ${title} input.`,
+      ...plan,
+      repeat: plan.repeat || "↻ Continue with the updated state until the input or search is complete."
+    };
+  };
+  card.innerHTML = `
+    <div class="modal-head">
+      <div><h2 id="v2Title"></h2><div class="modal-note" id="v2Meta"></div><span class="v3-start-here">Start with Beginner Guide</span></div>
+      <div class="modal-actions">
+        <button class="modal-full-view" type="button" aria-label="Open full view" aria-pressed="false" title="Open full view">⛶</button>
+        <button class="modal-close" type="button" aria-label="Close">Close</button>
+      </div>
+    </div>
+    <div class="v4-tabs" role="tablist" aria-label="Problem view">
+      <button type="button" class="v4-tab active" role="tab" aria-selected="true" data-view="explanation">Explanation</button>
+      <button type="button" class="v4-tab" role="tab" aria-selected="false" data-view="solution">Solution</button>
+      <button type="button" class="v4-tab" role="tab" aria-selected="false" data-view="code">Code</button>
+      <button type="button" class="v4-tab" role="tab" aria-selected="false" data-view="telugu">తెలుగు</button>
+      <button type="button" class="v4-tab" role="tab" aria-selected="false" data-view="algorithm">Algorithm</button>
+    </div>
+    <section class="v4-panel" data-view-panel="explanation">
+    <div class="v2-memory"><strong>How to remember</strong><p id="v2Remember"></p><p id="v2Idea"></p></div>
+    <article class="v5-concepts">
+      <h3>Concepts &amp; data structures</h3>
+      <p class="v5-concept-note" id="v5ConceptNote"></p>
+      <p><strong>Concepts involved:</strong> <span id="v5Concepts"></span></p>
+      <p><strong>Data structure:</strong> <span id="v5DataStructure"></span></p>
+      <p><strong>What it is / why it helps:</strong> <span id="v5DataStructureWhy"></span></p>
+      <p><strong>Algorithm idea:</strong> <span id="v5AlgorithmConcept"></span></p>
+    </article>
+    <details class="v2-accordion"><summary>Beginner Guide: Why this problem?</summary><div class="v2-guide"><p><strong>Why it matters:</strong> <span id="v3Why"></span></p><p><strong>Think of it like:</strong> <span id="v3Analogy"></span></p><p><strong>Core idea in plain English:</strong> <span id="v3PlainIdea"></span></p><p><strong>Memory trick:</strong> <span id="v3Memory"></span></p></div></details>
+    <details class="v2-accordion"><summary>Examples &amp; Walkthrough</summary><div class="v2-guide"><h3>Problem example</h3><p><strong>Input:</strong> <code id="v3Input"></code></p><p><strong>Expected output:</strong> <code id="v3Output"></code></p><p id="v3Walkthrough"></p><div id="v3ExtraExample"></div></div></details>
+    <details class="v2-accordion"><summary>Cheat Sheet</summary><div class="v2-guide"><p><strong>Recognize:</strong> <span id="v2Recognize"></span></p><p><strong>Rule:</strong> <span id="v2Rule"></span></p><p><strong>Complexity:</strong> <span id="v2Cost"></span></p></div></details>
+    <details class="v2-accordion"><summary>Step-by-Step</summary><ol class="v2-steps" id="v2Steps"></ol></details>
+    </section>
+    <section class="v4-panel" data-view-panel="solution" hidden>
+      <p class="v4-intro">Compare three ways to solve it. <strong>O(n)</strong> means the work grows roughly with the number of items; <strong>O(n²)</strong> means it can grow much faster.</p>
+      <p class="v4-note" id="v4ApproachScope" hidden></p>
+      <div id="v4Approaches"></div>
+      <p class="v4-note" id="v4ComplexityNote"></p>
+    </section>
+    <section class="v4-panel" data-view-panel="code" hidden>
+      <p class="v4-intro">Best-efficiency JavaScript and Java solutions are included for all 75 problems. The first 9 also include brute-force and medium examples. Each snippet starts with a short explanation comment.</p>
+      <div class="v4-code-tabs" role="tablist" aria-label="Code approach">
+        <button type="button" class="v4-code-tab active" aria-selected="true" data-approach="brute">Brute Force</button>
+        <button type="button" class="v4-code-tab" aria-selected="false" data-approach="better">Better (Medium)</button>
+        <button type="button" class="v4-code-tab" aria-selected="false" data-approach="best">Best</button>
+      </div>
+      <div class="v2-solution">
+        <div class="v2-tabs" role="tablist" aria-label="Code language">
+          <button type="button" class="v2-tab active" role="tab" aria-selected="true" data-tab="js">JavaScript</button>
+          <button type="button" class="v2-tab" role="tab" aria-selected="false" data-tab="java">Java</button>
+        </div>
+        <section class="v2-code-panel" data-panel="js" role="tabpanel">
+          <pre class="code-view"><code id="v2Js"></code></pre>
+          <button type="button" class="v2-copy" data-copy="v2Js">Copy JavaScript</button>
+        </section>
+        <section class="v2-code-panel" data-panel="java" role="tabpanel" hidden>
+          <pre class="code-view"><code id="v2Java"></code></pre>
+          <button type="button" class="v2-copy" data-copy="v2Java">Copy Java</button>
+        </section>
+      </div>
+      <p class="v4-note" id="v4CodeNote"></p>
+    </section>
+    <section class="v4-panel" data-view-panel="telugu" hidden>
+      <div class="v4-telugu">
+        <h3>సమస్య అర్థం — తెలుగులో</h3>
+        <p id="v4Telugu"></p>
+        <h3>ఉదాహరణ + దశలవారీ వివరణ</h3>
+        <p><strong>ఇన్‌పుట్:</strong> <code id="v4TeluguInput"></code></p>
+        <p><strong>ఫలితం:</strong> <code id="v4TeluguOutput"></code></p>
+        <p id="v4TeluguDryRun"></p>
+        <div id="v4TeluguExtra"></div>
+        <h3>Logic ఎలా ఆలోచించాలి?</h3>
+        <p id="v4TeluguPattern"></p>
+        <p id="v4TeluguLogic"></p>
+        <h3>Time &amp; Space Complexity</h3>
+        <p id="v4TeluguTime"></p>
+        <p id="v4TeluguSpace"></p>
+        <p id="v4TeluguScope" class="v4-note" hidden></p>
+        <button type="button" class="v4-telugu-code">JavaScript + Java కోడ్ చూడండి</button>
+        <h3>గుర్తుంచుకునే చిట్కా</h3>
+        <p id="v4TeluguMemory"></p>
+      </div>
+    </section>
+    <section class="v4-panel" data-view-panel="algorithm" hidden>
+      <h3 class="v5-algorithm-title">Step-by-step algorithm</h3>
+      <p class="v5-algorithm-note" id="v5AlgorithmNote"></p>
+      <div class="v5-efficiency">
+        <strong>Best solution efficiency</strong>
+        <p><b>Time:</b> <span id="v5Time"></span></p>
+        <p><b>Extra space:</b> <span id="v5Space"></span></p>
+      </div>
+      <div class="v5-flowchart" role="group" aria-label="Algorithm flowchart">
+        <div class="v5-flow-node start" role="group"><strong>START</strong><span id="v5Start"></span></div>
+        <div class="v5-arrow" aria-hidden="true">↓</div>
+        <div class="v5-flow-node setup" role="group"><strong>1. Set up</strong><span id="v5Setup"></span></div>
+        <div class="v5-arrow" aria-hidden="true">↓</div>
+        <div class="v5-flow-node decision" role="group"><strong>2. Check</strong><span id="v5Question"></span></div>
+        <div class="v5-branches" role="group" aria-label="Decision paths">
+          <div class="v5-branch yes" role="group"><strong id="v5YesLabel">YES · CONTINUE</strong><span id="v5Yes"></span><span id="v5Update"></span><small id="v5Repeat">↻ Repeat the check</small></div>
+          <div class="v5-branch no" role="group"><strong id="v5NoLabel">NO · FINISH</strong><span id="v5No"></span><span id="v5Result"></span></div>
+        </div>
+      </div>
+    </section>
+    `;
+
+  const style = document.createElement("style");
+  style.textContent = `
+    #solutionModal{justify-content:flex-end;padding:0}
+    #solutionModal .modal-card{height:100vh;max-height:100vh;width:min(1040px,88vw);border-radius:12px 0 0 12px;padding:20px;animation:v2-slide-in .18s ease-out}
+    #solutionModal.full-view .modal-card{width:100vw;max-width:none;border-radius:0}
+    .modal-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+    .modal-full-view{font-size:20px;line-height:1;padding:8px 10px}
+    @keyframes v2-slide-in{from{transform:translateX(24px);opacity:.7}to{transform:translateX(0);opacity:1}}
+    #solutionModal .modal-card{overflow-x:hidden}
+    .v2-memory,.v2-accordion,.v2-solution{margin:14px 0;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--paper)}
+    .v2-memory{padding:14px 16px}
+    .v2-memory p{margin:8px 0 0;line-height:1.55}
+    .v5-concepts{margin:14px 0;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:9px;background:var(--paper);line-height:1.55}
+    .v5-concepts h3{margin:0 0 10px;font-size:16px}
+    .v5-concepts p{margin:8px 0}
+    .v5-concept-note{color:var(--muted);font-size:12px}
+    .v2-accordion summary{padding:12px 15px;background:var(--accentbg);color:var(--ink);font-weight:700;cursor:pointer}
+    .v2-guide{padding:4px 15px 10px;line-height:1.55}
+    .v2-guide p{margin:10px 0}
+    .v2-guide h3{margin:12px 0 6px;font-size:14px}
+    .v2-guide code{display:inline-block;padding:3px 6px;background:var(--bg);color:var(--ink);border-radius:5px;overflow-wrap:anywhere}
+    #v3ExtraExample{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+    .v3-start-here{display:inline-block;margin:8px 0;padding:5px 9px;border-radius:20px;background:var(--accentbg);color:var(--accent);font-weight:700}
+    .v4-tabs{display:flex;gap:8px;margin:12px 0;border-bottom:1px solid var(--line)}
+    .v4-tab{border:0;border-bottom:3px solid transparent;border-radius:7px 7px 0 0;background:transparent;color:var(--muted);font-weight:800;padding:11px 16px}
+    .v4-tab.active{border-bottom-color:var(--accent);background:var(--accentbg);color:var(--accent)}
+    .v4-panel[hidden]{display:none}
+    .v4-intro{padding:10px 12px;border-radius:8px;background:var(--accentbg);line-height:1.55}
+    .v4-note{padding:10px 12px;border-left:3px solid var(--med);background:var(--medbg);border-radius:4px;line-height:1.55}
+    .v4-approach{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:9px;background:var(--paper)}
+    .v4-approach h3{margin:0 0 8px;font-size:15px}
+    .v4-approach p{margin:7px 0;line-height:1.55}
+    .v4-complexity{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+    .v4-complexity div{padding:8px;background:var(--bg);border-radius:6px}
+    .v4-complexity strong{display:block;color:var(--muted);font-size:11px;text-transform:uppercase}
+    .v4-code-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+    .v4-code-tab{font-weight:700}
+    .v4-code-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .v4-telugu{padding:16px;border:1px solid var(--line);border-radius:9px;line-height:1.8}
+    .v4-telugu h3{margin:4px 0 6px;font-size:16px;color:var(--accent)}
+    .v4-telugu p{margin:4px 0 18px;font-size:15px}
+    .v4-telugu h4{margin:14px 0 5px}
+    .v4-telugu code{display:inline-block;background:var(--bg);color:var(--ink);padding:3px 6px;border-radius:5px;overflow-wrap:anywhere}
+    .v4-telugu-extra{padding-top:10px;border-top:1px solid var(--line);margin-top:12px}
+    .v5-algorithm-title{margin:8px 0;font-size:18px}
+    .v5-algorithm-note{color:var(--muted);line-height:1.55}
+    .v5-efficiency{padding:12px 14px;margin:12px 0;border:1px solid var(--line);border-radius:9px;background:var(--accentbg);line-height:1.5}
+    .v5-efficiency p{margin:5px 0}
+    .v5-flowchart{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0 24px}
+    .v5-flow-node,.v5-branch{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:min(100%,520px);min-height:64px;padding:12px 16px;text-align:center;border:1px solid var(--line);border-radius:14px;background:var(--paper);line-height:1.5}
+    .v5-flow-node strong,.v5-branch strong{font-size:12px;letter-spacing:.04em}
+    .v5-flow-node span,.v5-branch span{max-width:66ch}
+    .v5-flow-node.start{background:#e5efff;border-color:#9bbcff;color:#1f4e9b}
+    .v5-flow-node.setup{background:#fff5d8;border-color:#f1d98c}
+    .v5-flow-node.decision{width:min(100%,440px);background:#fff0e8;border:1px dashed #e89a70}
+    .v5-arrow{height:20px;color:var(--muted);font-size:20px;line-height:20px}
+    .v5-branches{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;width:min(100%,620px);padding-top:18px}
+    .v5-branches:before{content:"";position:absolute;top:0;left:50%;height:9px;border-left:1px solid var(--line)}
+    .v5-branches:after{content:"";position:absolute;top:9px;left:25%;right:25%;border-top:1px solid var(--line)}
+    .v5-branch{position:relative}
+    .v5-branch:before{content:"";position:absolute;top:-10px;left:50%;height:10px;border-left:1px solid var(--line)}
+    .v5-branch.yes{background:#e4f6e8;border-color:#9bd3a5}
+    .v5-branch.no{background:#f2f5f9;border-color:#cbd5e1}
+    .v5-branch small{margin-top:4px;color:var(--muted);font-weight:700}
+    .v2-steps{padding:4px 20px 10px 40px;line-height:1.65}
+    .v2-steps li{padding-left:4px;margin:5px 0}
+    .v2-tabs{display:flex;gap:6px;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+    .v2-tab{border:0;border-radius:7px 7px 0 0;background:transparent;color:var(--muted);font-weight:700;padding:10px 14px}
+    .v2-tab.active{background:var(--accent);color:#fff}
+    .v2-code-panel{padding:12px}
+    .v2-code-panel[hidden]{display:none}
+    #solutionModal pre.code-view{margin:0;min-height:0;max-height:55vh;overflow:auto;background:#111827;color:#f3f4f6;padding:16px;border:1px solid #293548;border-radius:9px;white-space:pre}
+    #solutionModal pre.code-view code{display:block;max-width:none;padding:0;background:transparent;color:inherit;border-radius:0;font:13px/1.65 Consolas,"Courier New",monospace;white-space:pre;word-break:normal;overflow-wrap:normal}
+    .v2-copy{margin-top:10px}
+    @media(max-width:600px){#solutionModal .modal-card{width:100vw;border-radius:0}.v5-branches{grid-template-columns:1fr;gap:10px;padding-top:0}.v5-branches:before,.v5-branches:after,.v5-branch:before{display:none}.v5-flow-node,.v5-branch{width:100%}}
+  `;
+  document.head.appendChild(style);
+
+  const labStyle = document.createElement("style");
+  labStyle.textContent = `
+    .view-col{width:118px;min-width:118px}
+    .row-actions{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+    .row-actions .view-btn,.row-actions .lab-btn{padding:5px 7px;font-size:12px}
+    .lab-btn{border:1px solid #6d28d9;border-radius:6px;background:#fff;color:#5b21b6;font-weight:800;cursor:pointer}
+    .lab-btn:hover{background:#f3e8ff}
+    #labPanel{position:fixed;inset:0;z-index:1000;display:none;justify-content:flex-end;background:rgba(9,18,35,.58);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:#172033}
+    #labPanel.open{display:flex}
+    #labPanel *{box-sizing:border-box}
+    .lab-drawer{width:100vw;max-width:none;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#f6f8fc;box-shadow:-14px 0 42px rgba(0,0,0,.24)}
+    .lab-topbar{min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 16px;background:#111b2e;color:#f8fafc}
+    .lab-brand,.lab-top-controls,.lab-speed{display:flex;align-items:center;gap:10px}
+    .lab-brand{font-size:17px;font-weight:850}
+    .lab-brand em{color:#c084fc;font-style:normal}
+    .lab-brand-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:#6d28d9;color:white;font-weight:900}
+    .lab-category{margin-left:8px;padding:6px 12px;border-radius:18px;background:#263f59;font-size:13px}
+    .lab-speed{font-size:12px;color:#dbe4f3;white-space:nowrap}
+    .lab-speed input{width:90px;accent-color:#a78bfa}
+    .lab-close{width:36px;height:36px;border:1px solid #526078;border-radius:9px;background:#202d43;color:white;font-size:22px;cursor:pointer}
+    .lab-layout{display:grid;grid-template-columns:280px minmax(0,1fr);flex:1;min-height:0}
+    .lab-sidebar{display:flex;min-height:0;flex-direction:column;padding:16px 14px;background:#132037;color:#e8eef8;overflow:hidden}
+    .lab-sidebar h3{flex:0 0 auto;margin:0 0 12px;font-size:18px}
+    .lab-sidebar-label{flex:0 0 auto;padding:10px;border-radius:8px;background:#24344f;font-size:13px;font-weight:800}
+    .lab-search-label{display:block;flex:0 0 auto;margin:12px 1px 5px;color:#cbd5e1;font-size:11px;font-weight:800}
+    #labProblemSearch{width:100%;flex:0 0 auto;padding:9px 10px;border:1px solid #40516d;border-radius:7px;background:#0f1a2c;color:#f8fafc;font-size:12px}
+    .lab-problem-list{display:grid;flex:1 1 auto;min-height:0;gap:4px;margin-top:10px;padding:0 5px 0 0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-color:#64748b #18263b;scrollbar-width:thin}
+    .lab-problem-list::-webkit-scrollbar{width:7px}
+    .lab-problem-list::-webkit-scrollbar-track{border-radius:8px;background:#18263b}
+    .lab-problem-list::-webkit-scrollbar-thumb{border:1px solid #18263b;border-radius:8px;background:#64748b}
+    .lab-side-problem{width:100%;padding:10px 9px;border:1px solid transparent;border-radius:8px;background:transparent;color:#e3eaf5;text-align:left;font-size:12px;font-weight:700;line-height:1.4;cursor:pointer}
+    .lab-side-problem[hidden]{display:none}
+    .lab-side-problem small{display:block;margin-top:3px;color:#aebbd0;font-size:11px}
+    .lab-side-problem:hover{background:#24344f}
+    .lab-side-problem.active{border-color:#8951ee;background:#6827e8;color:#fff}
+    .lab-side-problem.active small{color:#ede9fe}
+    .lab-sidebar-note{flex:0 0 auto;margin:10px 4px 0;padding-top:9px;border-top:1px solid #2d3d58;color:#aab8cf;font-size:11px;line-height:1.45}
+    .lab-main{min-width:0;padding:14px 16px 18px;overflow:auto}
+    .lab-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .lab-title-row h2{margin:5px 0;font-size:21px;line-height:1.2}
+    .lab-title-row h2 small{font-size:14px;font-weight:600;color:#526078}
+    .lab-problem-count,.lab-difficulty{display:inline-flex;align-items:center;padding:5px 10px;border-radius:16px;background:#ede9fe;color:#4c1d95;font-size:12px;font-weight:800}
+    .lab-difficulty{background:#dcfce7;color:#166534}
+    .lab-intro{margin:5px 0 12px;color:#344256;font-size:14px}
+    .lab-overview{position:relative;display:grid;grid-template-columns:1fr 1.25fr .9fr;gap:10px;padding-top:30px}
+    .lab-overview-toggle{position:absolute;top:0;right:0;display:grid;place-items:center;width:30px;height:26px;padding:0;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#334155;font-size:18px;line-height:1;cursor:pointer}
+    .lab-overview-toggle:hover{border-color:#6d28d9;background:#f5f3ff;color:#5b21b6}
+    .lab-overview-toggle:focus-visible{outline:2px solid #6d28d9;outline-offset:2px}
+    .lab-card{min-width:0;padding:11px 13px;border:1px solid #d8e1f0;border-radius:10px;background:#fff;box-shadow:0 2px 6px rgba(35,63,103,.04)}
+    .lab-card summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;font-size:14px;font-weight:800;color:#172554}
+    .lab-card summary::-webkit-details-marker{display:none}
+    .lab-card[open] summary{margin-bottom:8px}
+    .lab-card summary:focus-visible{outline:2px solid #6d28d9;outline-offset:3px;border-radius:3px}
+    .lab-card p,.lab-card li{margin:5px 0;font-size:12px;line-height:1.5}
+    .lab-example-picker{display:flex;gap:6px;margin:0 0 8px}
+    .lab-example-picker[hidden]{display:none}
+    .lab-example-picker button{padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;color:#334155;font-size:11px;font-weight:800;cursor:pointer}
+    .lab-example-picker button[aria-pressed="true"]{border-color:#6d28d9;background:#ede9fe;color:#5b21b6}
+    .lab-example-inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .lab-example-inputs[hidden],.lab-sample-input[hidden],.lab-board[hidden],.lab-result[hidden],.lab-generic-board[hidden]{display:none}
+    .lab-sample-input{margin:5px 0;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+    .lab-sample-input code{color:#172033;font-family:Consolas,monospace;white-space:pre-wrap}
+    .lab-example-inputs label{display:block;color:#4b5563;font-size:11px;font-weight:750}
+    .lab-example-inputs input{width:100%;margin-top:3px;padding:6px 7px;border:1px solid #cbd5e1;border-radius:6px;color:#111827;font:13px Consolas,monospace}
+    .lab-expected{margin-top:7px!important;font-weight:750}
+    .lab-expected output{color:#b91c1c;font:700 13px Consolas,monospace;overflow-wrap:anywhere}
+    .lab-approach-list{padding-left:17px}
+    .lab-tags{display:flex;flex-wrap:wrap;gap:5px}
+    .lab-tags span{padding:4px 8px;border-radius:12px;background:#ede9fe;color:#4c1d95;font-size:11px;font-weight:750}
+    .lab-tabs{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr 1fr;gap:5px;margin:12px 0 10px}
+    .lab-tabs button{min-width:0;padding:9px 6px;border:1px solid #dce3ee;border-radius:8px;background:#fff;color:#243247;font-size:12px;font-weight:800;cursor:pointer}
+    .lab-tabs button[aria-selected="true"]{border-color:#6d28d9;background:#6d28d9;color:#fff}
+    .lab-tab-panel[hidden]{display:none}
+    .lab-workspace{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(235px,.85fr);gap:10px;min-height:325px}
+    .lab-canvas,.lab-step-log,.lab-content-card{min-width:0;padding:12px;border:1px solid #d9e2f0;border-radius:10px;background:#fff}
+    .lab-canvas h3,.lab-step-log h3,.lab-content-card h3{margin:0 0 10px;font-size:15px;color:#172554}
+    .lab-board{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(190px,.9fr);gap:10px;align-items:center}
+    .lab-input-row{display:grid;grid-template-columns:58px 1fr;align-items:center;gap:6px;margin:10px 0}
+    .lab-row-label{padding:8px 5px;border-radius:7px;background:#e0f2fe;color:#0c4a6e;text-align:center;font-size:12px;font-weight:850}
+    .lab-input-row.word2 .lab-row-label{background:#fef3c7;color:#713f12}
+    .lab-cells{display:flex;flex-wrap:wrap;gap:5px}
+    .lab-char{display:flex;min-width:43px;flex-direction:column;align-items:center;gap:3px}
+    .lab-char small{min-height:15px;color:#475569;font-size:10px;font-weight:700}
+    .lab-char span{display:grid;place-items:center;width:43px;height:38px;border:1px solid #b9d1ec;border-radius:7px;background:#e8f4ff;color:#14243a;font:800 16px Consolas,monospace}
+    .lab-input-row.word2 .lab-char span{border-color:#f5dc8e;background:#fff7d6}
+    .lab-char.current span{border:2px solid #7c3aed;background:#f1eaff;box-shadow:0 0 0 2px rgba(124,58,237,.1)}
+    .lab-current{padding:10px;border:1px solid #ddd6fe;border-radius:9px;background:#fbfaff}
+    .lab-current h4{margin:0 0 8px;color:#5b21b6;font-size:14px}
+    .lab-step-index{display:inline-block;margin-bottom:7px;padding:4px 9px;border-radius:12px;background:#ede9fe;color:#4c1d95;font-weight:850}
+    .lab-current-line{margin:5px 0;color:#334155;font-size:12px}
+    .lab-current-result{margin-top:8px;padding:8px;border-radius:7px;background:#dcfce7;color:#166534;font-size:12px;font-weight:800;overflow-wrap:anywhere}
+    .lab-result{margin-top:10px;padding:9px 10px;border:1px solid #a7efc1;border-radius:8px;background:#e7fced}
+    .lab-result strong{display:block;margin-bottom:6px;color:#166534;font-size:12px}
+    .lab-result-cells{display:flex;flex-wrap:wrap;gap:5px}
+    .lab-result-cells span{display:grid;place-items:center;width:35px;height:33px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;color:#172033;font:750 15px Consolas,monospace}
+    .lab-result-cells span.filled{border-color:#8b5cf6;background:#f1eaff}
+    .lab-result-cells span.just-added{box-shadow:0 0 0 2px #8b5cf6}
+    .lab-controls{display:flex;align-items:center;gap:7px;margin-top:10px}
+    .lab-controls button{padding:7px 10px;border:0;border-radius:7px;background:#e2e8f0;color:#243247;font-weight:800;cursor:pointer}
+    .lab-controls button.primary{background:#6d28d9;color:#fff}
+    .lab-controls button.play{background:#16a34a;color:#fff}
+    .lab-controls button:disabled{opacity:.45;cursor:not-allowed}
+    .lab-step-count{margin-left:auto;padding:6px 9px;border-radius:14px;background:#eef2f7;font-size:12px;font-weight:800}
+    .lab-step-log ol{display:grid;gap:5px;margin:0;padding:0;list-style:none}
+    .lab-log-step{width:100%;padding:8px;border:1px solid transparent;border-radius:7px;background:transparent;color:#26344a;text-align:left;font-size:12px;line-height:1.4;cursor:pointer}
+    .lab-log-step.active{border-color:#d8b4fe;background:#f3e8ff;color:#4c1d95;font-weight:800}
+    .lab-final-output{margin-top:9px;padding:9px;border-radius:7px;background:#dcfce7;color:#166534;font-size:13px;font-weight:850;overflow-wrap:anywhere}
+    .lab-generic-board{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:180px}
+    .lab-generic-data{padding:11px;border:1px solid #dbe3ef;border-radius:9px;background:#f8fafc}
+    .lab-generic-data h4{margin:0 0 7px;color:#334155;font-size:12px}
+    .lab-generic-data pre{max-height:150px;margin:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 Consolas,monospace}
+    .lab-data-vars{display:grid;gap:7px;margin-top:8px}
+    .lab-data-var{min-width:0;padding:7px;border:1px solid #dce5f1;border-radius:8px;background:#fff}
+    .lab-data-name{margin-bottom:5px;color:#475569;font-size:10px;font-weight:850}
+    .lab-data-cells{display:flex;flex-wrap:wrap;gap:4px}
+    .lab-data-cell{display:flex;min-width:31px;flex-direction:column;align-items:center;gap:2px;padding:3px 4px;border:1px solid #d9e3f0;border-radius:5px;background:#f8fafc}
+    .lab-data-cell small{color:#64748b;font-size:9px}
+    .lab-data-cell span{max-width:170px;color:#1e293b;font:11px/1.35 Consolas,monospace;overflow-wrap:anywhere}
+    .lab-state-card{grid-column:1/-1}
+    .lab-trace-state{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px}
+    .lab-state-value{min-width:0;padding:8px;border:1px solid #dbe3ef;border-radius:7px;background:#fff}
+    .lab-state-value strong{display:block;margin-bottom:4px;color:#5b21b6;font-size:10px;text-transform:uppercase}
+    .lab-state-value code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:#1e293b;font:11px/1.45 Consolas,monospace}
+    .lab-progress{height:5px;margin-top:8px;overflow:hidden;border-radius:8px;background:#e2e8f0}
+    .lab-progress-fill{height:100%;width:0;border-radius:inherit;background:#7c3aed;transition:width .18s ease}
+    .lab-generic-current{grid-column:1/-1}
+    .lab-generic-current p{margin:7px 0;line-height:1.6}
+    .lab-code-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .lab-code-block{min-width:0;overflow:auto;padding:12px;border-radius:9px;background:#111827;color:#f3f4f6}
+    .lab-code-block h3{color:#ddd6fe}
+    .lab-code-block pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 Consolas,monospace}
+    .lab-flow-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+    .lab-flow-step{padding:12px 9px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;text-align:center;font-size:12px;font-weight:700}
+    .lab-flow-step strong{display:block;margin-bottom:6px;color:#5b21b6}
+    .lab-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .lab-stat{padding:14px;border:1px solid #ddd6fe;border-radius:9px;background:#faf8ff}
+    .lab-stat strong{display:block;margin-bottom:5px;color:#5b21b6}
+    .lab-content-card ul{line-height:1.8}
+    @media(max-width:900px){.lab-layout{grid-template-columns:220px minmax(0,1fr)}.lab-sidebar{padding:12px 10px}.lab-overview{grid-template-columns:1fr 1fr}.lab-overview .lab-card:last-child{grid-column:1/-1}.lab-workspace{grid-template-columns:1fr}.lab-step-log{max-height:210px;overflow:auto}.lab-board{grid-template-columns:1fr 1fr}}
+    @media(max-width:620px){.lab-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(150px,30vh) minmax(0,1fr)}.lab-sidebar{display:flex;padding:8px;border-bottom:1px solid #2d3d58}.lab-sidebar h3,.lab-sidebar-label,.lab-sidebar-note{display:none}#labProblemSearch{margin-top:0}.lab-search-label{margin:0 1px 4px}.lab-problem-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:6px;padding:0 4px 0 0}.lab-side-problem{padding:7px 6px;font-size:10px;line-height:1.3}.lab-side-problem small{font-size:9px}.lab-main{padding:10px}.lab-topbar{align-items:flex-start}.lab-brand{font-size:14px}.lab-category{display:none}.lab-speed input{width:55px}.lab-overview{grid-template-columns:1fr}.lab-overview .lab-card:last-child{grid-column:auto}.lab-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.lab-tabs button:first-child{grid-column:1/-1}.lab-board{grid-template-columns:1fr}.lab-code-grid{grid-template-columns:1fr}.lab-flow-steps{grid-template-columns:1fr}.lab-title-row h2{font-size:17px}}
+  `;
+  document.head.appendChild(labStyle);
+
+  const labPanel = document.createElement("div");
+  labPanel.id = "labPanel";
+  labPanel.setAttribute("aria-hidden", "true");
+  labPanel.innerHTML = `
+    <div class="lab-drawer" role="dialog" aria-modal="true" aria-labelledby="labHeading">
+      <header class="lab-topbar">
+        <div class="lab-brand"><span class="lab-brand-icon">&lt;/&gt;</span><span>LeetCode 75 <em>Visual DSA Lab</em></span><span class="lab-category">Arrays &amp; Strings</span></div>
+        <div class="lab-top-controls"><label class="lab-speed" for="labSpeed">Step Speed <input id="labSpeed" type="range" min="0.5" max="2" step="0.25" value="1"></label><span id="labSpeedValue">1×</span><button class="lab-close" type="button" aria-label="Close visualizer">×</button></div>
+      </header>
+      <div class="lab-layout">
+        <aside class="lab-sidebar">
+          <h3>🎯 LeetCode 75</h3>
+          <div class="lab-sidebar-label">All Problem Visualizers</div>
+          <label class="lab-search-label" for="labProblemSearch">Find by title or number</label>
+          <input id="labProblemSearch" type="search" placeholder="Search problems">
+          <div id="labProblemList" class="lab-problem-list"></div>
+          <p class="lab-sidebar-note">Choose a problem to explore its sample, algorithm, code, and complexity.</p>
+        </aside>
+        <main class="lab-main">
+          <div class="lab-title-row">
+            <div><span id="labProblemCount" class="lab-problem-count">Problem 1 of 75</span><h2 id="labHeading">Merge Strings Alternately <small>(LC 1768)</small></h2></div>
+            <span id="labDifficulty" class="lab-difficulty">✓ Easy</span>
+          </div>
+          <p id="labIntro" class="lab-intro">రెండు strings‌ను index వారీగా చూస్తాం. ప్రతి indexలో word1 అక్షరం, తర్వాత word2 అక్షరం ఫలితంలో చేర్చుతాం.</p>
+          <div class="lab-overview">
+            <button type="button" id="labOverviewToggle" class="lab-overview-toggle" aria-label="Expand all overview sections" aria-controls="labExampleDetails labApproachDetails labConceptsDetails" aria-expanded="false" title="Expand all overview sections">⌄</button>
+            <details id="labExampleDetails" class="lab-card">
+              <summary>📋 Example</summary>
+              <div id="labExamplePicker" class="lab-example-picker" role="group" aria-label="Sample examples" hidden></div>
+              <div id="labInterleaveInputs" class="lab-example-inputs">
+                <label for="labWord1">word1<input id="labWord1" type="text" value="abc" autocomplete="off"></label>
+                <label for="labWord2">word2<input id="labWord2" type="text" value="pqr" autocomplete="off"></label>
+              </div>
+              <p id="labSampleInput" class="lab-sample-input" hidden><strong>Input:</strong> <code id="labExampleInput"></code></p>
+              <p class="lab-expected">Expected output: <output id="labExpected">apbqcr</output></p>
+            </details>
+            <details id="labApproachDetails" class="lab-card">
+              <summary>💡 Approach</summary>
+              <ul id="labApproachList" class="lab-approach-list"><li>Use index i to traverse both strings.</li><li>Add word1[i], then word2[i], when each exists.</li><li>If one word ends first, continue adding the other word.</li></ul>
+            </details>
+            <details id="labConceptsDetails" class="lab-card">
+              <summary>🎯 Key Concepts</summary>
+              <div id="labConceptTags" class="lab-tags"><span>String</span><span>Loop</span><span>Index</span><span>Two Pointers</span></div>
+            </details>
+          </div>
+          <nav class="lab-tabs" role="tablist" aria-label="Lab learning views">
+            <button type="button" role="tab" aria-selected="true" data-lab-tab="visualizer">▶ Visualizer (Step-by-Step)</button>
+            <button type="button" role="tab" aria-selected="false" data-lab-tab="code">&lt;/&gt; Code (JS + Java)</button>
+            <button type="button" role="tab" aria-selected="false" data-lab-tab="flowchart">Flowchart</button>
+            <button type="button" role="tab" aria-selected="false" data-lab-tab="complexity">Complexity</button>
+            <button type="button" role="tab" aria-selected="false" data-lab-tab="takeaways">Takeaways</button>
+          </nav>
+          <section class="lab-tab-panel" role="tabpanel" data-lab-panel="visualizer">
+            <div class="lab-workspace">
+              <section class="lab-canvas">
+                <h3 id="labVisualTitle">Visual Execution</h3>
+                <div id="labMergeBoard" class="lab-board">
+                  <div>
+                    <div class="lab-input-row"><strong class="lab-row-label">word1</strong><div id="labWord1Cells" class="lab-cells"></div></div>
+                    <div class="lab-input-row word2"><strong class="lab-row-label">word2</strong><div id="labWord2Cells" class="lab-cells"></div></div>
+                  </div>
+                  <aside class="lab-current">
+                    <h4>Current Step</h4>
+                    <span id="labStepIndex" class="lab-step-index">i = 0</span>
+                    <p id="labAddWord1" class="lab-current-line"></p>
+                    <p id="labAddWord2" class="lab-current-line"></p>
+                    <div class="lab-current-result">Result so far: <output id="labPartialResult"></output></div>
+                  </aside>
+                </div>
+                <div id="labMergeResult" class="lab-result"><strong>Result (Merged String)</strong><div id="labResultCells" class="lab-result-cells"></div></div>
+                <div id="labGenericBoard" class="lab-generic-board" hidden>
+                  <section class="lab-generic-data"><h4>Sample Input</h4><pre id="labTraceInput"></pre><div id="labDataVisual" class="lab-data-vars" aria-label="Visualized input values"></div></section>
+                  <section class="lab-generic-data"><h4>Sample Output</h4><pre id="labTraceOutput"></pre></section>
+                  <section class="lab-generic-data lab-state-card"><h4>Live Algorithm State</h4><div id="labTraceState" class="lab-trace-state"></div></section>
+                  <section class="lab-current lab-generic-current">
+                    <h4 id="labGenericStepTitle">Current Step</h4>
+                    <span id="labGenericStepLabel" class="lab-step-index">INPUT</span>
+                    <p id="labGenericInstruction"></p>
+                  </section>
+                </div>
+                <div class="lab-controls">
+                  <button type="button" id="labPrev">◀ Prev</button>
+                  <button type="button" id="labNext" class="primary">Next ▶</button>
+                  <button type="button" id="labAuto" class="play">▶ Auto Play</button>
+                  <button type="button" id="labReset">⟳ Reset</button>
+                  <span id="labStepCount" class="lab-step-count">Step: 1 / 3</span>
+                </div>
+                <div class="lab-progress" role="progressbar" aria-label="Trace progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="labProgressFill" class="lab-progress-fill"></div></div>
+              </section>
+              <aside class="lab-step-log">
+                <h3>☷ Step Log</h3>
+                <ol id="labStepLog"></ol>
+                <div id="labFinalOutput" class="lab-final-output">✓ Final Output: "apbqcr"</div>
+              </aside>
+            </div>
+          </section>
+          <section class="lab-tab-panel lab-content-card" role="tabpanel" data-lab-panel="code" hidden>
+            <div class="lab-code-grid"><div class="lab-code-block"><h3>JavaScript</h3><pre id="labJsCode"></pre></div><div class="lab-code-block"><h3>Java</h3><pre id="labJavaCode"></pre></div></div>
+          </section>
+          <section class="lab-tab-panel lab-content-card" role="tabpanel" data-lab-panel="flowchart" hidden>
+            <h3>Algorithm Flow</h3><div id="labFlowSteps" class="lab-flow-steps"></div>
+          </section>
+          <section class="lab-tab-panel lab-content-card" role="tabpanel" data-lab-panel="complexity" hidden>
+            <h3>Complexity</h3><div class="lab-stat-grid"><div class="lab-stat"><strong>Time</strong><span id="labTimeComplexity">O(m + n) — each character is visited once.</span></div><div class="lab-stat"><strong>Extra space</strong><span id="labSpaceComplexity">O(m + n) — the merged output stores all characters.</span></div></div>
+          </section>
+          <section class="lab-tab-panel lab-content-card" role="tabpanel" data-lab-panel="takeaways" hidden>
+            <h3>Key Takeaways</h3><ul id="labTakeaways"></ul>
+          </section>
+        </main>
+      </div>
+    </div>`;
+  document.body.appendChild(labPanel);
+
+  let labSteps = [];
+  let labStepIndex = 0;
+  let labTimer = null;
+  let labReturnFocus = null;
+  let labCurrentProblem = null;
+  let labPreviousBodyOverflow = "";
+  const labWord1Input = labPanel.querySelector("#labWord1");
+  const labWord2Input = labPanel.querySelector("#labWord2");
+  const labSpeedInput = labPanel.querySelector("#labSpeed");
+  const labAutoButton = labPanel.querySelector("#labAuto");
+  const labOverviewSections = Array.from(labPanel.querySelectorAll(".lab-overview details.lab-card"));
+  const labOverviewToggle = labPanel.querySelector("#labOverviewToggle");
+  const labUpdateOverviewToggle = () => {
+    const allOpen = labOverviewSections.every(section => section.open);
+    const label = allOpen ? "Collapse all overview sections" : "Expand all overview sections";
+    labOverviewToggle.textContent = allOpen ? "⌃" : "⌄";
+    labOverviewToggle.setAttribute("aria-label", label);
+    labOverviewToggle.setAttribute("title", label);
+    labOverviewToggle.setAttribute("aria-expanded", String(allOpen));
+  };
+  labOverviewToggle.addEventListener("click", () => {
+    const openAll = !labOverviewSections.every(section => section.open);
+    labOverviewSections.forEach(section => {
+      section.open = openAll;
+    });
+    labUpdateOverviewToggle();
+  });
+  labOverviewSections.forEach(section => section.addEventListener("toggle", labUpdateOverviewToggle));
+  labUpdateOverviewToggle();
+  const labStopAuto = () => {
+    if (labTimer !== null) {
+      clearInterval(labTimer);
+      labTimer = null;
+    }
+    labAutoButton.textContent = "▶ Auto Play";
+  };
+  const labInterleave = (word1, word2) => {
+    let result = "";
+    for (let i = 0; i < Math.max(word1.length, word2.length); i++) {
+      if (i < word1.length) result += word1[i];
+      if (i < word2.length) result += word2[i];
+    }
+    return result;
+  };
+  const labRows = Array.from(document.querySelectorAll("tbody tr"));
+  const labTitleFor = row => row.querySelector(".problem a").textContent.replace(/\s*↗\s*$/, "").trim();
+  const labSplitTopLevel = value => {
+    const parts = [];
+    let start = 0;
+    let depth = 0;
+    let quote = "";
+    let escaped = false;
+    for (let index = 0; index < value.length; index++) {
+      const character = value[index];
+      if (quote) {
+        if (escaped) escaped = false;
+        else if (character === "\\") escaped = true;
+        else if (character === quote) quote = "";
+      } else if (character === "'" || character === '"') {
+        quote = character;
+      } else if (character === "[" || character === "(" || character === "{") {
+        depth++;
+      } else if (character === "]" || character === ")" || character === "}") {
+        depth--;
+      } else if (character === "," && depth === 0) {
+        parts.push(value.slice(start, index).trim());
+        start = index + 1;
+      }
+    }
+    const last = value.slice(start).trim();
+    if (last) parts.push(last);
+    return parts;
+  };
+  const labParseInput = value => {
+    const parts = labSplitTopLevel(value);
+    const assignments = parts.map(part => {
+      const separator = part.indexOf("=");
+      return separator < 0
+        ? null
+        : { name: part.slice(0, separator).trim(), value: part.slice(separator + 1).trim() };
+    });
+    return assignments.length && assignments.every(Boolean)
+      ? assignments
+      : [{ name: "Input", value }];
+  };
+  const labParseValue = raw => {
+    const value = raw.trim();
+    if (value.startsWith("[") && value.endsWith("]")) {
+      const contents = value.slice(1, -1).trim();
+      return contents ? labSplitTopLevel(contents).map(labParseValue) : [];
+    }
+    if (value.startsWith("{") && value.endsWith("}")) {
+      const contents = value.slice(1, -1).trim();
+      return Object.fromEntries(contents
+        ? labSplitTopLevel(contents).map(field => {
+            const separator = field.indexOf(":");
+            return [field.slice(0, separator).trim().replace(/^['"]|['"]$/g, ""), labParseValue(field.slice(separator + 1))];
+          })
+        : []);
+    }
+    if (value.length >= 2 &&
+        ((value[0] === "'" && value[value.length - 1] === "'") ||
+         (value[0] === '"' && value[value.length - 1] === '"'))) {
+      const contents = value.slice(1, -1);
+      return value[0] === '"'
+        ? JSON.parse(value)
+        : contents.replace(/\\'/g, "'").replace(/\\\\/g, "\\");
+    }
+    if (value === "true") return true;
+    if (value === "false") return false;
+    if (value === "null") return null;
+    if (/^-?\d+(?:\.\d+)?$/.test(value)) return Number(value);
+    return value;
+  };
+  const labParseValues = input => Object.fromEntries(
+    labParseInput(input).map(({ name, value }) => [name, labParseValue(value)])
+  );
+  const labFormatValue = value => {
+    if (value === Infinity) return "∞";
+    if (value === -Infinity) return "-∞";
+    if (value instanceof Set) return JSON.stringify(Array.from(value));
+    if (value instanceof Map) return JSON.stringify(Array.from(value.entries()));
+    if (typeof value === "string") return JSON.stringify(value);
+    if (value === undefined) return "—";
+    return JSON.stringify(value);
+  };
+  const labInputItems = value => {
+    const trimmed = value.trim();
+    if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+      const inside = trimmed.slice(1, -1).trim();
+      return inside ? labSplitTopLevel(inside) : ["(empty)"];
+    }
+    if (trimmed.length >= 2 &&
+        ((trimmed[0] === "'" && trimmed[trimmed.length - 1] === "'") ||
+         (trimmed[0] === '"' && trimmed[trimmed.length - 1] === '"'))) {
+      const characters = Array.from(trimmed.slice(1, -1));
+      return characters.length ? characters.map(character => character === " " ? "␠" : character) : ["(empty)"];
+    }
+    return [trimmed || "(empty)"];
+  };
+  const labRenderInputData = input => {
+    const visual = labPanel.querySelector("#labDataVisual");
+    visual.replaceChildren(...labParseInput(input).map(variable => {
+      const item = document.createElement("section");
+      item.className = "lab-data-var";
+      const name = document.createElement("div");
+      name.className = "lab-data-name";
+      name.textContent = variable.name;
+      const cells = document.createElement("div");
+      cells.className = "lab-data-cells";
+      const trimmedValue = variable.value.trim();
+      const quotedString = trimmedValue.length >= 2 &&
+        ((trimmedValue[0] === "'" && trimmedValue[trimmedValue.length - 1] === "'") ||
+         (trimmedValue[0] === '"' && trimmedValue[trimmedValue.length - 1] === '"'));
+      const indexedValue = trimmedValue.startsWith("[") || quotedString;
+      labInputItems(variable.value).forEach((value, index) => {
+        const cell = document.createElement("div");
+        cell.className = "lab-data-cell";
+        const position = document.createElement("small");
+        position.textContent = indexedValue ? `[${index}]` : "";
+        const content = document.createElement("span");
+        content.textContent = value;
+        content.title = value;
+        cell.append(position, content);
+        cells.appendChild(cell);
+      });
+      item.append(name, cells);
+      return item;
+    }));
+  };
+  const labReadStringArgument = (input, name) => {
+    const match = input.match(new RegExp(`${name}\\s*=\\s*['"]([^'"]*)['"]`));
+    return match ? match[1] : "";
+  };
+  const labSelectProblem = row => {
+    const number = row.querySelector(".num").textContent.trim();
+    const title = labTitleFor(row);
+    const pattern = row.querySelector(".pattern").textContent.trim();
+    const idea = row.querySelector(".idea").textContent.trim();
+    let input = row.querySelector(".example code")?.textContent.trim() || "See problem statement";
+    let output = row.querySelector(".output code")?.textContent.trim() || "See problem statement";
+    switch (number) {
+      case "1926":
+        input = 'maze = [["+", "+", "+"], [".", ".", "."], ["+", "+", "+"]], entrance = [1, 0]';
+        output = "2";
+        break;
+      case "2095":
+        input = "head = [1,3,4,7,1,2,6]";
+        output = "head = [1,3,4,1,2,6]";
+        break;
+      case "1004":
+        output = "7";
+        break;
+      case "1448":
+        input = "root = [3,1,4]";
+        break;
+      case "649":
+        output = "'Dire'";
+        break;
+      case "1466":
+        output = "2";
+        break;
+      case "2542":
+        input = "nums1 = [1,3,3,2], nums2 = [2,1,3,4], k = 3";
+        output = "12";
+        break;
+    }
+    const difficulty = row.cells[3].textContent.trim();
+    const answer = solutions[number];
+    if (!answer) throw new Error(`Missing Lab code for problem ${number} — ${title}.`);
+    const algorithm = algorithmPlanFor(number, title, pattern, idea);
+    const complexity = bestComplexities[number];
+    if (!complexity) throw new Error(`Missing Lab complexity for problem ${number} — ${title}.`);
+    const rowIndex = labRows.indexOf(row);
+    const beginner = beginnerGuides[number] || {};
+    const examples = [{ input, output }];
+    if (beginner.extraInput && beginner.extraOutput) {
+      examples.push({ input: beginner.extraInput, output: beginner.extraOutput });
+    }
+    labCurrentProblem = {
+      number,
+      title,
+      pattern,
+      idea,
+      input,
+      output,
+      difficulty,
+      answer,
+      algorithm,
+      complexity,
+      rowIndex,
+      examples,
+      exampleIndex: 0
+    };
+
+    labPanel.querySelector(".lab-category").textContent = pattern;
+    labPanel.querySelector("#labProblemCount").textContent = `Problem ${rowIndex + 1} of ${labRows.length}`;
+    const heading = labPanel.querySelector("#labHeading");
+    const problemNumber = document.createElement("small");
+    problemNumber.textContent = `(LC ${number})`;
+    heading.replaceChildren(document.createTextNode(`${title} `), problemNumber);
+    labPanel.querySelector("#labDifficulty").textContent = `✓ ${difficulty}`;
+    labPanel.querySelector("#labIntro").textContent = number === "1768"
+      ? "రెండు strings‌ను index వారీగా చూస్తాం. ప్రతి indexలో word1 అక్షరం, తర్వాత word2 అక్షరం ఫలితంలో చేర్చుతాం."
+      : `Core idea: ${idea}`;
+
+    const isInterleave = number === "1768";
+    labPanel.querySelector("#labInterleaveInputs").hidden = !isInterleave;
+    labPanel.querySelector("#labSampleInput").hidden = isInterleave;
+    const examplePicker = labPanel.querySelector("#labExamplePicker");
+    examplePicker.replaceChildren(...examples.map((example, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = `Example ${index + 1}`;
+      button.setAttribute("aria-pressed", String(index === 0));
+      button.addEventListener("click", () => labSetExample(index));
+      return button;
+    }));
+    examplePicker.hidden = examples.length < 2;
+    if (isInterleave) {
+      labWord1Input.value = labReadStringArgument(input, "word1");
+      labWord2Input.value = labReadStringArgument(input, "word2");
+    } else {
+      labPanel.querySelector("#labExampleInput").textContent = input;
+    }
+
+    const approachList = labPanel.querySelector("#labApproachList");
+    const approachItems = isInterleave
+      ? [
+          "Use index i to traverse both strings.",
+          "Add word1[i], then word2[i], when each exists.",
+          "If one word ends first, continue adding the other word."
+        ]
+      : [algorithm.setup, algorithm.yes, algorithm.update, algorithm.result];
+    approachList.replaceChildren(...approachItems.map(text => {
+      const item = document.createElement("li");
+      item.textContent = text;
+      return item;
+    }));
+
+    const tags = labPanel.querySelector("#labConceptTags");
+    const conceptNames = isInterleave
+      ? ["String", "Loop", "Index", "Two Pointers"]
+      : [pattern, "Sample Trace", "JavaScript + Java"];
+    tags.replaceChildren(...conceptNames.map(text => {
+      const tag = document.createElement("span");
+      tag.textContent = text;
+      return tag;
+    }));
+
+    labPanel.querySelector("#labJsCode").textContent =
+      `// Core idea: ${idea}\n${answer.js}`;
+    labPanel.querySelector("#labJavaCode").textContent =
+      `// Core idea: ${idea}\n${answer.java}`;
+    const flowSteps = [
+      ["START", algorithm.start],
+      ["SET UP", algorithm.setup],
+      ["CHECK", algorithm.question],
+      [algorithm.yesLabel || "YES · CONTINUE", `${algorithm.yes} ${algorithm.update}`],
+      [algorithm.noLabel || "NO · FINISH", algorithm.no],
+      ["RETURN", algorithm.result]
+    ];
+    labPanel.querySelector("#labFlowSteps").replaceChildren(...flowSteps.map(([label, description]) => {
+      const item = document.createElement("div");
+      item.className = "lab-flow-step";
+      const heading = document.createElement("strong");
+      heading.textContent = label;
+      item.append(heading, document.createTextNode(description));
+      return item;
+    }));
+
+    const approachDetailsForProblem = approachDetails[number];
+    const bestApproach = approachDetailsForProblem && approachDetailsForProblem[2];
+    labPanel.querySelector("#labTimeComplexity").textContent = bestApproach
+      ? `${complexity.time} — ${bestApproach.why}`
+      : `${complexity.time} — time for the best solution.`;
+    labPanel.querySelector("#labSpaceComplexity").textContent = bestApproach
+      ? `${complexity.space} — ${bestApproach.why}`
+      : `${complexity.space} — extra space for the best solution.`;
+    const takeaways = [
+      answer.remember || idea,
+      `Pattern: ${pattern}.`,
+      `Sample result: ${output}`
+    ];
+    labPanel.querySelector("#labTakeaways").replaceChildren(...takeaways.map(text => {
+      const item = document.createElement("li");
+      item.textContent = text;
+      return item;
+    }));
+    labPanel.querySelectorAll(".lab-side-problem").forEach(button => {
+      const active = button.dataset.problemNumber === number;
+      button.classList.toggle("active", active);
+      if (active) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    });
+    const activeSidebarButton = labPanel.querySelector(`.lab-side-problem[data-problem-number="${number}"]`);
+    if (activeSidebarButton && labPanel.classList.contains("open")) {
+      activeSidebarButton.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+    labBuildSteps();
+  };
+  const labRender = () => {
+    if (!labCurrentProblem) return;
+    const isInterleave = labCurrentProblem.number === "1768";
+    const mergeBoard = labPanel.querySelector("#labMergeBoard");
+    const mergeResult = labPanel.querySelector("#labMergeResult");
+    const genericBoard = labPanel.querySelector("#labGenericBoard");
+    mergeBoard.hidden = !isInterleave;
+    mergeResult.hidden = !isInterleave;
+    genericBoard.hidden = isInterleave;
+    if (!isInterleave) {
+      const step = labSteps[labStepIndex];
+      labPanel.querySelector("#labVisualTitle").textContent = `Algorithm Trace — ${labCurrentProblem.title}`;
+      labPanel.querySelector("#labExpected").textContent = labCurrentProblem.output;
+      labPanel.querySelector("#labExampleInput").textContent = labCurrentProblem.input;
+      labPanel.querySelector("#labTraceInput").textContent = labCurrentProblem.input;
+      labPanel.querySelector("#labTraceOutput").textContent = labCurrentProblem.output;
+      labRenderInputData(labCurrentProblem.input);
+      labPanel.querySelector("#labGenericStepTitle").textContent =
+        step ? `Step ${labStepIndex + 1}: ${step.title}` : "No trace steps";
+      labPanel.querySelector("#labGenericStepLabel").textContent = step ? step.label : "DONE";
+      labPanel.querySelector("#labGenericInstruction").textContent =
+        step ? step.explanation : "The sample has no further algorithm steps.";
+      const stateContainer = labPanel.querySelector("#labTraceState");
+      const stateEntries = step ? Object.entries(step.state || {}) : [];
+      stateContainer.replaceChildren(...stateEntries.map(([name, value]) => {
+        const item = document.createElement("div");
+        item.className = "lab-state-value";
+        const label = document.createElement("strong");
+        label.textContent = name;
+        const content = document.createElement("code");
+        content.textContent = labFormatValue(value);
+        item.append(label, content);
+        return item;
+      }));
+    } else {
+    const word1 = labWord1Input.value;
+    const word2 = labWord2Input.value;
+    const fullResult = labInterleave(word1, word2);
+    const step = labSteps[labStepIndex] || null;
+    labPanel.querySelector("#labVisualTitle").textContent =
+      `Visual Execution — word1 = "${word1}", word2 = "${word2}"`;
+    labPanel.querySelector("#labExpected").textContent = fullResult;
+    const renderWord = (container, word, className) => {
+      container.replaceChildren(...Array.from(word, (character, index) => {
+        const cell = document.createElement("span");
+        cell.className = `lab-char ${className}${step && index === step.index ? " current" : ""}`;
+        const position = document.createElement("small");
+        position.textContent = `i = ${index}`;
+        const value = document.createElement("span");
+        value.textContent = character;
+        cell.append(position, value);
+        return cell;
+      }));
+    };
+    renderWord(labPanel.querySelector("#labWord1Cells"), word1, "word1");
+    renderWord(labPanel.querySelector("#labWord2Cells"), word2, "word2");
+    const stepIndex = labPanel.querySelector("#labStepIndex");
+    const addWord1 = labPanel.querySelector("#labAddWord1");
+    const addWord2 = labPanel.querySelector("#labAddWord2");
+    const partialResult = labPanel.querySelector("#labPartialResult");
+    if (step) {
+      stepIndex.textContent = `i = ${step.index}`;
+      addWord1.textContent = step.word1Character === null
+        ? `↪ word1 has no character at index ${step.index}.`
+        : `✓ Add word1[${step.index}] = '${step.word1Character}'.`;
+      addWord2.textContent = step.word2Character === null
+        ? `↪ word2 has no character at index ${step.index}.`
+        : `✓ Add word2[${step.index}] = '${step.word2Character}'.`;
+      partialResult.textContent = `"${step.result}"`;
+    } else {
+      stepIndex.textContent = "No steps";
+      addWord1.textContent = "Both words are empty.";
+      addWord2.textContent = "There are no characters to append.";
+      partialResult.textContent = '""';
+    }
+    const resultCells = labPanel.querySelector("#labResultCells");
+    const resultSoFar = step ? step.result : "";
+    const addedFrom = step ? step.resultStart : 0;
+    const placeholders = Math.max(fullResult.length, 1);
+    resultCells.replaceChildren(...Array.from({ length: placeholders }, (_, index) => {
+      const cell = document.createElement("span");
+      if (index < resultSoFar.length) {
+        cell.textContent = resultSoFar[index];
+        cell.classList.add("filled");
+        if (index >= addedFrom) cell.classList.add("just-added");
+      } else {
+        cell.textContent = "";
+        cell.setAttribute("aria-hidden", "true");
+      }
+      return cell;
+    }));
+    }
+    const stepLog = labPanel.querySelector("#labStepLog");
+    stepLog.replaceChildren(...labSteps.map((item, index) => {
+      const entry = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `lab-log-step${index === labStepIndex ? " active" : ""}`;
+      button.setAttribute("aria-current", index === labStepIndex ? "step" : "false");
+      if (isInterleave) {
+        const additions = [];
+        if (item.word1Character !== null) additions.push(`'${item.word1Character}'`);
+        if (item.word2Character !== null) additions.push(`'${item.word2Character}'`);
+        button.textContent = `i = ${item.index}: ${additions.join(" + ")} → "${item.result}"`;
+      } else {
+        button.textContent = `${index + 1}. ${item.title}`;
+        button.title = item.explanation;
+      }
+      button.addEventListener("click", () => {
+        labStopAuto();
+        labStepIndex = index;
+        labRender();
+      });
+      entry.appendChild(button);
+      return entry;
+    }));
+    const output = labPanel.querySelector("#labFinalOutput");
+    output.textContent = isInterleave
+      ? `✓ Final Output: "${labInterleave(labWord1Input.value, labWord2Input.value)}"`
+      : `✓ Sample Output: ${labCurrentProblem.output}`;
+    labPanel.querySelector("#labStepCount").textContent = labSteps.length
+      ? `Step: ${labStepIndex + 1} / ${labSteps.length}`
+      : "Step: 0 / 0";
+    const progress = labSteps.length ? Math.round(((labStepIndex + 1) / labSteps.length) * 100) : 0;
+    labPanel.querySelector(".lab-progress").setAttribute("aria-valuenow", String(progress));
+    labPanel.querySelector("#labProgressFill").style.width = `${progress}%`;
+    labPanel.querySelector("#labPrev").disabled = !labSteps.length || labStepIndex === 0;
+    labPanel.querySelector("#labNext").disabled = !labSteps.length || labStepIndex === labSteps.length - 1;
+    labAutoButton.disabled = labSteps.length < 2;
+  };
+  const labBuildDetailedSteps = problem => {
+    const values = labParseValues(problem.input);
+    const steps = [];
+    const add = (title, label, explanation, state) => {
+      steps.push({ title, label, explanation, state });
+    };
+    const value = (...names) => {
+      for (const name of names) if (values[name] !== undefined) return values[name];
+      return undefined;
+    };
+    const array = (...names) => {
+      const result = value(...names);
+      return Array.isArray(result) ? result : [];
+    };
+    const text = (...names) => {
+      const result = value(...names);
+      return typeof result === "string" ? result : "";
+    };
+    const numeric = (name, fallback = 0) => {
+      const result = Number(value(name));
+      return Number.isFinite(result) ? result : fallback;
+    };
+    const finish = state => add("Return the sample result", "OUTPUT", `The trace result is ${problem.output}.`, state);
+    const scanStart = (description, state) => add("Load the sample", "INPUT", description, state);
+    const buildTree = levelOrder => {
+      if (!levelOrder.length || levelOrder[0] === null) return null;
+      const root = { value: levelOrder[0], left: null, right: null };
+      const queue = [root];
+      let index = 1;
+      while (queue.length && index < levelOrder.length) {
+        const node = queue.shift();
+        if (index < levelOrder.length && levelOrder[index] !== null) {
+          node.left = { value: levelOrder[index], left: null, right: null };
+          queue.push(node.left);
+        }
+        index++;
+        if (index < levelOrder.length && levelOrder[index] !== null) {
+          node.right = { value: levelOrder[index], left: null, right: null };
+          queue.push(node.right);
+        }
+        index++;
+      }
+      return root;
+    };
+    const treeLevels = root => {
+      const levels = [];
+      if (!root) return levels;
+      let queue = [root];
+      while (queue.length) {
+        const level = [];
+        const next = [];
+        queue.forEach(node => {
+          level.push(node.value);
+          if (node.left) next.push(node.left);
+          if (node.right) next.push(node.right);
+        });
+        levels.push(level);
+        queue = next;
+      }
+      return levels;
+    };
+    const treePreorder = root => {
+      const values = [];
+      const visit = node => {
+        if (!node) return;
+        values.push(node.value);
+        visit(node.left);
+        visit(node.right);
+      };
+      visit(root);
+      return values;
+    };
+
+    switch (problem.number) {
+      case "1071": {
+        const str1 = text("str1");
+        const str2 = text("str2");
+        const firstOrder = str1 + str2;
+        const secondOrder = str2 + str1;
+        const matches = firstOrder === secondOrder;
+        scanStart("Compare both concatenation orders before looking for a shared repeating base.", {
+          str1, str2, "str1 + str2": firstOrder, "str2 + str1": secondOrder, equal: matches
+        });
+        if (!matches) {
+          finish({ sharedBase: false, result: "" });
+          break;
+        }
+        let a = str1.length;
+        let b = str2.length;
+        add("Find the gcd of the lengths", "GCD", "Use Euclid's rule: replace (a, b) with (b, a % b) until b is zero.", { a, b, remainder: a % b });
+        while (b !== 0) {
+          const remainder = a % b;
+          a = b;
+          b = remainder;
+          add("Update the gcd values", "GCD", `The remainder is ${remainder}; carry the pair forward.`, { a, b, remainder });
+        }
+        const base = str1.slice(0, a);
+        add("Take the common prefix", "PREFIX", `The gcd is ${a}, so keep the first ${a} characters of str1.`, { gcd: a, prefix: base });
+        finish({ gcd: a, result: base });
+        break;
+      }
+      case "1431": {
+        const candies = array("candies");
+        const extra = numeric("extraCandies", numeric("extra"));
+        const maximum = Math.max(...candies);
+        const answers = [];
+        scanStart("Find the current leader, then test each child independently.", { candies, extraCandies: extra, maximum, answers });
+        candies.forEach((count, index) => {
+          const after = count + extra;
+          answers.push(after >= maximum);
+          add(`Check child ${index + 1}`, "COMPARE", `${count} + ${extra} ${after >= maximum ? "reaches" : "does not reach"} the maximum ${maximum}.`, {
+            index, candies: count, afterExtra: after, maximum, answers: [...answers]
+          });
+        });
+        finish({ maximum, answers });
+        break;
+      }
+      case "605": {
+        const bed = array("flowerbed").slice();
+        let remaining = numeric("n");
+        scanStart("Scan left to right. A flower can be planted only when this plot and both neighbors are empty.", {
+          flowerbed: bed, flowersNeeded: remaining, plantedAt: []
+        });
+        const plantedAt = [];
+        for (let i = 0; i < bed.length && remaining > 0; i++) {
+          const leftEmpty = i === 0 || bed[i - 1] === 0;
+          const rightEmpty = i === bed.length - 1 || bed[i + 1] === 0;
+          if (bed[i] === 0 && leftEmpty && rightEmpty) {
+            bed[i] = 1;
+            remaining--;
+            plantedAt.push(i);
+          }
+          add(`Inspect plot ${i}`, "PLOT", `Plot ${i} is ${bed[i] ? "occupied" : "empty"}; left and right checks are ${leftEmpty} and ${rightEmpty}.`, {
+            index: i, flowerbed: [...bed], plantedAt: [...plantedAt], flowersNeeded: remaining
+          });
+        }
+        finish({ flowerbed: bed, flowersNeeded: remaining, canPlantAll: remaining === 0 });
+        break;
+      }
+      case "345": {
+        const original = text("s");
+        const chars = Array.from(original);
+        const vowels = new Set("aeiouAEIOU");
+        let left = 0;
+        let right = chars.length - 1;
+        scanStart("Move two pointers inward. Skip consonants and swap only the vowels they find.", {
+          characters: [...chars], left, right, result: chars.join("")
+        });
+        while (left < right) {
+          while (left < right && !vowels.has(chars[left])) left++;
+          while (left < right && !vowels.has(chars[right])) right--;
+          if (left < right) {
+            const leftValue = chars[left];
+            chars[left] = chars[right];
+            chars[right] = leftValue;
+            add(`Swap vowel positions ${left} and ${right}`, "SWAP", `Exchange ${chars[right]} and ${chars[left]}; keep all consonants in place.`, {
+              characters: [...chars], left, right, result: chars.join("")
+            });
+            left++;
+            right--;
+          }
+        }
+        finish({ result: chars.join(""), characters: chars });
+        break;
+      }
+      case "151": {
+        const sentence = text("s");
+        const words = sentence.trim().split(/\s+/).filter(Boolean);
+        const reversed = [];
+        scanStart("Ignore repeated spaces, split the sentence into words, then read the words from right to left.", {
+          sentence, words, nextWord: words[words.length - 1] || "", result: reversed
+        });
+        for (let i = words.length - 1; i >= 0; i--) {
+          reversed.push(words[i]);
+          add(`Take word "${words[i]}"`, "WORD", "Append this word with exactly one separating space.", {
+            sourceWords: words, readIndex: i, resultWords: [...reversed], result: reversed.join(" ")
+          });
+        }
+        finish({ result: reversed.join(" "), words: reversed });
+        break;
+      }
+      case "238": {
+        const nums = array("nums");
+        const answer = Array(nums.length).fill(1);
+        let prefix = 1;
+        scanStart("First pass: store the product of values strictly to the left of each index.", {
+          nums, answer, prefix
+        });
+        for (let i = 0; i < nums.length; i++) {
+          answer[i] = prefix;
+          prefix *= nums[i];
+          add(`Prefix pass at index ${i}`, "PREFIX", `Write the left product, then include nums[${i}] in the running prefix.`, {
+            index: i, current: nums[i], answer: [...answer], prefix
+          });
+        }
+        let suffix = 1;
+        for (let i = nums.length - 1; i >= 0; i--) {
+          answer[i] *= suffix;
+          suffix *= nums[i];
+          add(`Suffix pass at index ${i}`, "SUFFIX", `Multiply by the product strictly to the right; update the suffix for the next index.`, {
+            index: i, current: nums[i], answer: [...answer], suffix
+          });
+        }
+        finish({ answer });
+        break;
+      }
+      case "334": {
+        const nums = array("nums");
+        let first = Infinity;
+        let second = Infinity;
+        let found = false;
+        scanStart("Keep the smallest first value and smallest possible second value seen so far.", { nums, first, second, found });
+        nums.forEach((current, index) => {
+          let action;
+          if (current <= first) {
+            first = current;
+            action = "new smallest first value";
+          } else if (current <= second) {
+            second = current;
+            action = "new smallest second value";
+          } else {
+            found = true;
+            action = "larger than both: triplet found";
+          }
+          add(`Inspect nums[${index}]`, "CANDIDATE", `${current} is a ${action}.`, { index, current, first, second, found });
+        });
+        finish({ first, second, found });
+        break;
+      }
+      case "443": {
+        const chars = array("chars").map(String);
+        const compressed = [];
+        scanStart("Read one complete run of equal characters at a time; write its character and count.", {
+          chars, read: 0, write: 0, compressed
+        });
+        for (let read = 0; read < chars.length;) {
+          const start = read;
+          const character = chars[read];
+          while (read < chars.length && chars[read] === character) read++;
+          const count = read - start;
+          compressed.push(character);
+          if (count > 1) compressed.push(...String(count));
+          add(`Compress run ${character.repeat(count)}`, "RUN", `The run has length ${count}; write ${character}${count > 1 ? ` and ${count}` : ""}.`, {
+            run: chars.slice(start, read), read, write: compressed.length, compressed: [...compressed]
+          });
+        }
+        finish({ compressed, length: compressed.length });
+        break;
+      }
+      case "283": {
+        const nums = array("nums").slice();
+        let write = 0;
+        scanStart("Move each non-zero value to the next write position; zeros naturally remain at the end.", {
+          nums, read: 0, write
+        });
+        for (let read = 0; read < nums.length; read++) {
+          const current = nums[read];
+          if (current !== 0) {
+            [nums[write], nums[read]] = [nums[read], nums[write]];
+            write++;
+          }
+          add(`Read position ${read}`, "MOVE", `${current === 0 ? "Zero: leave it behind." : `Move ${current} to the next non-zero slot.`}`, {
+            read, write, current, nums: [...nums]
+          });
+        }
+        finish({ nums });
+        break;
+      }
+      case "392": {
+        const source = text("s");
+        const target = text("t");
+        let matched = 0;
+        scanStart("Scan the target once. Advance the source pointer only when characters match.", {
+          source, target, sourceIndex: matched, matched: source.slice(0, matched)
+        });
+        Array.from(target).forEach((character, index) => {
+          const wanted = source[matched];
+          const found = wanted === character;
+          if (found) matched++;
+          add(`Check target[${index}]`, "MATCH", `${found ? `Match ${character}; advance the source pointer.` : `${character} does not match the next needed character.`}`, {
+            targetIndex: index, targetCharacter: character, nextSourceCharacter: source[matched] || "DONE", matched: source.slice(0, matched), sourceIndex: matched
+          });
+        });
+        finish({ matched: matched === source.length, sourceIndex: matched, source });
+        break;
+      }
+      case "11": {
+        const heights = array("height");
+        let left = 0;
+        let right = heights.length - 1;
+        let best = 0;
+        scanStart("Start with the widest container. At each step, the shorter wall limits the water.", { heights, left, right, bestArea: best });
+        while (left < right) {
+          const area = Math.min(heights[left], heights[right]) * (right - left);
+          best = Math.max(best, area);
+          const moved = heights[left] < heights[right] ? "left" : "right";
+          add(`Measure walls ${left} and ${right}`, "AREA", `Area = min(${heights[left]}, ${heights[right]}) × ${right - left} = ${area}; move the ${moved} pointer.`, {
+            left, right, leftHeight: heights[left], rightHeight: heights[right], area, bestArea: best
+          });
+          if (moved === "left") left++;
+          else right--;
+        }
+        finish({ bestArea: best, left, right });
+        break;
+      }
+      case "1679": {
+        const nums = array("nums").slice().sort((a, b) => a - b);
+        const target = numeric("k");
+        let left = 0;
+        let right = nums.length - 1;
+        let pairs = 0;
+        scanStart("Sort the values and compare the smallest and largest remaining numbers.", { sortedNums: nums, target, left, right, pairs });
+        while (left < right) {
+          const sum = nums[left] + nums[right];
+          if (sum === target) { pairs++; left++; right--; }
+          else if (sum < target) left++;
+          else right--;
+          add("Compare the outer pair", "PAIR", `Their sum is ${sum}; ${sum === target ? "keep the pair" : sum < target ? "move left up" : "move right down"}.`, {
+            leftValue: nums[Math.max(0, left - (sum <= target ? 1 : 0))], rightValue: nums[Math.min(nums.length - 1, right + (sum >= target ? 1 : 0))],
+            left, right, pairs, sortedNums: nums
+          });
+        }
+        finish({ pairs, target });
+        break;
+      }
+      case "643": {
+        const nums = array("nums");
+        const k = numeric("k");
+        let sum = nums.slice(0, k).reduce((total, current) => total + current, 0);
+        let best = sum;
+        scanStart(`Sum the first ${k} values to create the initial fixed-size window.`, { nums, k, window: nums.slice(0, k), sum, bestSum: best });
+        for (let right = k; right < nums.length; right++) {
+          const removed = nums[right - k];
+          const added = nums[right];
+          sum += added - removed;
+          best = Math.max(best, sum);
+          add(`Slide window to end at ${right}`, "WINDOW", `Remove ${removed}, add ${added}; the new sum is ${sum}.`, {
+            left: right - k + 1, right, removed, added, sum, bestSum: best, average: best / k
+          });
+        }
+        finish({ bestSum: best, maxAverage: best / k });
+        break;
+      }
+      case "1456": {
+        const s = text("s");
+        const k = numeric("k");
+        const isVowel = character => "aeiou".includes(character.toLowerCase());
+        let count = Array.from(s.slice(0, k)).filter(isVowel).length;
+        let best = count;
+        scanStart("Count vowels in the first k-character window.", { s, k, window: s.slice(0, k), vowelCount: count, maximum: best });
+        for (let right = k; right < s.length; right++) {
+          if (isVowel(s[right - k])) count--;
+          if (isVowel(s[right])) count++;
+          best = Math.max(best, count);
+          add(`Slide window to end at ${right}`, "WINDOW", `Drop '${s[right - k]}' and add '${s[right]}'; the window has ${count} vowels.`, {
+            left: right - k + 1, right, window: s.slice(right - k + 1, right + 1), vowelCount: count, maximum: best
+          });
+        }
+        finish({ maximumVowels: best });
+        break;
+      }
+      case "1004": {
+        const nums = array("nums");
+        const k = numeric("k");
+        let left = 0;
+        let zeros = 0;
+        let best = 0;
+        scanStart("Grow a window while it contains at most k zeros; shrink from the left when needed.", { nums, k, left, zeros, bestLength: best });
+        nums.forEach((current, right) => {
+          if (current === 0) zeros++;
+          while (zeros > k) if (nums[left++] === 0) zeros--;
+          best = Math.max(best, right - left + 1);
+          add(`Extend window to ${right}`, "WINDOW", `Window [${left}, ${right}] contains ${zeros} zero(s).`, {
+            left, right, current, zeros, window: nums.slice(left, right + 1), bestLength: best
+          });
+        });
+        finish({ bestLength: best });
+        break;
+      }
+      case "1493": {
+        const nums = array("nums");
+        let left = 0;
+        let zeros = 0;
+        let bestWindow = 0;
+        scanStart("Keep at most one zero in the window, then delete one element from the final length.", { nums, left, zeros, bestAfterDeletion: 0 });
+        nums.forEach((current, right) => {
+          if (current === 0) zeros++;
+          while (zeros > 1) if (nums[left++] === 0) zeros--;
+          bestWindow = Math.max(bestWindow, right - left + 1);
+          add(`Extend window to ${right}`, "WINDOW", `The valid window is [${left}, ${right}]; subtract one for the required deletion.`, {
+            left, right, current, zeros, window: nums.slice(left, right + 1), bestAfterDeletion: Math.max(0, bestWindow - 1)
+          });
+        });
+        finish({ longestOnesAfterDeletion: Math.max(0, bestWindow - 1) });
+        break;
+      }
+      case "1732": {
+        const gain = array("gain");
+        let altitude = 0;
+        let highest = 0;
+        scanStart("Start at altitude zero and apply each gain or loss in order.", { gain, altitude, highest });
+        gain.forEach((change, index) => {
+          altitude += change;
+          highest = Math.max(highest, altitude);
+          add(`Apply gain[${index}]`, "ALTITUDE", `Change ${change >= 0 ? "+" : ""}${change}; arrive at altitude ${altitude}.`, {
+            index, change, altitude, highest
+          });
+        });
+        finish({ highestAltitude: highest });
+        break;
+      }
+      case "724": {
+        const nums = array("nums");
+        const total = nums.reduce((sum, current) => sum + current, 0);
+        let leftSum = 0;
+        let pivot = -1;
+        scanStart("Compute the total once. At each index compare the left sum with the remaining right sum.", { nums, total, leftSum, pivot });
+        nums.forEach((current, index) => {
+          const rightSum = total - leftSum - current;
+          if (leftSum === rightSum && pivot === -1) pivot = index;
+          add(`Check index ${index}`, "PIVOT", `Left sum ${leftSum}; right sum ${rightSum}.`, {
+            index, current, leftSum, rightSum, pivot
+          });
+          leftSum += current;
+        });
+        finish({ pivotIndex: pivot });
+        break;
+      }
+      case "2215": {
+        const nums1 = array("nums1");
+        const nums2 = array("nums2");
+        const set1 = new Set(nums1);
+        const set2 = new Set(nums2);
+        const onlyFirst = [...new Set(nums1.filter(item => !set2.has(item)))];
+        const onlySecond = [...new Set(nums2.filter(item => !set1.has(item)))];
+        scanStart("Build a set for each array, then keep values that the other set does not contain.", {
+          nums1, nums2, set1: [...set1], set2: [...set2], result: [[], []]
+        });
+        add("Find values unique to nums1", "SET", "Filter nums1 against the nums2 set and remove duplicates.", {
+          nums1, nums2Set: [...set2], result: [onlyFirst, []]
+        });
+        add("Find values unique to nums2", "SET", "Filter nums2 against the nums1 set and remove duplicates.", {
+          nums1Set: [...set1], nums2, result: [onlyFirst, onlySecond]
+        });
+        finish({ distinctDifference: [onlyFirst, onlySecond] });
+        break;
+      }
+      case "1207": {
+        const arr = array("arr");
+        const frequencies = new Map();
+        arr.forEach((item, index) => {
+          frequencies.set(item, (frequencies.get(item) || 0) + 1);
+          add(`Count arr[${index}]`, "COUNT", `Value ${item} now appears ${frequencies.get(item)} time(s).`, {
+            index, current: item, frequencies: Array.from(frequencies.entries())
+          });
+        });
+        const counts = [...frequencies.values()];
+        const uniqueCounts = new Set(counts);
+        scanStart("The task is to verify that each distinct value has a different frequency.", {
+          arr, frequencies: Array.from(frequencies.entries()), counts, unique: uniqueCounts.size === counts.length
+        });
+        finish({ frequencies: Array.from(frequencies.entries()), uniqueOccurrences: uniqueCounts.size === counts.length });
+        break;
+      }
+      case "1657": {
+        const word1 = text("word1");
+        const word2 = text("word2");
+        const count = word => Array.from(word).reduce((map, character) => map.set(character, (map.get(character) || 0) + 1), new Map());
+        const counts1 = count(word1);
+        const counts2 = count(word2);
+        const sameLetters = counts1.size === counts2.size && [...counts1.keys()].every(character => counts2.has(character));
+        const sameCounts = [...counts1.values()].sort((a, b) => a - b).join(",") === [...counts2.values()].sort((a, b) => a - b).join(",");
+        scanStart("Compare the character sets, then compare the sorted frequency lists.", { word1, word2, counts1: [...counts1], counts2: [...counts2] });
+        add("Compare available characters", "SET", `Same character set: ${sameLetters}.`, { letters1: [...counts1.keys()].sort(), letters2: [...counts2.keys()].sort(), sameLetters });
+        add("Compare frequency shapes", "FREQUENCY", `Same sorted counts: ${sameCounts}.`, {
+          frequencies1: [...counts1.values()].sort((a, b) => a - b),
+          frequencies2: [...counts2.values()].sort((a, b) => a - b),
+          sameCounts
+        });
+        finish({ closeStrings: sameLetters && sameCounts });
+        break;
+      }
+      case "2352": {
+        const grid = array("grid");
+        const rowKeys = grid.map(row => JSON.stringify(row));
+        const columnKeys = grid.map((_, column) => JSON.stringify(grid.map(row => row[column])));
+        const matches = [];
+        scanStart("Serialize every row and column in order, then compare each pair.", { grid, rowKeys, columnKeys, equalPairs: [] });
+        rowKeys.forEach((row, i) => columnKeys.forEach((column, j) => {
+          if (row === column) matches.push([i, j]);
+          add(`Compare row ${i} with column ${j}`, "PAIR", `${row === column ? "They match." : "They differ."}`, {
+            row: i, column: j, rowValues: grid[i], columnValues: grid.map(line => line[j]), equalPairs: [...matches]
+          });
+        }));
+        finish({ equalPairs: matches, count: matches.length });
+        break;
+      }
+      case "2390": {
+        const s = text("s");
+        const stack = [];
+        scanStart("Read left to right. A star removes the most recent character that is still in the stack.", { s, stack });
+        Array.from(s).forEach((character, index) => {
+          const removed = character === "*" ? stack.pop() || "" : "";
+          if (character !== "*") stack.push(character);
+          add(`Process character ${index}`, character === "*" ? "POP" : "PUSH", character === "*" ? `The star removes '${removed}'.` : `Push '${character}' onto the stack.`, {
+            index, character, removed: removed || "none", stack: [...stack], result: stack.join("")
+          });
+        });
+        finish({ stack, result: stack.join("") });
+        break;
+      }
+      case "735": {
+        const asteroids = array("asteroids");
+        const stack = [];
+        scanStart("Move left to right. A collision is possible only when a positive asteroid meets a negative one.", { asteroids, stack });
+        asteroids.forEach((asteroid, index) => {
+          let alive = true;
+          while (alive && asteroid < 0 && stack.length && stack[stack.length - 1] > 0) {
+            const previous = stack[stack.length - 1];
+            if (previous < -asteroid) {
+              stack.pop();
+              add(`Collision at asteroid ${index}`, "COLLISION", `${previous} is smaller, so it explodes; ${asteroid} keeps moving.`, { index, asteroid, stack: [...stack], alive });
+            } else if (previous === -asteroid) {
+              stack.pop();
+              alive = false;
+              add(`Collision at asteroid ${index}`, "BOTH EXPLODE", `${previous} and ${asteroid} have equal size.`, { index, asteroid, stack: [...stack], alive });
+            } else {
+              alive = false;
+              add(`Collision at asteroid ${index}`, "ASTEROID STOPS", `${previous} is larger, so ${asteroid} explodes.`, { index, asteroid, stack: [...stack], alive });
+            }
+          }
+          if (alive) stack.push(asteroid);
+          add(`Finish asteroid ${index}`, "STACK", `${alive ? "It survives and stays on the stack." : "It does not survive."}`, { index, asteroid, stack: [...stack] });
+        });
+        finish({ survivors: stack });
+        break;
+      }
+      case "394": {
+        const encoded = text("s");
+        const countStack = [];
+        const stringStack = [];
+        let current = "";
+        let count = 0;
+        scanStart("Digits build a repeat count; '[' saves the current text; ']' expands the inner section.", {
+          encoded, count, current, countStack, stringStack
+        });
+        Array.from(encoded).forEach((character, index) => {
+          if (/\d/.test(character)) count = count * 10 + Number(character);
+          else if (character === "[") {
+            countStack.push(count);
+            stringStack.push(current);
+            current = "";
+            count = 0;
+          } else if (character === "]") {
+            const repeat = countStack.pop() || 0;
+            current = (stringStack.pop() || "") + current.repeat(repeat);
+          } else current += character;
+          add(`Read '${character}'`, character === "[" ? "PUSH" : character === "]" ? "EXPAND" : "READ", "Update the repeat-count and string stacks from the current character.", {
+            index, character, count, current, countStack: [...countStack], stringStack: [...stringStack]
+          });
+        });
+        finish({ decoded: current });
+        break;
+      }
+      case "933": {
+        const times = Array.from(problem.input.matchAll(/ping\((-?\d+)\)/g), match => Number(match[1]));
+        const queue = [];
+        scanStart("For each ping time, remove timestamps older than t - 3000 and count the remaining queue.", {
+          windowStart: null, queue, pings: times
+        });
+        times.forEach((time, index) => {
+          queue.push(time);
+          while (queue.length && queue[0] < time - 3000) queue.shift();
+          add(`Ping at t = ${time}`, "QUEUE", `Keep timestamps in [${time - 3000}, ${time}].`, {
+            index, time, window: `[${time - 3000}, ${time}]`, queue: [...queue], count: queue.length
+          });
+        });
+        finish({ finalCount: queue.length, queue });
+        break;
+      }
+      case "649": {
+        const senate = text("senate");
+        const radiant = [];
+        const dire = [];
+        Array.from(senate).forEach((party, index) => (party === "R" ? radiant : dire).push(index));
+        scanStart("Keep each senator's index in their party queue. The earlier senator bans the opponent and returns next round.", {
+          senate, radiant: [...radiant], dire: [...dire], rounds: []
+        });
+        const rounds = [];
+        while (radiant.length && dire.length) {
+          const r = radiant.shift();
+          const d = dire.shift();
+          if (r < d) {
+            radiant.push(r + senate.length);
+            rounds.push(`R${r} bans D${d}`);
+          } else {
+            dire.push(d + senate.length);
+            rounds.push(`D${d} bans R${r}`);
+          }
+          add("Resolve the next two senators", "QUEUE", rounds[rounds.length - 1], {
+            radiant: [...radiant], dire: [...dire], rounds: [...rounds]
+          });
+        }
+        finish({ winner: radiant.length ? "Radiant" : "Dire", radiant, dire, rounds });
+        break;
+      }
+      case "2095": {
+        const list = Array.from(problem.input.matchAll(/\d+/g), match => Number(match[0]));
+        const valuesList = list.length ? list : [1, 3, 4, 7, 1, 2];
+        const middle = Math.floor(valuesList.length / 2);
+        scanStart("Use slow and fast pointers. Fast moves two links for each one link moved by slow.", {
+          list: valuesList, slowIndex: 0, fastIndex: 0, middleIndex: null
+        });
+        for (let slow = 0, fast = 0; fast < valuesList.length - 1; slow++, fast += 2) {
+          add("Advance slow and fast", "POINTERS", `slow is at index ${slow}; fast moves from ${fast} to ${Math.min(fast + 2, valuesList.length - 1)}.`, {
+            slowIndex: slow, slowValue: valuesList[slow], fastIndex: Math.min(fast + 2, valuesList.length - 1), list: valuesList
+          });
+        }
+        const result = valuesList.filter((_, index) => index !== middle);
+        add("Unlink the middle node", "DELETE", `Remove index ${middle}, containing ${valuesList[middle]}.`, { middleIndex: middle, removed: valuesList[middle], list: result });
+        finish({ list: result });
+        break;
+      }
+      case "328": {
+        const list = Array.from(problem.input.matchAll(/\d+/g), match => Number(match[0]));
+        const odd = [];
+        const even = [];
+        scanStart("Keep two chains: nodes at odd positions and nodes at even positions.", { list, oddPositions: odd, evenPositions: even });
+        list.forEach((node, index) => {
+          (index % 2 === 0 ? odd : even).push(node);
+          add(`Place node at position ${index + 1}`, "RELINK", `Append ${node} to the ${index % 2 === 0 ? "odd" : "even"}-position chain.`, {
+            position: index + 1, node, oddPositions: [...odd], evenPositions: [...even]
+          });
+        });
+        finish({ oddThenEven: odd.concat(even) });
+        break;
+      }
+      case "206": {
+        const list = Array.from(problem.input.matchAll(/\d+/g), match => Number(match[0]));
+        let previous = null;
+        scanStart("Reverse one link at a time: save next, point current backward, then advance.", {
+          original: list, previous, current: list[0], remaining: list.slice(1)
+        });
+        list.forEach((current, index) => {
+          previous = current;
+          add(`Reverse link ${index + 1}`, "RELINK", `Point ${current} back to the reversed prefix.`, {
+            previous: list.slice(0, index + 1).reverse(), current: list[index + 1] ?? null, remaining: list.slice(index + 1)
+          });
+        });
+        finish({ reversedList: list.slice().reverse() });
+        break;
+      }
+      case "2130": {
+        const list = Array.from(problem.input.matchAll(/\d+/g), match => Number(match[0]));
+        let maximum = 0;
+        scanStart("Pair the first node with the last, then move both pointers inward.", { list, left: 0, right: list.length - 1, maximum });
+        for (let left = 0, right = list.length - 1; left < right; left++, right--) {
+          const sum = list[left] + list[right];
+          maximum = Math.max(maximum, sum);
+          add(`Pair positions ${left} and ${right}`, "TWIN SUM", `${list[left]} + ${list[right]} = ${sum}.`, {
+            left, right, pair: [list[left], list[right]], sum, maximum
+          });
+        }
+        finish({ maximumTwinSum: maximum });
+        break;
+      }
+      case "104": {
+        const root = buildTree([3, 9, 20, null, null, 15, 7]);
+        let queue = root ? [root] : [];
+        let depth = 0;
+        scanStart("Use breadth-first search. Each full queue layer is one tree level.", { tree: treeLevels(root), queue: queue.map(node => node.value), depth });
+        while (queue.length) {
+          const current = queue;
+          queue = [];
+          depth++;
+          current.forEach(node => {
+            if (node.left) queue.push(node.left);
+            if (node.right) queue.push(node.right);
+          });
+          add(`Visit tree level ${depth}`, "BFS", `This level contains ${current.map(node => node.value).join(", ")}.`, {
+            level: depth, visited: current.map(node => node.value), nextQueue: queue.map(node => node.value), maximumDepth: depth
+          });
+        }
+        finish({ maximumDepth: depth });
+        break;
+      }
+      case "872": {
+        const tree1 = buildTree([3, 5, 1, 6, 2, 9, 8, null, null, 7, 4]);
+        const tree2 = buildTree([3, 5, 1, 6, 7, 4, 2, null, null, null, null, null, null, 9, 8]);
+        const leaves = root => {
+          const result = [];
+          const visit = node => {
+            if (!node) return;
+            if (!node.left && !node.right) result.push(node.value);
+            else { visit(node.left); visit(node.right); }
+          };
+          visit(root);
+          return result;
+        };
+        const leaves1 = leaves(tree1);
+        const leaves2 = leaves(tree2);
+        scanStart("Depth-first search reads only leaves, from left to right, in each tree.", {
+          tree1: treeLevels(tree1), tree2: treeLevels(tree2), leaves1: [], leaves2: []
+        });
+        leaves1.forEach((leaf, index) => add(`Read tree 1 leaf ${index + 1}`, "LEAF", `Append leaf value ${leaf}.`, {
+          tree: 1, leaf, leaves1: leaves1.slice(0, index + 1), leaves2: []
+        }));
+        leaves2.forEach((leaf, index) => add(`Read tree 2 leaf ${index + 1}`, "LEAF", `Append leaf value ${leaf}.`, {
+          tree: 2, leaf, leaves1, leaves2: leaves2.slice(0, index + 1)
+        }));
+        finish({ leaves1, leaves2, sameSequence: JSON.stringify(leaves1) === JSON.stringify(leaves2) });
+        break;
+      }
+      case "1448": {
+        const root = buildTree([3, 1, 4]);
+        let goodCount = 0;
+        const visit = (node, pathMaximum) => {
+          if (!node) return;
+          const good = node.value >= pathMaximum;
+          if (good) goodCount++;
+          add(`Visit node ${node.value}`, "DFS", `${node.value} is ${good ? "at least" : "below"} the path maximum ${pathMaximum === -Infinity ? "before root" : pathMaximum}.`, {
+            node: node.value, pathMaximum: pathMaximum === -Infinity ? "none" : pathMaximum, good, goodNodesSoFar: goodCount
+          });
+          const nextMaximum = Math.max(pathMaximum, node.value);
+          visit(node.left, nextMaximum);
+          visit(node.right, nextMaximum);
+        };
+        scanStart("On each root-to-node path, count a node when it is at least as large as every earlier value.", {
+          tree: treeLevels(root), goodNodesSoFar: 0
+        });
+        visit(root, -Infinity);
+        finish({ goodNodes: goodCount });
+        break;
+      }
+      case "437": {
+        const root = buildTree([10, 5, -3, 3, 2, null, 11, 3, -2, null, 1]);
+        const target = 8;
+        const prefixCounts = new Map([[0, 1]]);
+        let pathCount = 0;
+        const visit = (node, prefix) => {
+          if (!node) return;
+          const sum = prefix + node.value;
+          const matches = prefixCounts.get(sum - target) || 0;
+          pathCount += matches;
+          prefixCounts.set(sum, (prefixCounts.get(sum) || 0) + 1);
+          add(`Visit node ${node.value}`, "PREFIX SUM", `Path sum is ${sum}; ${matches} earlier prefix(es) make a path of ${target}.`, {
+            node: node.value, prefixSum: sum, neededPrefix: sum - target, pathsFound: pathCount,
+            prefixCounts: [...prefixCounts.entries()]
+          });
+          visit(node.left, sum);
+          visit(node.right, sum);
+          prefixCounts.set(sum, prefixCounts.get(sum) - 1);
+        };
+        scanStart(`Count downward paths whose values add to ${target}. Prefix sums let each node check matching earlier sums.`, {
+          tree: treeLevels(root), target, prefixCounts: [[0, 1]], pathsFound: 0
+        });
+        visit(root, 0);
+        finish({ target, pathsFound: pathCount });
+        break;
+      }
+      case "1372": {
+        const root = buildTree([1, 1, null, null, 1]);
+        let best = 0;
+        const visit = (node, leftLength, rightLength) => {
+          if (!node) return;
+          best = Math.max(best, leftLength, rightLength);
+          add(`Visit node ${node.value}`, "ZIGZAG", "A left edge continues from the parent's right path; a right edge continues from its left path.", {
+            node: node.value, leftPath: leftLength, rightPath: rightLength, best
+          });
+          visit(node.left, rightLength + 1, 0);
+          visit(node.right, 0, leftLength + 1);
+        };
+        scanStart("Track the longest alternating left-right path arriving at each node.", { tree: treeLevels(root), best });
+        visit(root, 0, 0);
+        finish({ longestZigZagEdges: best });
+        break;
+      }
+      case "236": {
+        const root = buildTree([3, 5, 1, 6, 2, 0, 8, null, null, 7, 4]);
+        const paths = (target, node = root, path = []) => {
+          if (!node) return null;
+          const next = [...path, node.value];
+          if (node.value === target) return next;
+          return paths(target, node.left, next) || paths(target, node.right, next);
+        };
+        const pathP = paths(5) || [];
+        const pathQ = paths(1) || [];
+        let lca = null;
+        for (let i = 0; i < Math.min(pathP.length, pathQ.length) && pathP[i] === pathQ[i]; i++) lca = pathP[i];
+        scanStart("Find the path from the root to each requested node. Their last shared node is the LCA.", {
+          tree: treeLevels(root), p: 5, q: 1, pathP: [], pathQ: []
+        });
+        pathP.forEach((node, index) => add(`Trace path to p: ${node}`, "PATH", "Follow the root-to-node branch.", {
+          target: "p", path: pathP.slice(0, index + 1), pathQ: [], sharedPrefix: pathP.slice(0, index + 1)
+        }));
+        pathQ.forEach((node, index) => add(`Trace path to q: ${node}`, "PATH", "Compare this path with the path to p.", {
+          target: "q", path: pathQ.slice(0, index + 1), pathP, commonPrefix: pathQ.slice(0, Math.min(index + 1, pathP.length))
+        }));
+        finish({ pathP, pathQ, lowestCommonAncestor: lca });
+        break;
+      }
+      case "199":
+      case "1161": {
+        const levelOrder = problem.number === "199"
+          ? [1, 2, 3, null, 5, null, 4]
+          : [1, 7, 0, 7, -8, null, null];
+        const root = buildTree(levelOrder);
+        let queue = root ? [root] : [];
+        const rightView = [];
+        const sums = [];
+        scanStart("Breadth-first search processes one complete level at a time.", { tree: treeLevels(root), queue: queue.map(node => node.value) });
+        let levelNumber = 0;
+        while (queue.length) {
+          const level = queue;
+          queue = [];
+          const valuesAtLevel = level.map(node => node.value);
+          level.forEach(node => {
+            if (node.left) queue.push(node.left);
+            if (node.right) queue.push(node.right);
+          });
+          if (problem.number === "199") rightView.push(valuesAtLevel[valuesAtLevel.length - 1]);
+          else sums.push(valuesAtLevel.reduce((sum, item) => sum + item, 0));
+          add(`Finish level ${levelNumber}`, problem.number === "199" ? "RIGHT VIEW" : "LEVEL SUM", problem.number === "199"
+            ? `The last node seen from this level is ${valuesAtLevel[valuesAtLevel.length - 1]}.`
+            : `Add ${valuesAtLevel.join(" + ")} to get ${sums[sums.length - 1]}.`, {
+            level: levelNumber, nodes: valuesAtLevel, nextQueue: queue.map(node => node.value),
+            rightView: [...rightView], levelSums: [...sums]
+          });
+          levelNumber++;
+        }
+        finish(problem.number === "199"
+          ? { rightSideView: rightView }
+          : { levelSums: sums, maximumLevel: sums.indexOf(Math.max(...sums)) + 1 });
+        break;
+      }
+      case "700":
+      case "450": {
+        const root = buildTree(problem.number === "700" ? [4, 2, 7, 1, 3] : [5, 3, 6, 2, 4, null, 7]);
+        const target = problem.number === "700" ? 2 : 3;
+        const path = [];
+        let node = root;
+        while (node) {
+          path.push(node.value);
+          if (node.value === target) break;
+          node = target < node.value ? node.left : node.right;
+        }
+        scanStart(problem.number === "700"
+          ? "Compare the target with each BST node; go left when smaller and right when larger."
+          : "Search by BST order, then replace a two-child node with its inorder successor.", {
+            tree: treeLevels(root), target, path: []
+          });
+        path.forEach((valueAtNode, index) => add(`Compare at node ${valueAtNode}`, "BST SEARCH", `${target} ${target < valueAtNode ? "<" : target > valueAtNode ? ">" : "="} ${valueAtNode}; ${target < valueAtNode ? "go left" : target > valueAtNode ? "go right" : "target found"}.`, {
+          target, path: path.slice(0, index + 1), current: valueAtNode
+        }));
+        if (problem.number === "700") {
+          finish({ target, found: node ? node.value : null, searchPath: path });
+        } else {
+          const successor = 4;
+          finish({ deleted: target, inorderSuccessor: successor, resultingTree: [[5], [4, 6], [2, null, null, 7]] });
+        }
+        break;
+      }
+      case "841": {
+        const rooms = array("rooms");
+        const visited = new Set([0]);
+        const stack = [0];
+        scanStart("Start in room 0. Every key found opens another room to visit.", { rooms, stack, visited: [...visited] });
+        while (stack.length) {
+          const room = stack.pop();
+          for (const key of rooms[room] || []) {
+            if (!visited.has(key)) {
+              visited.add(key);
+              stack.push(key);
+            }
+          }
+          add(`Explore room ${room}`, "DFS", `Use its keys to add newly reachable rooms to the stack.`, {
+            currentRoom: room, keys: rooms[room] || [], stack: [...stack], visited: [...visited].sort((a, b) => a - b)
+          });
+        }
+        finish({ visitedRooms: [...visited].sort((a, b) => a - b), allRoomsReachable: visited.size === rooms.length });
+        break;
+      }
+      case "547": {
+        const matrix = array("isConnected");
+        const visited = new Set();
+        let provinces = 0;
+        scanStart("Treat each city as a graph node. Start a DFS for each city not already reached.", {
+          connections: matrix, visited: [], provinces
+        });
+        for (let city = 0; city < matrix.length; city++) {
+          if (visited.has(city)) continue;
+          provinces++;
+          const stack = [city];
+          const component = [];
+          visited.add(city);
+          while (stack.length) {
+            const current = stack.pop();
+            component.push(current);
+            matrix[current].forEach((connected, next) => {
+              if (connected && !visited.has(next)) { visited.add(next); stack.push(next); }
+            });
+            add(`Explore city ${current}`, "DFS", `Follow every connection not visited yet in province ${provinces}.`, {
+              current, stack: [...stack], currentProvince: component, provinces, visited: [...visited].sort((a, b) => a - b)
+            });
+          }
+        }
+        finish({ provinces });
+        break;
+      }
+      case "1466": {
+        const connections = value("Connections", "connections") || [[0, 1], [1, 3], [2, 3], [4, 0]];
+        const roads = Array.isArray(connections) ? connections : [[0, 1], [1, 3], [2, 3], [4, 0]];
+        const count = Math.max(5, ...roads.flat()) + 1;
+        const graph = Array.from({ length: count }, () => []);
+        roads.forEach(([from, to]) => {
+          graph[from].push([to, 1]);
+          graph[to].push([from, 0]);
+        });
+        const visited = new Set([0]);
+        const queue = [0];
+        const reversed = [];
+        scanStart("Root the undirected road graph at city 0. A road pointing away from the root must be reversed.", {
+          roads, queue, visited: [0], reversals: 0
+        });
+        while (queue.length) {
+          const city = queue.shift();
+          for (const [next, needsReverse] of graph[city]) {
+            if (visited.has(next)) continue;
+            visited.add(next);
+            queue.push(next);
+            if (needsReverse) reversed.push([city, next]);
+            add(`Travel from city ${city} to ${next}`, "BFS", needsReverse ? "This road points away from 0, so count one reversal." : "This road already points toward 0.", {
+              city, next, queue: [...queue], visited: [...visited].sort((a, b) => a - b), reversed: [...reversed], reversals: reversed.length
+            });
+          }
+        }
+        finish({ reversals: reversed.length, roadsToReverse: reversed });
+        break;
+      }
+      case "399": {
+        const graph = new Map();
+        const addEdge = (from, to, ratio) => {
+          if (!graph.has(from)) graph.set(from, []);
+          graph.get(from).push([to, ratio]);
+        };
+        [["a", "b"], ["b", "c"]].forEach(([from, to], index) => {
+          const ratio = [2, 3][index];
+          addEdge(from, to, ratio);
+          addEdge(to, from, 1 / ratio);
+        });
+        const visited = new Set();
+        const path = [];
+        const search = (current, target, product) => {
+          if (current === target) return product;
+          visited.add(current);
+          path.push(current);
+          for (const [next, weight] of graph.get(current) || []) {
+            if (!visited.has(next)) {
+              const found = search(next, target, product * weight);
+              if (found !== null) return found;
+            }
+          }
+          path.pop();
+          return null;
+        };
+        scanStart("Store each equation in both directions: a/b = 2 also means b/a = 1/2.", {
+          graph: [...graph.entries()], query: "a / c", path: [], product: 1
+        });
+        const ratio = search("a", "c", 1);
+        add("Follow the query path", "DFS", "Multiply edge ratios along a → b → c.", {
+          query: "a / c", path: ["a", "b", "c"], edgeRatios: [2, 3], product: ratio
+        });
+        finish({ query: "a / c", ratio });
+        break;
+      }
+      case "1926": {
+        const maze = [["+", "+", "+"], [".", ".", "."], ["+", "+", "+"]];
+        const entrance = [1, 0];
+        const queue = [[entrance[0], entrance[1], 0]];
+        const visited = new Set([entrance.join(",")]);
+        scanStart("Run breadth-first search from the entrance through open cells. The first border cell reached is the nearest exit.", {
+          maze, entrance, queue: [[...entrance, 0]], visited: [entrance]
+        });
+        const directions = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+        let distance = -1;
+        while (queue.length && distance < 0) {
+          const [row, column, stepsTaken] = queue.shift();
+          for (const [dr, dc] of directions) {
+            const nr = row + dr;
+            const nc = column + dc;
+            if (nr < 0 || nc < 0 || nr >= maze.length || nc >= maze[0].length || maze[nr][nc] !== "." || visited.has(`${nr},${nc}`)) continue;
+            visited.add(`${nr},${nc}`);
+            if (nr === 0 || nc === 0 || nr === maze.length - 1 || nc === maze[0].length - 1) {
+              distance = stepsTaken + 1;
+              add("Reach an exit cell", "EXIT", `The exit at [${nr}, ${nc}] is ${distance} step(s) from the entrance.`, {
+                current: [nr, nc], distance, queue: queue.map(([r, c, d]) => [r, c, d]), visited: [...visited].map(cell => cell.split(",").map(Number))
+              });
+              break;
+            }
+            queue.push([nr, nc, stepsTaken + 1]);
+          }
+          if (distance < 0) add(`Expand cell [${row}, ${column}]`, "BFS", "Add unvisited open neighbors to the queue.", {
+            current: [row, column], distance: stepsTaken, queue: queue.map(([r, c, d]) => [r, c, d]), visited: [...visited].map(cell => cell.split(",").map(Number))
+          });
+        }
+        finish({ shortestExitDistance: distance });
+        break;
+      }
+      case "994": {
+        const grid = array("grid").map(row => [...row]);
+        const queue = [];
+        let fresh = 0;
+        grid.forEach((row, r) => row.forEach((cell, c) => {
+          if (cell === 2) queue.push([r, c, 0]);
+          if (cell === 1) fresh++;
+        }));
+        scanStart("Put every initially rotten orange in the queue. Each BFS layer is one minute.", {
+          grid, rottenQueue: queue.map(([r, c]) => [r, c]), freshRemaining: fresh, minutes: 0
+        });
+        const directions = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+        let minutes = 0;
+        while (queue.length) {
+          const [r, c, time] = queue.shift();
+          minutes = Math.max(minutes, time);
+          for (const [dr, dc] of directions) {
+            const nr = r + dr;
+            const nc = c + dc;
+            if (!grid[nr] || grid[nr][nc] !== 1) continue;
+            grid[nr][nc] = 2;
+            fresh--;
+            queue.push([nr, nc, time + 1]);
+          }
+          add(`Spread from [${r}, ${c}]`, "BFS / MINUTE", `Adjacent fresh oranges become rotten after ${time + 1} minute(s).`, {
+            current: [r, c], minute: time, grid: grid.map(row => [...row]), queue: queue.map(([qr, qc, qt]) => [qr, qc, qt]), freshRemaining: fresh
+          });
+        }
+        finish({ minutes: fresh === 0 ? minutes : -1, freshRemaining: fresh, grid });
+        break;
+      }
+      case "215": {
+        const nums = array("nums");
+        const k = numeric("k", 1);
+        const sorted = nums.slice().sort((a, b) => b - a);
+        scanStart(`Keep the largest values in descending order; the kth value is position ${k}.`, { nums, k, candidates: [] });
+        const candidates = [];
+        sorted.forEach((current, index) => {
+          candidates.push(current);
+          add(`Select rank ${index + 1}`, "TOP K", `Keep ${current} in descending order.`, { sortedCandidates: [...candidates], kthSoFar: candidates[k - 1] ?? "not selected" });
+        });
+        finish({ descending: candidates, kthLargest: candidates[k - 1] });
+        break;
+      }
+      case "2336": {
+        const addedBack = new Set();
+        let next = 1;
+        const popped = [];
+        scanStart("Track the next untouched positive integer and any smaller values returned with addBack.", {
+          nextUnused: next, addedBack: [], popped
+        });
+        const operations = Array.from(problem.input.matchAll(/(addBack|popSmallest)\((\d*)\)/g), match => ({
+          name: match[1], value: match[2] ? Number(match[2]) : null
+        }));
+        operations.forEach(operation => {
+          if (operation.name === "addBack") {
+            if (operation.value < next) addedBack.add(operation.value);
+          } else {
+            const smallestAdded = addedBack.size ? Math.min(...addedBack) : Infinity;
+            const result = smallestAdded < next ? smallestAdded : next++;
+            addedBack.delete(result);
+            popped.push(result);
+          }
+          add(operation.name === "addBack" ? `Add ${operation.value} back` : "Pop the smallest value", "SET / POINTER", "Update the returned-value set or advance the untouched-number pointer.", {
+            nextUnused: next, addedBack: [...addedBack].sort((a, b) => a - b), popped: [...popped]
+          });
+        });
+        finish({ popped, nextUnused: next, addedBack: [...addedBack] });
+        break;
+      }
+      case "2542": {
+        const nums1 = array("nums1");
+        const nums2 = array("nums2");
+        const k = numeric("k", 1);
+        const pairs = nums1.map((first, index) => [nums2[index], first]).sort((a, b) => b[0] - a[0]);
+        const minHeap = [];
+        let sum = 0;
+        let best = 0;
+        scanStart("Sort pairs by nums2 descending. Keep up to k nums1 values in a min-heap; score = sum × current minimum nums2.", {
+          pairs, k, minHeap, sum, bestScore: best
+        });
+        pairs.forEach(([minimum, number], index) => {
+          minHeap.push(number);
+          minHeap.sort((a, b) => a - b);
+          sum += number;
+          if (minHeap.length > k) sum -= minHeap.shift();
+          if (minHeap.length === k) best = Math.max(best, sum * minimum);
+          add(`Consider pair ${index + 1}`, "HEAP", `Add nums1 value ${number}; use ${minimum} as the minimum nums2 in this candidate set.`, {
+            pair: [number, minimum], minHeap: [...minHeap], sum, score: minHeap.length === k ? sum * minimum : 0, bestScore: best
+          });
+        });
+        finish({ maximumScore: best });
+        break;
+      }
+      case "2462": {
+        const costs = array("costs");
+        const k = numeric("k", 1);
+        const candidates = numeric("candidates", 1);
+        let left = 0;
+        let right = costs.length - 1;
+        const leftPool = [];
+        const rightPool = [];
+        while (leftPool.length < candidates && left <= right) leftPool.push(left++);
+        while (rightPool.length < candidates && left <= right) rightPool.push(right--);
+        let total = 0;
+        const hired = [];
+        scanStart("Keep candidate windows at both ends. Hire the cheaper available worker, then refill from that side.", {
+          costs, leftCandidates: leftPool.map(index => [index, costs[index]]),
+          rightCandidates: rightPool.map(index => [index, costs[index]]), nextLeft: left, nextRight: right, total
+        });
+        for (let round = 0; round < k; round++) {
+          const leftIndex = leftPool.slice().sort((a, b) => costs[a] - costs[b] || a - b)[0];
+          const rightIndex = rightPool.slice().sort((a, b) => costs[a] - costs[b] || a - b)[0];
+          const takeLeft = rightIndex === undefined || (leftIndex !== undefined && costs[leftIndex] <= costs[rightIndex]);
+          const pool = takeLeft ? leftPool : rightPool;
+          const chosen = takeLeft ? leftIndex : rightIndex;
+          if (chosen === undefined) break;
+          pool.splice(pool.indexOf(chosen), 1);
+          total += costs[chosen];
+          hired.push([chosen, costs[chosen]]);
+          if (takeLeft && left <= right) leftPool.push(left++);
+          if (!takeLeft && left <= right) rightPool.push(right--);
+          add(`Hire worker ${round + 1}`, "GREEDY / HEAP", `Choose index ${chosen} with cost ${costs[chosen]} from the ${takeLeft ? "left" : "right"} candidate window.`, {
+            hired: [...hired], totalCost: total,
+            leftCandidates: leftPool.map(index => [index, costs[index]]),
+            rightCandidates: rightPool.map(index => [index, costs[index]])
+          });
+        }
+        finish({ hired, totalCost: total });
+        break;
+      }
+      case "374": {
+        const n = numeric("n", 10);
+        const hidden = numeric("hidden", 6);
+        let low = 1;
+        let high = n;
+        scanStart("Binary search the inclusive range. The guess API tells whether the hidden number is higher or lower.", {
+          low, high, hiddenNumber: hidden
+        });
+        while (low <= high) {
+          const middle = Math.floor((low + high) / 2);
+          const comparison = middle === hidden ? "correct" : middle < hidden ? "too low" : "too high";
+          if (comparison === "correct") {
+            add(`Guess ${middle}`, "GUESS", "The API reports that the guess is correct.", { low, high, middle, comparison });
+            break;
+          }
+          if (middle < hidden) low = middle + 1;
+          else high = middle - 1;
+          add(`Guess ${middle}`, "GUESS", `The guess is ${comparison}; discard half the range.`, { low, high, middle, comparison });
+        }
+        finish({ pickedNumber: hidden });
+        break;
+      }
+      case "2300": {
+        const spells = array("spells");
+        const potions = array("potions").slice().sort((a, b) => a - b);
+        const success = numeric("success");
+        const answers = [];
+        scanStart("Sort potions. For each spell, binary-search the first potion that reaches the success product.", {
+          spells, sortedPotions: potions, success, answers
+        });
+        spells.forEach((spell, spellIndex) => {
+          let low = 0;
+          let high = potions.length;
+          while (low < high) {
+            const mid = Math.floor((low + high) / 2);
+            if (spell * potions[mid] >= success) high = mid;
+            else low = mid + 1;
+          }
+          answers.push(potions.length - low);
+          add(`Search for spell ${spell}`, "BINARY SEARCH", `The first successful potion is at sorted index ${low}; ${answers[spellIndex]} potion(s) work.`, {
+            spell, success, firstValidIndex: low, sortedPotions: potions, successfulPairs: answers[spellIndex], answers: [...answers]
+          });
+        });
+        finish({ successfulPairs: answers });
+        break;
+      }
+      case "162": {
+        const nums = array("nums");
+        let low = 0;
+        let high = nums.length - 1;
+        scanStart("Compare the middle value with its right neighbor. The rising side contains a peak.", { nums, low, high });
+        while (low < high) {
+          const mid = Math.floor((low + high) / 2);
+          if (nums[mid] > nums[mid + 1]) high = mid;
+          else low = mid + 1;
+          add(`Inspect middle index ${mid}`, "BINARY SEARCH", `The slope points ${nums[mid] > nums[mid + 1] ? "left/down, keep the left half" : "right/up, keep the right half"}.`, {
+            low, high, middle: mid, middleValue: nums[mid], nextValue: nums[mid + 1], remainingRange: nums.slice(low, high + 1)
+          });
+        }
+        finish({ peakIndex: low, peakValue: nums[low] });
+        break;
+      }
+      case "875": {
+        const piles = array("piles");
+        const hours = numeric("h");
+        let low = 1;
+        let high = Math.max(...piles);
+        scanStart("Binary-search eating speed. For each speed, sum ceil(pile / speed) hours.", { piles, hours, low, high });
+        while (low < high) {
+          const speed = Math.floor((low + high) / 2);
+          const needed = piles.reduce((sum, pile) => sum + Math.ceil(pile / speed), 0);
+          if (needed <= hours) high = speed;
+          else low = speed + 1;
+          add(`Try speed ${speed}`, "BINARY SEARCH", `This speed needs ${needed} hours, against the limit ${hours}.`, {
+            speed, hoursNeeded: needed, hoursLimit: hours, low, high
+          });
+        }
+        finish({ minimumSpeed: low, piles, hours });
+        break;
+      }
+      case "17": {
+        const digits = text("digits");
+        const letters = { "2": "abc", "3": "def", "4": "ghi", "5": "jkl", "6": "mno", "7": "pqrs", "8": "tuv", "9": "wxyz" };
+        let combinations = [""];
+        scanStart("Start with an empty prefix. For each digit, append each letter mapped to that digit.", { digits, combinations });
+        Array.from(digits).forEach((digit, index) => {
+          combinations = combinations.flatMap(prefix => Array.from(letters[digit] || "", character => prefix + character));
+          add(`Expand digit ${digit}`, "COMBINATIONS", `Append ${letters[digit] || "no letters"} to each existing prefix.`, {
+            digit, position: index, combinations: [...combinations]
+          });
+        });
+        finish({ combinations });
+        break;
+      }
+      case "216": {
+        const k = numeric("k");
+        const target = numeric("n");
+        const combinations = [];
+        const chosen = [];
+        const search = (start, remaining) => {
+          if (chosen.length === k) {
+            if (remaining === 0) combinations.push([...chosen]);
+            add("Check a complete choice", "BACKTRACK", `Remaining total is ${remaining}; ${remaining === 0 ? "save it" : "discard it"}.`, {
+              chosen: [...chosen], remaining, combinations: [...combinations]
+            });
+            return;
+          }
+          for (let number = start; number <= 9; number++) {
+            if (number > remaining) break;
+            chosen.push(number);
+            add(`Choose ${number}`, "CHOOSE", `Add ${number}; remaining target becomes ${remaining - number}.`, { chosen: [...chosen], remaining: remaining - number });
+            search(number + 1, remaining - number);
+            chosen.pop();
+            add(`Backtrack from ${number}`, "UNDO", "Remove the last choice and try the next number.", { chosen: [...chosen], remaining });
+          }
+        };
+        scanStart(`Choose ${k} distinct numbers from 1–9 that add to ${target}.`, { k, target, chosen, combinations });
+        search(1, target);
+        finish({ combinations });
+        break;
+      }
+      case "1137": {
+        const n = numeric("n");
+        const sequence = [0, 1, 1];
+        scanStart("Start with T0 = 0, T1 = 1, T2 = 1. Each next value is the previous three added together.", { sequence: sequence.slice(0, Math.min(3, n + 1)), nextIndex: 3 });
+        for (let i = 3; i <= n; i++) {
+          sequence[i] = sequence[i - 1] + sequence[i - 2] + sequence[i - 3];
+          add(`Compute T${i}`, "DYNAMIC PROGRAMMING", `${sequence[i - 1]} + ${sequence[i - 2]} + ${sequence[i - 3]} = ${sequence[i]}.`, { sequence: sequence.slice(0, i + 1), index: i, value: sequence[i] });
+        }
+        finish({ sequence: sequence.slice(0, n + 1), tribonacci: sequence[n] });
+        break;
+      }
+      case "746": {
+        const cost = array("cost");
+        const dp = Array(cost.length + 1).fill(0);
+        scanStart("You may start on step 0 or 1 for free. For each later step, choose the cheaper previous landing.", { cost, dp: [0, 0] });
+        for (let i = 2; i <= cost.length; i++) {
+          dp[i] = Math.min(dp[i - 1] + cost[i - 1], dp[i - 2] + cost[i - 2]);
+          add(`Reach step ${i}`, "DP", `min(${dp[i - 1]} + ${cost[i - 1]}, ${dp[i - 2]} + ${cost[i - 2]}) = ${dp[i]}.`, {
+            step: i, oneStepCost: dp[i - 1] + cost[i - 1], twoStepCost: dp[i - 2] + cost[i - 2], dp: dp.slice(0, i + 1)
+          });
+        }
+        finish({ dp, minimumCost: dp[cost.length] });
+        break;
+      }
+      case "198": {
+        const nums = array("nums");
+        let twoBack = 0;
+        let oneBack = 0;
+        scanStart("At each house, compare skipping it with robbing it plus the best amount from two houses back.", { nums, twoBack, oneBack });
+        nums.forEach((money, index) => {
+          const best = Math.max(oneBack, twoBack + money);
+          twoBack = oneBack;
+          oneBack = best;
+          add(`Decide at house ${index}`, "DP", `Skip = previous best; rob = ${twoBack} + ${money}; keep ${best}.`, {
+            index, money, bestIfSkip: twoBack, bestIfRob: twoBack + money, twoBack, bestThroughHere: oneBack
+          });
+        });
+        finish({ maximumMoney: oneBack });
+        break;
+      }
+      case "790": {
+        const n = numeric("n");
+        const dp = [1, 1, 2];
+        scanStart("For this tiling recurrence, dp[n] = 2 × dp[n−1] + dp[n−3].", { n, dp: dp.slice(0, Math.min(n + 1, 3)) });
+        for (let i = 3; i <= n; i++) {
+          dp[i] = (2 * dp[i - 1] + dp[i - 3]) % 1000000007;
+          add(`Fill dp[${i}]`, "DP", `2 × ${dp[i - 1]} + ${dp[i - 3]} = ${dp[i]}.`, { index: i, dp: dp.slice(0, i + 1) });
+        }
+        finish({ dp: dp.slice(0, n + 1), tilings: dp[n] });
+        break;
+      }
+      case "62": {
+        const m = numeric("m");
+        const n = numeric("n");
+        const dp = Array(m).fill(0).map(() => Array(n).fill(1));
+        scanStart("The first row and column have one path. Every other cell is paths from above plus paths from the left.", { rows: m, columns: n, dp: dp.map(row => [...row]) });
+        for (let r = 1; r < m; r++) for (let c = 1; c < n; c++) {
+          dp[r][c] = dp[r - 1][c] + dp[r][c - 1];
+          add(`Fill cell [${r}, ${c}]`, "DP GRID", `${dp[r - 1][c]} from above + ${dp[r][c - 1]} from left = ${dp[r][c]}.`, {
+            cell: [r, c], fromAbove: dp[r - 1][c], fromLeft: dp[r][c - 1], dp: dp.map(row => [...row])
+          });
+        }
+        finish({ dp, paths: dp[m - 1][n - 1] });
+        break;
+      }
+      case "1143": {
+        const first = text("text1");
+        const second = text("text2");
+        const dp = Array(first.length + 1).fill(0).map(() => Array(second.length + 1).fill(0));
+        scanStart("Build a prefix table. Matching characters extend the diagonal; otherwise keep the larger neighbor.", { text1: first, text2: second, dp: dp.map(row => [...row]) });
+        for (let i = 1; i <= first.length; i++) {
+          for (let j = 1; j <= second.length; j++) {
+            dp[i][j] = first[i - 1] === second[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+          }
+          add(`Fill row for '${first[i - 1]}'`, "DP TABLE", "Compare this character with every prefix of text2.", {
+            character: first[i - 1], row: dp[i], text2: second, longestSoFar: dp[i][second.length]
+          });
+        }
+        finish({ dp, longestCommonSubsequence: dp[first.length][second.length] });
+        break;
+      }
+      case "714": {
+        const prices = array("prices");
+        const fee = numeric("fee");
+        let cash = 0;
+        let hold = -prices[0];
+        scanStart("Track cash when not holding stock and hold when holding one. Buying and selling pay the fee once.", { prices, fee, cash, hold });
+        prices.slice(1).forEach((price, offset) => {
+          const previousCash = cash;
+          const previousHold = hold;
+          cash = Math.max(previousCash, previousHold + price - fee);
+          hold = Math.max(previousHold, previousCash - price);
+          add(`Process price ${price}`, "DP / STOCK", "Choose whether to keep cash or sell; choose whether to keep the share or buy.", {
+            day: offset + 1, price, cash, hold, previousCash, previousHold
+          });
+        });
+        finish({ maximumProfit: cash, cash, hold });
+        break;
+      }
+      case "72": {
+        const word1 = text("word1");
+        const word2 = text("word2");
+        const dp = Array(word1.length + 1).fill(0).map(() => Array(word2.length + 1).fill(0));
+        for (let i = 0; i <= word1.length; i++) dp[i][0] = i;
+        for (let j = 0; j <= word2.length; j++) dp[0][j] = j;
+        scanStart("Each cell is the edit distance between prefixes. Initialize empty-prefix costs, then fill rows.", {
+          word1, word2, dp: dp.map(row => [...row])
+        });
+        for (let i = 1; i <= word1.length; i++) {
+          for (let j = 1; j <= word2.length; j++) {
+            dp[i][j] = word1[i - 1] === word2[j - 1]
+              ? dp[i - 1][j - 1]
+              : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+          }
+          add(`Fill row for '${word1[i - 1]}'`, "EDIT DP", "A mismatch chooses the cheapest insert, delete, or replace operation.", {
+            character: word1[i - 1], row: dp[i], word2, editDistanceSoFar: dp[i][word2.length]
+          });
+        }
+        finish({ dp, minimumEdits: dp[word1.length][word2.length] });
+        break;
+      }
+      case "338": {
+        const n = numeric("n");
+        const bits = Array(n + 1).fill(0);
+        scanStart("Use the number with its last bit removed: bits[i] = bits[i >> 1] + (i & 1).", { n, bits: [0] });
+        for (let i = 1; i <= n; i++) {
+          bits[i] = bits[i >> 1] + (i & 1);
+          add(`Count bits in ${i}`, "BIT DP", `${i} >> 1 is ${i >> 1}; low bit is ${i & 1}.`, { number: i, binary: i.toString(2), bitsInHalf: bits[i >> 1], lowBit: i & 1, counts: bits.slice(0, i + 1) });
+        }
+        finish({ bitCounts: bits });
+        break;
+      }
+      case "136": {
+        const nums = array("nums");
+        let xor = 0;
+        scanStart("XOR cancels equal pairs because x ^ x = 0; the single value remains.", { nums, xor });
+        nums.forEach((current, index) => {
+          xor ^= current;
+          add(`XOR nums[${index}]`, "XOR", `Running result becomes ${xor}.`, { index, current, xor, processed: nums.slice(0, index + 1) });
+        });
+        finish({ singleNumber: xor });
+        break;
+      }
+      case "1318": {
+        const a = numeric("a");
+        const b = numeric("b");
+        const c = numeric("c");
+        let flips = 0;
+        scanStart("At each bit, compare a | b with c. If c needs 1, at least one input bit must become 1; if c is 0, every input 1 must be cleared.", {
+          a, b, c, binaryA: a.toString(2), binaryB: b.toString(2), binaryC: c.toString(2), flips
+        });
+        for (let bit = 0; bit < 32; bit++) {
+          const bitA = (a >> bit) & 1;
+          const bitB = (b >> bit) & 1;
+          const bitC = (c >> bit) & 1;
+          const needed = bitC ? (bitA | bitB ? 0 : 1) : bitA + bitB;
+          flips += needed;
+          if (bitA || bitB || bitC) add(`Check bit ${bit}`, "BIT", `Inputs are ${bitA}, ${bitB}; target is ${bitC}; flips needed here: ${needed}.`, {
+            bit, bitA, bitB, bitC, flipsSoFar: flips
+          });
+        }
+        finish({ minimumFlips: flips });
+        break;
+      }
+      case "208": {
+        const inserted = [];
+        const searchWord = "apple";
+        const prefix = "app";
+        const trie = {};
+        scanStart("A trie stores words one character at a time; each branch is a shared prefix.", { inserted, trie: "empty" });
+        for (let i = 0; i < searchWord.length; i++) {
+          inserted.push(searchWord[i]);
+          add(`Insert '${searchWord.slice(0, i + 1)}'`, "TRIE", `Create or follow the '${searchWord[i]}' edge at this depth.`, {
+            word: searchWord, depth: i + 1, prefix: searchWord.slice(0, i + 1), path: inserted.join("")
+          });
+        }
+        add("Search for apple", "SEARCH", "Every character edge exists and the final node marks a complete word.", {
+          word: searchWord, pathFound: true, isWord: true, result: true
+        });
+        add("Check prefix app", "PREFIX", "The path exists; a prefix does not need to end at a complete word.", {
+          prefix, pathFound: true, result: true
+        });
+        finish({ searchApple: true, startsWithApp: true });
+        break;
+      }
+      case "1268": {
+        const products = array("products").slice().sort();
+        const searchWord = text("searchWord");
+        const suggestions = [];
+        scanStart("Sort products once. Extend the search prefix one character at a time and take the first three matches.", {
+          products, searchWord, suggestions
+        });
+        for (let i = 1; i <= searchWord.length; i++) {
+          const prefix = searchWord.slice(0, i);
+          const matches = products.filter(product => product.startsWith(prefix)).slice(0, 3);
+          suggestions.push(matches);
+          add(`Search prefix "${prefix}"`, "TRIE / PREFIX", `${matches.length} suggestion(s) match this prefix.`, {
+            prefix, matchingProducts: products.filter(product => product.startsWith(prefix)), topSuggestions: matches, suggestions: [...suggestions]
+          });
+        }
+        finish({ suggestions });
+        break;
+      }
+      case "435":
+      case "452": {
+        const intervals = array(problem.number === "435" ? "intervals" : "points").map(interval => [...interval]).sort((a, b) => a[1] - b[1]);
+        const selected = [];
+        let end = -Infinity;
+        let removed = 0;
+        scanStart(problem.number === "435"
+          ? "Sort by end time. Keep a non-overlapping interval; remove one that starts before the last kept end."
+          : "Sort by end coordinate. Shoot an arrow at the first interval's end; it covers every overlapping interval.", {
+            sortedIntervals: intervals, selected, end, removed
+          });
+        intervals.forEach((interval, index) => {
+          if (problem.number === "435") {
+            if (interval[0] >= end) { selected.push(interval); end = interval[1]; }
+            else removed++;
+          } else if (index === 0 || interval[0] > end) {
+            selected.push(interval);
+            end = interval[1];
+          }
+          add(`Consider interval [${interval[0]}, ${interval[1]}]`, problem.number === "435" ? "GREEDY" : "ARROW", problem.number === "435"
+            ? (selected.includes(interval) ? "It does not overlap the last kept interval." : "It overlaps, so remove this interval.")
+            : (selected.includes(interval) ? `Place an arrow at ${end}.` : `The existing arrow at ${end} also covers it.`), {
+            current: interval, selected: [...selected], end, removed, arrows: selected.length
+          });
+        });
+        finish(problem.number === "435"
+          ? { removed, kept: selected }
+          : { arrows: selected.length, arrowPositions: selected.map(interval => interval[1]) });
+        break;
+      }
+      case "739": {
+        const temperatures = array("temperatures");
+        const answer = Array(temperatures.length).fill(0);
+        const stack = [];
+        scanStart("Keep unresolved day indices in a decreasing-temperature stack. A warmer day resolves earlier days.", {
+          temperatures, answer, stack
+        });
+        temperatures.forEach((temperature, day) => {
+          while (stack.length && temperatures[stack[stack.length - 1]] < temperature) {
+            const previous = stack.pop();
+            answer[previous] = day - previous;
+            add(`Resolve day ${previous}`, "MONOTONIC STACK", `${temperature}° is warmer than ${temperatures[previous]}°; wait ${day - previous} day(s).`, {
+              day, temperature, resolvedDay: previous, wait: answer[previous], stack: [...stack], answer: [...answer]
+            });
+          }
+          stack.push(day);
+          add(`Push day ${day}`, "STACK", `Day ${day} is still waiting for a warmer temperature.`, {
+            day, temperature, stack: [...stack], unresolvedTemperatures: stack.map(index => temperatures[index]), answer: [...answer]
+          });
+        });
+        finish({ answer, unresolvedDays: stack });
+        break;
+      }
+      case "901": {
+        const prices = array("prices");
+        const stack = [];
+        const spans = [];
+        scanStart("For each price, pop previous prices that are less than or equal to it and add their spans.", {
+          prices, stack, spans
+        });
+        prices.forEach((price, day) => {
+          let span = 1;
+          while (stack.length && stack[stack.length - 1][0] <= price) span += stack.pop()[1];
+          stack.push([price, span]);
+          spans.push(span);
+          add(`Process price ${price}`, "MONOTONIC STACK", `Combine consecutive earlier prices no greater than ${price}; today's span is ${span}.`, {
+            day, price, poppedAndCombinedSpan: span - 1, stack: stack.map(pair => [...pair]), spans: [...spans]
+          });
+        });
+        finish({ spans, stack });
+        break;
+      }
+      default:
+        return null;
+    }
+    return steps;
+  };
+  const labBuildSteps = () => {
+    labStopAuto();
+    if (!labCurrentProblem) return;
+    if (labCurrentProblem.number !== "1768") {
+      const detailedSteps = labBuildDetailedSteps(labCurrentProblem);
+      if (!detailedSteps || !detailedSteps.length) {
+        throw new Error(`Missing detailed visualizer trace for problem ${labCurrentProblem.number}.`);
+      }
+      labSteps = detailedSteps;
+      labStepIndex = 0;
+      labRender();
+      return;
+    }
+    const word1 = labWord1Input.value;
+    const word2 = labWord2Input.value;
+    let result = "";
+    labSteps = Array.from({ length: Math.max(word1.length, word2.length) }, (_, index) => {
+      const resultStart = result.length;
+      const word1Character = index < word1.length ? word1[index] : null;
+      const word2Character = index < word2.length ? word2[index] : null;
+      if (word1Character !== null) result += word1Character;
+      if (word2Character !== null) result += word2Character;
+      return { index, word1Character, word2Character, resultStart, result };
+    });
+    labStepIndex = 0;
+    labRender();
+  };
+  const labSetExample = index => {
+    const example = labCurrentProblem.examples[index];
+    if (!example) throw new RangeError(`Unknown example ${index + 1} for problem ${labCurrentProblem.number}.`);
+    labCurrentProblem.exampleIndex = index;
+    labCurrentProblem.input = example.input;
+    labCurrentProblem.output = example.output;
+    labPanel.querySelectorAll("#labExamplePicker button").forEach((button, buttonIndex) => {
+      button.setAttribute("aria-pressed", String(buttonIndex === index));
+    });
+    if (labCurrentProblem.number === "1768") {
+      labWord1Input.value = labReadStringArgument(example.input, "word1");
+      labWord2Input.value = labReadStringArgument(example.input, "word2");
+    }
+    labBuildSteps();
+  };
+  const labStartAuto = () => {
+    labStopAuto();
+    if (labSteps.length < 2) return;
+    if (labStepIndex === labSteps.length - 1) labStepIndex = 0;
+    labRender();
+    labAutoButton.textContent = "❚❚ Pause";
+    labTimer = setInterval(() => {
+      if (labStepIndex >= labSteps.length - 1) {
+        labStopAuto();
+        return;
+      }
+      labStepIndex++;
+      labRender();
+      labAutoButton.textContent = "❚❚ Pause";
+    }, 1000 / Number(labSpeedInput.value));
+  };
+  const labClose = () => {
+    labStopAuto();
+    labPanel.classList.remove("open");
+    labPanel.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = labPreviousBodyOverflow;
+    if (labReturnFocus) labReturnFocus.focus();
+  };
+  const labOpen = (row, trigger) => {
+    labReturnFocus = trigger;
+    labPreviousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    labPanel.querySelectorAll("[data-lab-tab]").forEach(tab => {
+      tab.setAttribute("aria-selected", String(tab.dataset.labTab === "visualizer"));
+    });
+    labPanel.querySelectorAll("[data-lab-panel]").forEach(panel => {
+      panel.hidden = panel.dataset.labPanel !== "visualizer";
+    });
+    labPanel.classList.add("open");
+    labPanel.setAttribute("aria-hidden", "false");
+    labSelectProblem(row);
+    labPanel.querySelector(".lab-close").focus();
+  };
+  const labProblemList = labPanel.querySelector("#labProblemList");
+  labRows.forEach((row, index) => {
+    const number = row.querySelector(".num").textContent.trim();
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "lab-side-problem";
+    button.dataset.problemNumber = number;
+    button.dataset.searchText = `${number} ${labTitleFor(row)} ${row.querySelector(".pattern").textContent}`.toLowerCase();
+    button.append(document.createTextNode(`${index + 1}. ${labTitleFor(row)}`));
+    const idLabel = document.createElement("small");
+    idLabel.textContent = `(LC ${number})`;
+    button.appendChild(idLabel);
+    button.addEventListener("click", () => {
+      labPanel.querySelectorAll("[data-lab-tab]").forEach(tab => {
+        tab.setAttribute("aria-selected", String(tab.dataset.labTab === "visualizer"));
+      });
+      labPanel.querySelectorAll("[data-lab-panel]").forEach(panel => {
+        panel.hidden = panel.dataset.labPanel !== "visualizer";
+      });
+      labSelectProblem(row);
+    });
+    labProblemList.appendChild(button);
+  });
+  labPanel.querySelector(".lab-close").addEventListener("click", labClose);
+  labPanel.querySelector("#labProblemSearch").addEventListener("input", event => {
+    const query = event.currentTarget.value.trim().toLowerCase();
+    const numericQuery = /^\d+$/.test(query);
+    labPanel.querySelectorAll(".lab-side-problem").forEach(button => {
+      button.hidden = query.length > 0 && (numericQuery
+        ? button.dataset.problemNumber !== query
+        : !button.dataset.searchText.includes(query));
+    });
+  });
+  labPanel.addEventListener("click", event => {
+    if (event.target === labPanel) labClose();
+  });
+  labPanel.addEventListener("keydown", event => {
+    if (event.key === "Escape") labClose();
+  });
+  labPanel.querySelectorAll("[data-lab-tab]").forEach(tab => {
+    tab.addEventListener("click", () => {
+      labPanel.querySelectorAll("[data-lab-tab]").forEach(item => {
+        const active = item === tab;
+        item.setAttribute("aria-selected", String(active));
+      });
+      labPanel.querySelectorAll("[data-lab-panel]").forEach(panel => {
+        panel.hidden = panel.dataset.labPanel !== tab.dataset.labTab;
+      });
+    });
+  });
+  labWord1Input.addEventListener("input", labBuildSteps);
+  labWord2Input.addEventListener("input", labBuildSteps);
+  labPanel.querySelector("#labPrev").addEventListener("click", () => {
+    labStopAuto();
+    if (labStepIndex > 0) labStepIndex--;
+    labRender();
+  });
+  labPanel.querySelector("#labNext").addEventListener("click", () => {
+    labStopAuto();
+    if (labStepIndex < labSteps.length - 1) labStepIndex++;
+    labRender();
+  });
+  labAutoButton.addEventListener("click", () => {
+    if (labTimer !== null) labStopAuto();
+    else labStartAuto();
+  });
+  labPanel.querySelector("#labReset").addEventListener("click", labBuildSteps);
+  labSpeedInput.addEventListener("input", () => {
+    labPanel.querySelector("#labSpeedValue").textContent = `${labSpeedInput.value}×`;
+    if (labTimer !== null) labStartAuto();
+  });
+  if (labRows.length) labSelectProblem(labRows[0]);
+
+  const close = () => {
+    modal.classList.remove("open");
+    modal.classList.remove("full-view");
+    modal.setAttribute("aria-hidden", "true");
+    const fullViewButton = card.querySelector(".modal-full-view");
+    fullViewButton.setAttribute("aria-pressed", "false");
+    fullViewButton.setAttribute("aria-label", "Open full view");
+    fullViewButton.title = "Open full view";
+  };
+  card.querySelector(".modal-close").addEventListener("click", close);
+  card.querySelector(".modal-full-view").addEventListener("click", event => {
+    const button = event.currentTarget;
+    const expanded = !modal.classList.contains("full-view");
+    modal.classList.toggle("full-view", expanded);
+    button.setAttribute("aria-pressed", String(expanded));
+    button.setAttribute("aria-label", expanded ? "Exit full view" : "Open full view");
+    button.title = expanded ? "Exit full view" : "Open full view";
+  });
+  modal.addEventListener("click", event => { if (event.target === modal) close(); });
+  document.addEventListener("keydown", event => { if (event.key === "Escape") close(); });
+  let activeNumber = "";
+  let activeIdea = "";
+  let activeCodeApproach = "brute";
+  let activeCodeLanguage = "js";
+  const renderCode = () => {
+    const answer = solutions[activeNumber];
+    const selected = activeCodeApproach === "best"
+      ? answer
+      : approachCode[activeNumber] && approachCode[activeNumber][activeCodeApproach];
+    card.querySelector("#v2Js").textContent = withCodeComments((selected && selected.js) ||
+      `// ${activeCodeApproach} JavaScript example is not available for this problem yet.\n// Core idea: ${activeIdea}`, activeNumber);
+    card.querySelector("#v2Java").textContent = withCodeComments((selected && selected.java) ||
+      `// ${activeCodeApproach} Java example is not available for this problem yet.\n// Core idea: ${activeIdea}`, activeNumber);
+    card.querySelector("#v4CodeNote").textContent = selected && selected.js && selected.java
+      ? "Complete JavaScript and Java code for this approach."
+      : "This approach does not have a separate implementation here. Choose Best for the complete solution.";
+    card.querySelectorAll(".v2-code-panel").forEach(panel => {
+      panel.hidden = panel.dataset.panel !== activeCodeLanguage;
+    });
+  };
+  card.querySelectorAll(".v4-code-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      activeCodeApproach = tab.dataset.approach;
+      card.querySelectorAll(".v4-code-tab").forEach(item => {
+        const active = item === tab;
+        item.classList.toggle("active", active);
+        item.setAttribute("aria-selected", String(active));
+      });
+      renderCode();
+    });
+  });
+  card.querySelector(".v4-telugu-code").addEventListener("click", () => {
+    card.querySelector('.v4-tab[data-view="code"]').click();
+  });
+  card.querySelectorAll(".v4-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      card.querySelectorAll(".v4-tab").forEach(item => {
+        const active = item === tab;
+        item.classList.toggle("active", active);
+        item.setAttribute("aria-selected", String(active));
+      });
+      card.querySelectorAll(".v4-panel").forEach(panel => {
+        panel.hidden = panel.dataset.viewPanel !== tab.dataset.view;
+      });
+    });
+  });
+  card.querySelectorAll(".v2-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      activeCodeLanguage = tab.dataset.tab;
+      card.querySelectorAll(".v2-tab").forEach(item => {
+        const active = item === tab;
+        item.classList.toggle("active", active);
+        item.setAttribute("aria-selected", String(active));
+      });
+      card.querySelectorAll(".v2-code-panel").forEach(panel => {
+        panel.hidden = panel.dataset.panel !== tab.dataset.tab;
+      });
+      renderCode();
+    });
+  });
+
+  card.addEventListener("click", async event => {
+    const button = event.target.closest("[data-copy]");
+    if (!button) return;
+    const code = card.querySelector(`#${button.dataset.copy}`).textContent;
+    try {
+      await navigator.clipboard.writeText(code);
+      button.textContent = "Copied";
+      setTimeout(() => { button.textContent = button.dataset.copy === "v2Js" ? "Copy JavaScript" : "Copy Java"; }, 1200);
+    } catch (error) {
+      button.textContent = "Copy unavailable";
+    }
+  });
+
+  document.querySelectorAll(".view-btn").forEach(button => {
+    const freshButton = button.cloneNode(true);
+    button.replaceWith(freshButton);
+    freshButton.addEventListener("click", () => {
+      const row = freshButton.closest("tr");
+      const number = row.querySelector(".num").textContent.trim();
+      const title = row.querySelector(".problem a").textContent.replace(/[↗â†—].*$/, "").trim();
+      const idea = row.querySelector(".idea").textContent.trim();
+      const answer = solutions[number];
+      const hasAlternativeCode = Boolean(approachCode[number]);
+      activeNumber = number;
+      activeIdea = idea;
+      activeCodeApproach = hasAlternativeCode ? "brute" : "best";
+      activeCodeLanguage = "js";
+      const approaches = approachDetails[number] || genericApproaches(row.querySelector(".pattern").textContent.trim());
+      const guide = guides[number] || {
+        recognize: `Look for the ${row.querySelector(".pattern").textContent.trim()} pattern.`,
+        rule: idea,
+        cost: "Check the problem constraints to confirm time and space requirements.",
+        steps: [
+          `Restate the task: ${idea}`,
+          `Name the pattern: ${row.querySelector(".pattern").textContent.trim()}.`,
+          `Trace the sample input one item or decision at a time.`,
+          `Check that your final value matches the sample output, then test an edge case.`
+        ]
+      };
+      const beginner = beginnerGuides[number] || {};
+      const pattern = row.querySelector(".pattern").textContent.trim();
+      const concepts = problemConcepts[number] || conceptsForPattern(pattern, idea);
+      card.querySelector("#v5ConceptNote").textContent = problemConcepts[number]
+        ? "Problem-specific concept notes."
+        : "Pattern-based guidance for this problem; confirm the exact data structure and steps against the problem statement.";
+      card.querySelector("#v5Concepts").textContent = concepts.concepts;
+      card.querySelector("#v5DataStructure").textContent = concepts.structure;
+      card.querySelector("#v5DataStructureWhy").textContent = concepts.explanation;
+      card.querySelector("#v5AlgorithmConcept").textContent = concepts.algorithm;
+      const algorithm = algorithmPlanFor(number, title, pattern, idea);
+      card.querySelector("#v5AlgorithmNote").textContent =
+        "Problem-specific steps tuned to this solution. Follow the decision branches and repeat cue.";
+      card.querySelector("#v5Time").textContent = bestComplexities[number].time;
+      card.querySelector("#v5Space").textContent = bestComplexities[number].space;
+      ["Start", "Setup", "Question", "Yes", "Update", "No", "Result"].forEach(step => {
+        card.querySelector(`#v5${step}`).textContent = algorithm[step.toLowerCase()];
+      });
+      card.querySelector("#v5YesLabel").textContent = algorithm.yesLabel || "YES · CONTINUE";
+      card.querySelector("#v5NoLabel").textContent = algorithm.noLabel || "NO · FINISH";
+      card.querySelector("#v5Repeat").textContent = algorithm.repeat || "↻ Repeat the check";
+      const exampleInput = row.querySelector(".example code")?.textContent.trim() || "See problem statement";
+      const exampleOutput = row.querySelector(".output code")?.textContent.trim() || "See problem statement";
+      card.querySelector("#v2Title").textContent = `${number} — ${title}`;
+      card.querySelector("#v2Meta").textContent = row.querySelector(".pattern").textContent.trim();
+      card.querySelector("#v2Remember").textContent = answer && answer.remember
+        ? answer.remember
+        : `Recall the pattern: ${row.querySelector(".pattern").textContent.trim()}. ${idea}`;
+      card.querySelector("#v2Idea").textContent = `Core idea: ${idea}`;
+      card.querySelector("#v3Why").textContent = beginner.why || `This problem is practice for the ${pattern} pattern. ${patternWhy[pattern] || "Learning this pattern gives you a reusable way to approach similar problems."}`;
+      card.querySelector("#v3Analogy").textContent = beginner.analogy || `Think of the input as real objects and the ${pattern} pattern as the simple rule you apply to them.`;
+      card.querySelector("#v3PlainIdea").textContent = idea;
+      card.querySelector("#v3Memory").textContent = answer && answer.remember
+        ? answer.remember
+        : `Say the pattern out loud: "${pattern}". Then explain how it turns the input into the answer.`;
+      card.querySelector("#v3Input").textContent = exampleInput;
+      card.querySelector("#v3Output").textContent = exampleOutput;
+      card.querySelector("#v3Walkthrough").textContent = beginner.walkthrough || `Use the rule "${idea}" to transform this input into the expected output. Trace one value or step at a time, then compare your result.`;
+      const extraExample = card.querySelector("#v3ExtraExample");
+      if (beginner.extraInput) {
+        extraExample.innerHTML = "<h3>One more example</h3><p><strong>Input:</strong> <code></code></p><p><strong>Expected output:</strong> <code></code></p><p></p>";
+        const codes = extraExample.querySelectorAll("code");
+        codes[0].textContent = beginner.extraInput;
+        codes[1].textContent = beginner.extraOutput;
+        extraExample.querySelectorAll("p")[2].textContent = beginner.extraWalkthrough;
+      } else {
+        extraExample.textContent = "Tip: change one input value at a time and predict the result before running the solution.";
+      }
+      card.querySelector("#v2Recognize").textContent = guide.recognize;
+      card.querySelector("#v2Rule").textContent = guide.rule;
+      card.querySelector("#v2Cost").textContent = guide.cost;
+      const steps = card.querySelector("#v2Steps");
+      steps.replaceChildren(...guide.steps.map(step => {
+        const item = document.createElement("li");
+        item.textContent = step;
+        return item;
+      }));
+      card.querySelector("#v2Js").textContent = answer
+        ? answer.js
+        : `// Complete JavaScript solution for this problem is not included in this v4 build yet.\n// Core idea: ${idea}`;
+      card.querySelector("#v2Java").textContent = answer
+        ? answer.java
+        : `// Complete Java solution for this problem is not included in this v4 build yet.\n// Core idea: ${idea}`;
+      const approachContainer = card.querySelector("#v4Approaches");
+      approachContainer.replaceChildren(...approaches.map(approach => {
+        const section = document.createElement("article");
+        section.className = "v4-approach";
+        const heading = document.createElement("h3");
+        heading.textContent = approach.name;
+        const description = document.createElement("p");
+        description.textContent = approach.idea;
+        const metrics = document.createElement("div");
+        metrics.className = "v4-complexity";
+        [["Time complexity", approach.time], ["Space complexity", approach.space]].forEach(([label, value]) => {
+          const item = document.createElement("div");
+          const title = document.createElement("strong");
+          title.textContent = label;
+          const detail = document.createElement("span");
+          detail.textContent = value;
+          item.append(title, detail);
+          metrics.appendChild(item);
+        });
+        const why = document.createElement("p");
+        why.innerHTML = `<strong>Why this cost:</strong> `;
+        why.append(document.createTextNode(approach.why));
+        section.append(heading, description, metrics, why);
+        return section;
+      }));
+      card.querySelector("#v4ComplexityNote").textContent = approachDetails[number]
+        ? "These time and space estimates describe the approaches above. Space complexity includes helper storage and excludes the required output unless noted."
+        : "For this problem, these are general approach patterns—not verified problem-specific solutions or exact Big-O proofs. Check the problem constraints and count the loops, recursion, and stored data in the chosen implementation.";
+      const needsApproachReview = !approachDetails[number];
+      card.querySelector("#v4ApproachScope").hidden = !needsApproachReview;
+      card.querySelector("#v4ApproachScope").textContent =
+        "General guidance only: these are three common strategy shapes, not verified solutions for this exact problem. Their Big-O ranges are examples, not exact complexity claims.";
+      card.querySelector("#v4Telugu").textContent = teluguGuides[number] ||
+        `ఈ సమస్యలో ఇచ్చిన ఇన్‌పుట్‌ను పరిశీలించి సరైన ఫలితాన్ని కనుక్కోవాలి. ముందుగా చిన్న ఉదాహరణను చేతితో చేసి, ప్రతి దశలో సమాధానం ఎలా మారుతుందో చూడండి.`;
+      card.querySelector("#v4TeluguInput").textContent = exampleInput;
+      card.querySelector("#v4TeluguOutput").textContent = exampleOutput;
+      card.querySelector("#v4TeluguDryRun").textContent = teluguDryRuns[number] ||
+        "ఇన్‌పుట్‌ను ఒక్కో దశగా పరిశీలించండి. ప్రతి దశలో నియమాన్ని వర్తింపజేసి, చివరి ఫలితాన్ని పై ఫలితంతో పోల్చండి.";
+      const teluguExtra = card.querySelector("#v4TeluguExtra");
+      if (beginner.extraInput) {
+        teluguExtra.replaceChildren();
+        teluguExtra.className = "v4-telugu-extra";
+        const heading = document.createElement("h4");
+        heading.textContent = "మరో చిన్న ఉదాహరణ";
+        const input = document.createElement("p");
+        input.textContent = `ఇన్‌పుట్: ${beginner.extraInput}`;
+        const output = document.createElement("p");
+        output.textContent = `ఫలితం: ${beginner.extraOutput}`;
+        const explanation = document.createElement("p");
+        explanation.textContent = teluguExtraDryRuns[number] || "ఈ ఉదాహరణను కూడా ఒక్కో దశగా చేసి, ప్రతి మార్పు తర్వాత ఫలితాన్ని గమనించండి.";
+        teluguExtra.append(heading, input, output, explanation);
+      } else {
+        teluguExtra.replaceChildren();
+        teluguExtra.className = "";
+      }
+      card.querySelector("#v4TeluguPattern").textContent = patternTelugu[pattern] ||
+        "ఇచ్చిన డేటాను క్రమంగా పరిశీలించి, అవసరమైన సమాచారాన్ని గుర్తుంచుకుని సమాధానాన్ని తయారు చేయండి.";
+      card.querySelector("#v4TeluguLogic").textContent = teluguLogic[number] || teluguGuides[number] ||
+        "మొదట inputలోని విలువలను క్రమంగా చూడండి. అవసరమైన సమాచారాన్ని గుర్తుంచుకుని, నియమం సరిపడినప్పుడు సమాధానాన్ని నవీకరించండి.";
+      const bestComplexity = approachDetails[number] && approachDetails[number][2];
+      const knownComplexity = bestComplexities[number];
+      const complexityReason = teluguComplexityWhy[number];
+      card.querySelector("#v4TeluguTime").textContent = bestComplexity
+        ? `సమయ సంక్లిష్టత (Time): ${bestComplexity.time}. ${complexityReason ? complexityReason[0] : ""}`
+        : `సమయ సంక్లిష్టత (Time): ${knownComplexity.time}.`;
+      card.querySelector("#v4TeluguSpace").textContent = bestComplexity
+        ? `స్థల సంక్లిష్టత (Space): ${bestComplexity.space}. ${complexityReason ? complexityReason[1] : ""}`
+        : `స్థల సంక్లిష్టత (Space): ${knownComplexity.space}.`;
+      card.querySelector("#v4TeluguScope").hidden = !needsApproachReview;
+      card.querySelector("#v4TeluguScope").textContent =
+        "గమనిక: మొదటి 9 సమస్యలకు ప్రత్యేకమైన Telugu dry run మరియు మూడు approaches ఉన్నాయి. అన్ని 75 సమస్యలకు Best JavaScript/Java code, time మరియు space complexity ఉన్నాయి; మిగతా Telugu వివరాలు pattern ఆధారితంగా ఉంటాయి.";
+      card.querySelector("#v4TeluguMemory").textContent =
+        `గుర్తుంచుకునే విధానం: "${pattern}" పద్ధతిని గుర్తించండి. తర్వాత చిన్న ఉదాహరణను దశలవారీగా చేసి, ప్రతి దశలో సమాధానం ఎలా మారుతుందో చెప్పండి.`;
+      activeCodeApproach = hasAlternativeCode ? "brute" : "best";
+      activeCodeLanguage = "js";
+      card.querySelectorAll(".v4-code-tab").forEach(tab => {
+        const hidden = tab.dataset.approach !== "best" && !hasAlternativeCode;
+        const active = tab.dataset.approach === activeCodeApproach;
+        tab.hidden = hidden;
+        tab.classList.toggle("active", active);
+        tab.setAttribute("aria-selected", String(active));
+      });
+      card.querySelectorAll(".v2-tab").forEach((tab, index) => {
+        const active = index === 0;
+        tab.classList.toggle("active", active);
+        tab.setAttribute("aria-selected", String(active));
+      });
+      renderCode();
+      card.querySelectorAll(".v4-tab").forEach((tab, index) => {
+        const active = index === 0;
+        tab.classList.toggle("active", active);
+        tab.setAttribute("aria-selected", String(active));
+      });
+      card.querySelectorAll(".v4-panel").forEach(panel => {
+        panel.hidden = panel.dataset.viewPanel !== "explanation";
+      });
+      card.querySelectorAll("details").forEach((item, index) => { item.open = index === 0; });
+      card.querySelectorAll(".v2-tab").forEach((tab, index) => {
+        const active = index === 0;
+        tab.classList.toggle("active", active);
+        tab.setAttribute("aria-selected", String(active));
+      });
+      card.querySelectorAll(".v2-code-panel").forEach(panel => { panel.hidden = panel.dataset.panel !== "js"; });
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+    });
+  });
+
+  document.querySelectorAll(".view-btn").forEach(viewButton => {
+    const row = viewButton.closest("tr");
+    const number = row.querySelector(".num").textContent.trim();
+    const title = row.querySelector(".problem a").textContent.replace(/\s*↗\s*$/, "").trim();
+    const actions = document.createElement("div");
+    actions.className = "row-actions";
+    const labButton = document.createElement("button");
+    labButton.type = "button";
+    labButton.className = "lab-btn";
+    labButton.textContent = "Lab";
+    labButton.setAttribute("aria-label", `Open visualizer for ${title}`);
+    labButton.title = `Open the Lab visualizer for ${title}`;
+    viewButton.parentNode.insertBefore(actions, viewButton);
+    actions.append(viewButton, labButton);
+    labButton.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      labOpen(row, labButton);
+    });
+  });
+})();
