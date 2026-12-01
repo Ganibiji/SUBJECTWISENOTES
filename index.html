@@ -11,6 +11,7 @@ body{margin:0;font:14px/1.6 Inter,Arial,sans-serif;color:var(--ink);background:v
 header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 24px;background:#fff;border-bottom:1px solid var(--line)}
 .brand{font-size:18px;font-weight:800;color:var(--brand);margin-right:auto}
 .brand small{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+.subj{width:190px;max-width:40vw;background:#fff}
 .search{width:260px;max-width:40vw;height:38px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px}
 .ibtn{width:40px;height:38px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#53647a;cursor:pointer;display:grid;place-items:center}
 .ibtn:hover{background:var(--soft)}
@@ -69,6 +70,7 @@ details.t>summary .n{color:var(--muted);font-weight:600;font-size:12px;margin-le
 <body>
 <header>
   <div class="brand">Interview Notes<small>Architect-level question bank</small></div>
+  <select id="subj" class="search subj" aria-label="Filter by subject"></select>
   <input id="q" class="search" type="search" placeholder="Search topics &amp; sections...">
   <button id="bHome" class="ibtn on" title="Home – topic cards by category" aria-label="Home">
     <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
@@ -115,7 +117,8 @@ function cardActions(t) {
 }
 function render() {
   const q = $('q').value.trim().toLowerCase();
-  const list = DATA.filter(t => match(t, q));
+  const sv = $('subj').value;
+  const list = DATA.filter(t => (!sv || t.id === sv) && match(t, q));
   $('homeLead').textContent = `${list.length} topics · ${list.reduce((a,t)=>a+t.total,0)} questions`;
   let h = '';
   for (const c of cats) {
@@ -171,6 +174,9 @@ function view(v) {
 }
 $('bHome').onclick = () => view('home');
 $('bDash').onclick = () => view('dash');
+$('subj').innerHTML = '<option value="">All subjects</option>' + cats.map(c =>
+  `<optgroup label="${esc(c)}">` + DATA.filter(t => t.cat === c).map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('') + '</optgroup>').join('');
+$('subj').onchange = render;
 $('q').oninput = render;
 $('expand').onclick = () => document.querySelectorAll('details.t').forEach(d => d.open = true);
 $('collapse').onclick = () => document.querySelectorAll('details.t').forEach(d => d.open = false);
