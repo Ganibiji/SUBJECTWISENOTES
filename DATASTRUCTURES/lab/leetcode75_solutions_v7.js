@@ -4807,9 +4807,9 @@ class Solution {
   };
   // ---- Visual step-by-step diagram for the Algorithm tab ----
   const stepPrimaryKeys = ["heights", "nums", "characters", "chars", "flowerbed", "list", "sortedNums", "asteroids", "costs", "prices", "temperatures", "cost", "gain", "piles", "sortedPotions", "sequence", "arr", "sortedCandidates", "answers", "s", "original", "bits"];
-  const stepPrimaryOverride = { 392: "target" };
+  const stepPrimaryOverride = { 392: "target", 1431: "candies" };
   const stepPointerKeys = ["left", "right", "read", "write", "index", "slowIndex", "fastIndex", "low", "high", "middle", "day", "position", "sourceIndex", "targetIndex", "step", "resolvedDay", "nextLeft", "nextRight", "firstValidIndex"];
-  const stepNoPointers = new Set(["875", "374", "1431", "2336", "17", "216", "1137", "746", "790", "338"]);
+  const stepNoPointers = new Set(["875", "374", "2336", "17", "216", "1137", "746", "790", "338"]);
   const stepWindowProblems = new Set(["643", "1456", "1004", "1493"]);
   const stepGridKeys = ["grid", "maze", "dp", "connections"];
   const stepHiKeys = ["visited", "path", "nodes", "searchPath", "pathP", "pathQ", "sharedPrefix", "commonPrefix", "visitedRooms", "currentProvince", "queue", "nextQueue", "stack", "leaves1", "leaves2"];
@@ -4822,8 +4822,15 @@ class Solution {
     const box = Math.max(40, Math.max(...values.map(v => String(v).length)) * 8 + 14), pad = 16, n = values.length;
     const pointerRows = {};
     pointers.forEach(([name, index]) => { (pointerRows[index] = pointerRows[index] || []).push(name); });
-    const maxStack = Math.max(0, ...Object.values(pointerRows).map(list => list.length));
-    const width = pad * 2 + n * box, height = 74 + maxStack * 16;
+    const offset = {};
+    for (let i = 0; i < n; i++) {
+      if (!pointerRows[i]) continue;
+      const labelWidth = Math.max(...pointerRows[i].map(name => name.length * 7 + 14));
+      const prevWidth = pointerRows[i - 1] ? Math.max(...pointerRows[i - 1].map(name => name.length * 7 + 14)) : 0;
+      offset[i] = pointerRows[i - 1] && offset[i - 1] === 0 && (labelWidth + prevWidth) / 2 > box ? pointerRows[i - 1].length : 0;
+    }
+    const maxStack = Math.max(0, ...Object.entries(pointerRows).map(([i, list]) => list.length + (offset[i] || 0)));
+    const width = pad * 2 + n * box + 20, height = 74 + maxStack * 16;
     let body = "";
     if (windowRange) {
       const [a, b] = windowRange;
@@ -4834,12 +4841,115 @@ class Solution {
       const cls = focusIndex === i ? "dg-good" : pointerRows[i] ? "dg-hi" : changed.has(i) ? "dg-med" : "";
       body += `<rect x="${x}" y="13" width="${box}" height="38" class="dg-node ${cls}"/>` + dgText(x + box / 2, 32, value === null ? "null" : value) + dgText(x + box / 2, 62, i, "dg-text dg-index");
       (pointerRows[i] || []).forEach((name, k) => {
-        body += dgText(x + box / 2, 78 + k * 16, `↑ ${name}`, "dg-text dg-pointer");
+        body += dgText(x + box / 2, 78 + (k + (offset[i] || 0)) * 16, `↑ ${name}`, "dg-text dg-pointer");
       });
     });
     return svgWrap(width, height, body);
   };
 
+  const drawLinkedList = (values, pointers, options = {}) => {
+    const n = values.length, box = 40, gap = 30, pad = 16;
+    const reversed = options.reversedCount || 0;
+    const leftNull = reversed > 0 ? 44 : 0;
+    const pointerRows = {};
+    pointers.forEach(([name, index]) => { (pointerRows[index] = pointerRows[index] || []).push(name); });
+    const maxStack = Math.max(0, ...Object.values(pointerRows).map(list => list.length));
+    const x0 = pad + leftNull;
+    const width = x0 + n * (box + gap) + 40, height = 70 + maxStack * 16;
+    const y = 14;
+    let body = "";
+    if (!n) return svgWrap(120, 50, dgText(50, 25, "empty list", "dg-text dg-small"));
+    if (reversed > 0) body += dgText(pad + 14, y + 18, "null", "dg-text dg-small") + `<line x1="${x0 - 4}" y1="${y + 18}" x2="${pad + 32}" y2="${y + 18}" class="dg-edge" marker-end="url(#dgArrow)"/>`;
+    values.forEach((value, i) => {
+      const x = x0 + i * (box + gap);
+      const cls = (options.mark && options.mark[i]) || (pointerRows[i] ? "hi" : "");
+      body += `<rect x="${x}" y="${y}" width="${box}" height="36" rx="18" class="dg-node ${cls ? "dg-" + cls : ""}"/>` + dgText(x + box / 2, y + 18, value);
+      (pointerRows[i] || []).forEach((name, k) => { body += dgText(x + box / 2, y + 54 + k * 16, `↑ ${name}`, "dg-text dg-pointer"); });
+      if (i < n - 1) {
+        const a = x + box + 3, b = x + box + gap - 3;
+        if (i + 1 < reversed) body += `<line x1="${b}" y1="${y + 18}" x2="${a}" y2="${y + 18}" class="dg-edge" marker-end="url(#dgArrow)"/>`;
+        else if (reversed && i + 1 === reversed) body += dgText((a + b) / 2, y + 18, "✂", "dg-text dg-small");
+        else body += `<line x1="${a}" y1="${y + 18}" x2="${b}" y2="${y + 18}" class="dg-edge" marker-end="url(#dgArrow)"/>`;
+      }
+    });
+    if (reversed < n) {
+      const x = x0 + n * (box + gap) - gap + 4;
+      body += `<line x1="${x}" y1="${y + 18}" x2="${x + 16}" y2="${y + 18}" class="dg-edge" marker-end="url(#dgArrow)"/>` + dgText(x + 32, y + 18, "null", "dg-text dg-small");
+    }
+    return svgWrap(width, height, body);
+  };
+  const treeNodesOf = values => {
+    const nodes = [];
+    if (!values.length || values[0] === null) return nodes;
+    const root = { pos: 0, value: values[0], depth: 0, parent: null, children: [] };
+    nodes.push(root);
+    const queue = [root];
+    let i = 1;
+    while (queue.length && i < values.length) {
+      const node = queue.shift();
+      for (let side = 0; side < 2; side++, i++) {
+        if (i < values.length && values[i] !== null) {
+          const child = { pos: i, value: values[i], depth: node.depth + 1, parent: node, children: [] };
+          node.children.push(child); nodes.push(child); queue.push(child);
+        }
+      }
+    }
+    return nodes;
+  };
+  const treeRootPath = (nodes, valuesPath) => {
+    if (!Array.isArray(valuesPath) || !valuesPath.length || !nodes.length || String(nodes[0].value) !== String(valuesPath[0])) return [];
+    const path = [nodes[0]];
+    for (let k = 1; k < valuesPath.length; k++) {
+      const next = path[path.length - 1].children.find(child => String(child.value) === String(valuesPath[k]));
+      if (!next) break;
+      path.push(next);
+    }
+    return path;
+  };
+  const treeAncestors = node => { const list = []; for (let p = node && node.parent; p; p = p.parent) list.push(p); return list; };
+  const treeMarks = (fig, state, number, figIndex) => {
+    const nodes = treeNodesOf(fig.values);
+    const mark = {};
+    if (number === "872") {
+      const leaves = figIndex === 0 ? state.leaves1 : state.leaves2;
+      const leafNodes = nodes.filter(node => !node.children.length);
+      if (Array.isArray(leaves)) leaves.forEach((value, k) => { const node = leafNodes[k]; if (node && String(node.value) === String(value)) mark[node.pos] = "hi"; });
+      if (state.tree === figIndex + 1 && state.leaf !== undefined && Array.isArray(leaves)) { const node = leafNodes[leaves.length - 1]; if (node) mark[node.pos] = "good"; }
+      return mark;
+    }
+    ["path", "pathP", "pathQ", "searchPath", "sharedPrefix", "commonPrefix"].forEach(key => {
+      treeRootPath(nodes, state[key]).forEach(node => { mark[node.pos] = "hi"; });
+    });
+    const levelValues = state.visited || state.nodes;
+    if (Array.isArray(levelValues) && levelValues.length && Array.isArray(state.nextQueue)) {
+      const depths = [...new Set(nodes.map(node => node.depth))];
+      const depth = depths.find(d => sameValue(nodes.filter(node => node.depth === d).map(node => String(node.value)), levelValues.map(String)));
+      if (depth !== undefined) {
+        nodes.forEach(node => {
+          if (node.depth < depth) mark[node.pos] = "done";
+          if (node.depth === depth) mark[node.pos] = "good";
+          if (node.depth === depth + 1 && state.nextQueue.length) mark[node.pos] = "hi";
+        });
+        if (number === "199") { const last = nodes.filter(node => node.depth === depth).pop(); if (last) mark[last.pos] = "med"; }
+        return mark;
+      }
+    }
+    const focusValue = ["node", "current", "found", "deleted", "lowestCommonAncestor"].map(key => state[key]).find(value => isPrimitive(value) && value !== null && value !== undefined);
+    if (focusValue !== undefined) {
+      let candidates = nodes.filter(node => String(node.value) === String(focusValue));
+      if (candidates.length > 1 && Number.isFinite(state.prefixSum)) {
+        const sumTo = node => [node, ...treeAncestors(node)].reduce((total, item) => total + Number(item.value), 0);
+        const exact = candidates.filter(node => sumTo(node) === state.prefixSum);
+        if (exact.length) candidates = exact;
+      }
+      const chosen = candidates[0];
+      if (chosen) {
+        treeAncestors(chosen).forEach(node => { if (!mark[node.pos]) mark[node.pos] = "hi"; });
+        mark[chosen.pos] = "good";
+      }
+    }
+    return mark;
+  };
   const highlightValues = (state, keys) => {
     const set = new Set();
     keys.forEach(key => {
@@ -4851,23 +4961,21 @@ class Solution {
     return set;
   };
 
-  const drawStepStructure = (number, state, known, previous) => {
+  const drawStepStructure = (number, state, known, previous, context = {}) => {
+    const inputs = context.inputs || {};
+    const special = drawStepSpecial(number, state, known, previous, context);
+    if (special) return special;
     const figures = (problemDiagrams[number] || []).filter(fig => fig.type === "tree" || fig.type === "graph");
     const parts = [];
     const hi = highlightValues(state, stepHiKeys);
     const focus = highlightValues(state, stepFocusKeys);
     // Trees and graphs: reuse the problem diagram and light up visited / current nodes.
     if (figures.length && number !== "208") {
-      figures.forEach(fig => {
+      figures.filter(fig => !(number === "450" && fig.label === "After" && state.resultingTree === undefined)).forEach(fig => {
         const mark = {};
         if (fig.type === "tree") {
-          fig.values.forEach((value, pos) => {
-            if (value === null) return;
-            const key = String(value);
-            if (focus.has(key)) mark[pos] = "good";
-            else if (hi.has(key)) mark[pos] = "hi";
-          });
-          parts.push({ label: fig.label || "Tree", svg: drawTree({ ...fig, mark, leaves: false, levelSums: false, rightEye: false }) });
+          const treeMark = treeMarks(fig, state, number, figures.indexOf(fig));
+          parts.push({ label: fig.label || "Tree", svg: drawTree({ ...fig, mark: treeMark, leaves: false, levelSums: false, rightEye: false }) });
         } else {
           fig.nodes.forEach(([, , name], index) => {
             if (focus.has(String(name))) mark[index] = "good";
@@ -4895,9 +5003,10 @@ class Solution {
     // Main array with pointers.
     if (!parts.length || stepPrimaryKeys.some(key => state[key] !== undefined)) {
       const primaryKey = (stepPrimaryOverride[number] && known[stepPrimaryOverride[number]] !== undefined ? stepPrimaryOverride[number] : null) || stepPrimaryKeys.find(key => Array.isArray(known[key]) && known[key].length && known[key].every(isPrimitive))
+        || stepPrimaryKeys.find(key => Array.isArray(inputs[key]) && inputs[key].length && inputs[key].every(isPrimitive))
         || stepPrimaryKeys.find(key => typeof known[key] === "string" && known[key].length && known[key].length <= 40);
       if (primaryKey) {
-        const raw = known[primaryKey];
+        const raw = Array.isArray(known[primaryKey]) || typeof known[primaryKey] === "string" ? known[primaryKey] : inputs[primaryKey];
         const values = typeof raw === "string" ? Array.from(raw) : raw;
         const pointers = stepNoPointers.has(number) ? [] : stepPointerKeys
           .filter(key => Number.isInteger(state[key]) && state[key] >= 0 && state[key] < values.length)
@@ -4907,12 +5016,103 @@ class Solution {
         const prevValues = typeof prevRaw === "string" ? Array.from(prevRaw) : prevRaw;
         const changed = new Set();
         if (Array.isArray(prevValues)) values.forEach((v, i) => { if (!sameValue(v, prevValues[i])) changed.add(i); });
-        if (number === "739" && Array.isArray(state.stack)) state.stack.forEach(i => { if (Number.isInteger(i) && i < values.length && !pointers.some(([, at]) => at === i)) pointers.push(["waiting", i]); });
+        if (number === "739" && Array.isArray(state.stack)) state.stack.forEach(i => { if (Number.isInteger(i) && i < values.length && !pointers.some(([, at]) => at === i)) pointers.push(["wait", i]); });
         parts.unshift({ label: primaryKey, svg: drawStepArray(values, pointers, windowRange, changed, null) });
       }
     }
     if (!parts.length) parts.push(...drawStepFallback(number, state, known, previous));
     return parts;
+  };
+  const stepLinkedProblems = new Set(["2095", "2130"]);
+  const stepDrawnKeys = {
+    206: ["original", "previous", "remaining"], 2095: ["list"], 2130: ["list"], 328: ["list", "oddPositions", "evenPositions", "oddThenEven"],
+    1143: ["dp", "row"], 72: ["dp", "row"], 338: ["counts", "bitCounts", "bits"], 875: ["piles"], 1431: ["candies"]
+  };
+  const drawStepSpecial = (number, state, known, previous, context) => {
+    const parts = [];
+    if (number === "206" && Array.isArray(known.original)) {
+      const reversedCount = Array.isArray(state.previous) ? state.previous.length : 0;
+      const n = known.original.length;
+      const pointers = [];
+      if (reversedCount > 0) pointers.push(["prev", reversedCount - 1]);
+      if (reversedCount < n) pointers.push(["curr", reversedCount]);
+      const mark = {};
+      for (let i = 0; i < reversedCount; i++) mark[i] = "good";
+      parts.push({ label: reversedCount ? `first ${reversedCount} link(s) reversed` : "original list", svg: drawLinkedList(known.original, pointers, { reversedCount, mark }) });
+      return parts;
+    }
+    if (stepLinkedProblems.has(number) && Array.isArray(known.list)) {
+      const list = known.list;
+      const pointers = [["slowIndex", "slow"], ["fastIndex", "fast"], ["left", "left"], ["right", "right"]]
+        .filter(([key]) => Number.isInteger(state[key]) && state[key] >= 0 && state[key] < list.length)
+        .map(([key, label]) => [label, state[key]]);
+      const mark = {};
+      if (Number.isInteger(state.middleIndex) && state.removed !== undefined && state.middleIndex < (previous.list || list).length) {
+        parts.push({ label: "before unlinking", svg: drawLinkedList(previous.list || list, [["middle", state.middleIndex]], { mark: { [state.middleIndex]: "bad" } }) });
+      }
+      parts.push({ label: "linked list", svg: drawLinkedList(list, pointers, { mark }) });
+      return parts;
+    }
+    if (number === "328" && Array.isArray(known.list)) {
+      const mark = {};
+      known.list.forEach((_, i) => { mark[i] = i % 2 === 0 ? "hi" : "good"; });
+      const pointers = Number.isInteger(state.position) ? [["position", state.position - 1]] : [];
+      parts.push({ label: "list (blue = odd position, green = even)", svg: drawLinkedList(known.list, pointers.filter(([, i]) => i >= 0 && i < known.list.length), { mark }) });
+      const odd = state.oddPositions || state.oddThenEven && [] || known.oddPositions || [];
+      const even = state.evenPositions || known.evenPositions || [];
+      if (Array.isArray(state.oddThenEven)) {
+        const joined = {};
+        state.oddThenEven.forEach((_, i) => { joined[i] = i < Math.ceil(known.list.length / 2) ? "hi" : "good"; });
+        parts.push({ label: "odd chain → even chain", svg: drawLinkedList(state.oddThenEven, [], { mark: joined }) });
+      } else {
+        parts.push({ label: "odd chain", svg: drawLinkedList(odd, [], { mark: Object.fromEntries(odd.map((_, i) => [i, "hi"])) }) });
+        parts.push({ label: "even chain", svg: drawLinkedList(even, [], { mark: Object.fromEntries(even.map((_, i) => [i, "good"])) }) });
+      }
+      return parts;
+    }
+    if ((number === "1143" || number === "72") && context.steps) {
+      const rowsText = number === "1143" ? known.text1 : known.word1;
+      const colsText = number === "1143" ? known.text2 : known.word2;
+      if (typeof rowsText !== "string" || typeof colsText !== "string") return null;
+      const base = number === "1143" ? Array(colsText.length + 1).fill(0) : Array.from({ length: colsText.length + 1 }, (_, j) => j);
+      const table = [base];
+      for (let i = 0; i <= context.index; i++) {
+        const row = context.steps[i].state && context.steps[i].state.row;
+        if (Array.isArray(row)) table.push(row);
+      }
+      const finalDp = Array.isArray(state.dp) && state.dp.length === rowsText.length + 1 && state.dp[rowsText.length].some(v => v) ? state.dp : null;
+      const filled = finalDp || table;
+      const values = Array.from({ length: rowsText.length + 1 }, (_, r) => filled[r] ? filled[r] : Array(colsText.length + 1).fill(""));
+      const mark = {};
+      const currentRow = finalDp ? -1 : table.length - 1;
+      if (currentRow > 0) values[currentRow].forEach((_, c) => {
+        const match = c > 0 && rowsText[currentRow - 1] === colsText[c - 1];
+        mark[`${currentRow},${c}`] = match ? "good" : "hi";
+      });
+      if (finalDp) mark[`${rowsText.length},${colsText.length}`] = "good";
+      parts.push({ label: `dp table (rows: ${rowsText}, columns: ${colsText})`, svg: drawGrid({ values, mark, rowNames: ["∅", ...rowsText], colNames: ["∅", ...colsText], cell: 36 }) });
+      return parts;
+    }
+    if (number === "338") {
+      const counts = state.counts || state.bitCounts || known.counts || known.bits || [0];
+      const at = Number.isInteger(state.number) ? state.number : null;
+      const pointers = at === null ? [] : [["i", at], ["i >> 1", at >> 1]].filter(([, i]) => i < counts.length);
+      parts.push({ label: "counts (bits[i] = bits[i >> 1] + (i & 1))", svg: drawStepArray(counts, at === null ? [] : [["i", at]].concat(at >> 1 !== at ? [["i>>1", at >> 1]] : []), null, new Set(at === null ? [] : [at]), null) });
+      return parts;
+    }
+    if (number === "875" && Array.isArray(known.piles)) {
+      parts.push({ label: "piles", svg: drawStepArray(known.piles, [], null, new Set(), null) });
+      if (Number.isInteger(state.speed)) {
+        const hours = known.piles.map(pile => Math.ceil(pile / state.speed));
+        parts.push({ label: `hours at speed ${state.speed} (total ${hours.reduce((a, b) => a + b, 0)}, limit ${known.hoursLimit || known.hours || "h"})`, svg: drawStepArray(hours, [], null, new Set(hours.map((_, i) => i)), null) });
+        const top = Math.max(known.high || 0, ...known.piles);
+        const values = Array.from({ length: Math.min(top, 12) }, (_, i) => i + 1);
+        const pointers = [["low", state.low], ["high", state.high], ["speed", state.speed]].filter(([, v]) => Number.isInteger(v) && v >= 1 && v <= values.length).map(([name, v]) => [name, v - 1]);
+        parts.push({ label: "speed search range", svg: drawStepArray(values, pointers, Number.isInteger(state.low) && Number.isInteger(state.high) && state.low <= state.high && state.high <= values.length ? [state.low - 1, state.high - 1] : null, new Set(), null) });
+      }
+      return parts;
+    }
+    return null;
   };
   const stepStringKeys = ["word1", "word2", "str1", "str2", "prefix", "result", "senate", "digits", "binaryA", "binaryB", "binaryC", "word", "searchWord", "encoded", "decoded", "sentence", "current"];
   const drawStepFallback = (number, state, known, previous) => {
@@ -5006,8 +5206,8 @@ class Solution {
 
     const stage = card.querySelector("#v7StepStage");
     stage.replaceChildren();
-    const parts = drawStepStructure(number, state, known, previous);
-    const drawnKeys = new Set(parts.map(part => part.label));
+    const parts = drawStepStructure(number, state, known, previous, { steps, index, inputs: card.v7Inputs || {} });
+    const drawnKeys = new Set([...parts.map(part => part.label), ...(stepDrawnKeys[number] || [])]);
     parts.forEach(part => {
       const figure = document.createElement("figure");
       figure.className = "dg-figure";
@@ -5107,6 +5307,236 @@ class Solution {
       };
     });
   };
+  // ---- Real flowchart (SVG) for the Algorithm tab ----
+  const fcA = text => ({ t: "a", text });
+  const fcR = text => ({ t: "r", text });
+  const fcD = (cond, yes, no) => ({ t: "d", cond, yes, no });
+  const fcL = (cond, ...body) => ({ t: "l", cond, body });
+  const fcWrap = (text, max) => {
+    const words = String(text).split(" ");
+    const lines = [];
+    let line = "";
+    words.forEach(word => {
+      if ((line + " " + word).trim().length > max && line) { lines.push(line); line = word; }
+      else line = (line + " " + word).trim();
+    });
+    if (line) lines.push(line);
+    return lines;
+  };
+  const fcText = (cx, cy, lines, cls) => lines.map((line, i) =>
+    dgText(cx, cy + (i - (lines.length - 1) / 2) * 15, line, cls)).join("");
+  const fcArrow = (points, label, labelAt) => {
+    const d = points.map((p, i) => `${i ? "L" : "M"}${p[0]} ${p[1]}`).join(" ");
+    let out = `<path d="${d}" class="fc-line" fill="none" marker-end="url(#dgArrow)"/>`;
+    if (label) out += dgText(labelAt[0], labelAt[1], label, "dg-text fc-label");
+    return out;
+  };
+  const fcIsTerminal = item => item && item.t === "r";
+  const fcNormalize = branch => {
+    if (branch === null || branch === undefined) return null;
+    if (typeof branch === "string") return [/^(return|stop|break)\b/i.test(branch) ? fcR(branch) : fcA(branch)];
+    if (Array.isArray(branch)) return branch.map(item => typeof item === "string" ? (/^(return|stop|break)\b/i.test(item) ? fcR(item) : fcA(item)) : item);
+    return [branch];
+  };
+  const FC_GAP = 28;
+  const fcLayout = item => {
+    if (item.t === "a" || item.t === "r" || item.t === "s") {
+      const lines = fcWrap(item.text, 30);
+      const w = 230, h = lines.length * 15 + 22;
+      return {
+        w, h, terminal: item.t === "r",
+        render: (cx, y) => {
+          const cls = item.t === "a" ? "fc-action" : item.t === "s" ? "fc-start" : "fc-end";
+          const rx = item.t === "a" ? 6 : h / 2;
+          return `<rect x="${cx - w / 2}" y="${y}" width="${w}" height="${h}" rx="${rx}" class="${cls}"/>` + fcText(cx, y + h / 2, lines, "dg-text fc-text");
+        }
+      };
+    }
+    if (item.t === "seq") return fcSequence(item.items);
+    if (item.t === "d") {
+      const lines = fcWrap(item.cond, 24);
+      const dw = 250, dh = lines.length * 15 + 46;
+      const yes = fcNormalize(item.yes), no = fcNormalize(item.no);
+      const ly = yes ? fcSequence(yes) : null, ln = no ? fcSequence(no) : null;
+      if (!ly !== !ln) {
+        const only = ly || ln, onlyLabel = ly ? "Yes" : "No", sideLabel = ly ? "No" : "Yes";
+        const side = Math.max(dw / 2, only.w / 2) + 22;
+        const w = side * 2 + 16;
+        const branchTop = dh + 26;
+        const h = branchTop + only.h + 22;
+        return {
+          w, h, terminal: false,
+          render: (cx, y) => {
+            let out = `<polygon points="${cx},${y} ${cx + dw / 2},${y + dh / 2} ${cx},${y + dh} ${cx - dw / 2},${y + dh / 2}" class="fc-decision"/>` + fcText(cx, y + dh / 2, lines, "dg-text fc-text");
+            out += fcArrow([[cx, y + dh], [cx, y + branchTop]], onlyLabel, [cx + 18, y + dh + 12]);
+            out += only.render(cx, y + branchTop);
+            const mergeY = y + h;
+            if (!only.terminal) out += `<path d="M${cx} ${y + branchTop + only.h} L${cx} ${mergeY}" class="fc-line" fill="none"/>`;
+            const sx = ly ? cx + side : cx - side, vx = ly ? cx + dw / 2 : cx - dw / 2;
+            out += `<path d="M${vx} ${y + dh / 2} L${sx} ${y + dh / 2} L${sx} ${mergeY - 10} L${cx} ${mergeY - 10} L${cx} ${mergeY}" class="fc-line" fill="none"/>`;
+            out += dgText(ly ? vx + 14 : vx - 16, y + dh / 2 - 9, sideLabel, "dg-text fc-label");
+            return out;
+          }
+        };
+      }
+      const lw = ly ? ly.w : 40, rw = ln ? ln.w : 40;
+      const w = Math.max(dw, lw + rw + 40);
+      const branchTop = dh + 26;
+      const bh = Math.max(ly ? ly.h : 0, ln ? ln.h : 0);
+      const both = (ly && ly.terminal) && (ln && ln.terminal);
+      const h = branchTop + bh + (both ? 0 : 22);
+      return {
+        w, h, terminal: both,
+        render: (cx, y) => {
+          let out = `<polygon points="${cx},${y} ${cx + dw / 2},${y + dh / 2} ${cx},${y + dh} ${cx - dw / 2},${y + dh / 2}" class="fc-decision"/>` + fcText(cx, y + dh / 2, lines, "dg-text fc-text");
+          const leftX = cx - w / 2 + lw / 2, rightX = cx + w / 2 - rw / 2;
+          const mergeY = y + h;
+          out += fcArrow([[cx - dw / 2, y + dh / 2], [leftX, y + dh / 2], [leftX, y + branchTop]], "Yes", [cx - dw / 2 - 16, y + dh / 2 - 9]);
+          out += fcArrow([[cx + dw / 2, y + dh / 2], [rightX, y + dh / 2], [rightX, y + branchTop]], "No", [cx + dw / 2 + 14, y + dh / 2 - 9]);
+          [[ly, leftX], [ln, rightX]].forEach(([layout, x]) => {
+            if (layout) {
+              out += layout.render(x, y + branchTop);
+              if (!layout.terminal && !both) out += `<path d="M${x} ${y + branchTop + layout.h} L${x} ${mergeY - 10} L${cx} ${mergeY - 10} L${cx} ${mergeY}" class="fc-line" fill="none"/>`;
+            } else if (!both) {
+              out += `<path d="M${x} ${y + branchTop} L${x} ${mergeY - 10} L${cx} ${mergeY - 10} L${cx} ${mergeY}" class="fc-line" fill="none"/>`;
+            }
+          });
+          return out;
+        }
+      };
+    }
+    if (item.t === "l") {
+      const lines = fcWrap(item.cond, 24);
+      const dw = 250, dh = lines.length * 15 + 46;
+      const body = fcSequence(fcNormalize(item.body));
+      const inner = Math.max(dw, body.w);
+      const margin = 30;
+      const w = inner + margin * 2 + 20;
+      const bodyTop = dh + 26;
+      const h = bodyTop + body.h + 40;
+      return {
+        w, h, terminal: false,
+        render: (cx, y) => {
+          let out = `<polygon points="${cx},${y} ${cx + dw / 2},${y + dh / 2} ${cx},${y + dh} ${cx - dw / 2},${y + dh / 2}" class="fc-loop"/>` + fcText(cx, y + dh / 2, lines, "dg-text fc-text");
+          out += fcArrow([[cx, y + dh], [cx, y + bodyTop]], "Yes", [cx + 18, y + dh + 12]);
+          out += body.render(cx, y + bodyTop);
+          const xl = cx - inner / 2 - margin, xr = cx + inner / 2 + margin;
+          const bottom = y + bodyTop + body.h;
+          if (!body.terminal) out += fcArrow([[cx, bottom], [cx, bottom + 14], [xl, bottom + 14], [xl, y + dh / 2], [cx - dw / 2, y + dh / 2]], "repeat", [xl + 26, bottom + 26]);
+          out += fcArrow([[cx + dw / 2, y + dh / 2], [xr, y + dh / 2], [xr, y + h - 8], [cx, y + h - 8], [cx, y + h]], "No", [cx + dw / 2 + 14, y + dh / 2 - 9]);
+          return out;
+        }
+      };
+    }
+    throw new Error("Unknown flow item");
+  };
+  const fcSequence = items => {
+    const layouts = [];
+    for (const item of items) {
+      const layout = fcLayout(item);
+      layouts.push(layout);
+      if (layout.terminal) break;
+    }
+    const w = Math.max(...layouts.map(l => l.w));
+    const h = layouts.reduce((sum, l) => sum + l.h, 0) + FC_GAP * (layouts.length - 1);
+    return {
+      w, h, terminal: layouts[layouts.length - 1].terminal,
+      render: (cx, y) => {
+        let out = "", top = y;
+        layouts.forEach((layout, i) => {
+          if (i) out += fcArrow([[cx, top - FC_GAP], [cx, top]]);
+          out += layout.render(cx, top);
+          top += layout.h + FC_GAP;
+        });
+        return out;
+      }
+    };
+  };
+  const renderFlowchart = number => {
+    const flow = problemFlows[number];
+    if (!flow) return "";
+    const items = [{ t: "s", text: "Start" }, ...fcNormalize(flow)];
+    const layout = fcSequence(items);
+    const width = layout.w + 40, height = layout.h + 30;
+    return svgWrap(width, height, layout.render(width / 2, 14));
+  };
+  const problemFlows = {
+    1768: ["answer = [ ], i = 0", fcL("i < max(len1, len2)?", fcD("i < word1.length?", "push word1[i]", null), fcD("i < word2.length?", "push word2[i]", null), "i++"), "return answer.join('')"],
+    1071: [fcD("str1 + str2 === str2 + str1?", "g = gcd(len1, len2)", "return \"\""), "return str1.slice(0, g)"],
+    1431: ["max = largest candies value", "i = 0", fcL("i < n?", fcD("candies[i] + extra ≥ max?", "ans[i] = true", "ans[i] = false"), "i++"), "return ans"],
+    605: ["i = 0", fcL("i < length and n > 0?", fcD("bed[i] empty and left and right empty?", ["bed[i] = 1", "n--"], null), "i++"), "return n === 0"],
+    345: ["chars = s split, left = 0, right = n − 1", fcL("left < right?", "move left forward to a vowel", "move right back to a vowel", "swap chars[left], chars[right]", "left++, right--"), "return chars.join('')"],
+    151: ["words = [ ], i = n − 1", fcL("i ≥ 0?", "skip spaces: i--", fcD("i < 0?", "stop", null), "end = i; move i back to word start", "words.push(s.slice(i + 1, end + 1))"), "return words.join(' ')"],
+    238: ["answer = all 1s, prefix = 1", fcL("i = 0 … n − 1", "answer[i] = prefix", "prefix *= nums[i]"), "suffix = 1", fcL("i = n − 1 … 0", "answer[i] *= suffix", "suffix *= nums[i]"), "return answer"],
+    334: ["first = ∞, second = ∞", fcL("next number x?", fcD("x ≤ first?", "first = x", fcD("x ≤ second?", "second = x", "return true"))), "return false"],
+    443: ["read = 0, write = 0", fcL("read < n?", "end = read; extend end while same char", "chars[write++] = char", fcD("run length > 1?", "write each digit of the count", null), "read = end"), "return write"],
+    283: ["write = 0", fcL("next value?", fcD("value ≠ 0?", ["nums[write] = value", "write++"], null)), fcL("write < n?", "nums[write++] = 0"), "return (array changed in place)"],
+    392: ["i = 0 (s), j = 0 (t)", fcL("i < s.length and j < t.length?", fcD("s[i] === t[j]?", "i++", null), "j++"), "return i === s.length"],
+    11: ["left = 0, right = n − 1, best = 0", fcL("left < right?", "area = (right − left) × min(h[left], h[right])", "best = max(best, area)", fcD("h[left] < h[right]?", "left++", "right--")), "return best"],
+    1679: ["sort nums; left = 0, right = n − 1, count = 0", fcL("left < right?", "sum = nums[left] + nums[right]", fcD("sum === k?", ["count++", "left++, right--"], fcD("sum < k?", "left++", "right--"))), "return count"],
+    643: ["sum = first k values; best = sum", fcL("i = k … n − 1", "sum += nums[i] − nums[i − k]", "best = max(best, sum)"), "return best / k"],
+    1456: ["count vowels in first k chars; best = count", fcL("i = k … n − 1", fcD("s[i] is a vowel?", "count++", null), fcD("s[i − k] is a vowel?", "count--", null), "best = max(best, count)"), "return best"],
+    1004: ["left = 0, zeros = 0, best = 0", fcL("right = 0 … n − 1", fcD("nums[right] === 0?", "zeros++", null), fcL("zeros > k?", fcD("nums[left] === 0?", "zeros--", null), "left++"), "best = max(best, right − left + 1)"), "return best"],
+    1493: ["left = 0, zeros = 0, best = 0", fcL("right = 0 … n − 1", fcD("nums[right] === 0?", "zeros++", null), fcL("zeros > 1?", fcD("nums[left] === 0?", "zeros--", null), "left++"), "best = max(best, right − left)"), "return best"],
+    1732: ["altitude = 0, highest = 0", fcL("next gain g?", "altitude += g", "highest = max(highest, altitude)"), "return highest"],
+    724: ["total = sum(nums), left = 0", fcL("i = 0 … n − 1", fcD("left === total − left − nums[i]?", "return i", null), "left += nums[i]"), "return −1"],
+    2215: ["set1 = Set(nums1), set2 = Set(nums2)", "only1 = values of set1 not in set2", "only2 = values of set2 not in set1", "return [only1, only2]"],
+    1207: ["count each value in a map", "put all counts into a Set", fcD("Set size === map size?", "return true", "return false")],
+    1657: [fcD("lengths equal?", null, "return false"), "count letters of both words", fcD("same set of letters?", null, "return false"), fcD("sorted counts equal?", "return true", "return false")],
+    2352: ["map: row key → how many rows", "pairs = 0", fcL("col = 0 … n − 1", "build column key", "pairs += map[column key] or 0"), "return pairs"],
+    2390: ["stack = [ ]", fcL("next char ch?", fcD("ch === '*'?", "stack.pop()", "stack.push(ch)")), "return stack.join('')"],
+    735: ["stack = [ ]", fcL("next asteroid a?", "alive = true", fcL("alive, a < 0 and top > 0?", fcD("top < |a|?", "pop, keep checking", fcD("top === |a|?", ["pop", "alive = false"], "alive = false"))), fcD("alive?", "push a", null)), "return stack"],
+    394: ["counts = [ ], prefixes = [ ], current = '', num = 0", fcL("next char ch?", fcD("digit?", "num = num × 10 + ch", fcD("ch === '['?", ["push num and current", "reset num, current"], fcD("ch === ']'?", "current = prefixes.pop() + current × counts.pop()", "current += ch")))), "return current"],
+    933: ["ping(t): push t", fcL("oldest < t − 3000?", "drop oldest (head++)"), "return number of times kept"],
+    649: ["radiant = R indices, dire = D indices", fcL("both queues non-empty?", "r = radiant front, d = dire front", fcD("r < d?", "radiant.push(r + n)", "dire.push(d + n)")), fcD("radiant non-empty?", "return 'Radiant'", "return 'Dire'")],
+    2095: [fcD("only one node?", "return null", null), "slow = fast = head, prev = null", fcL("fast and fast.next?", "prev = slow", "slow = slow.next", "fast = fast.next.next"), "prev.next = slow.next", "return head"],
+    328: [fcD("head is null?", "return head", null), "odd = head, even = head.next, evenHead = even", fcL("even and even.next?", "odd.next = even.next; odd = odd.next", "even.next = odd.next; even = even.next"), "odd.next = evenHead", "return head"],
+    206: ["prev = null, curr = head", fcL("curr ≠ null?", "next = curr.next", "curr.next = prev", "prev = curr", "curr = next"), "return prev"],
+    2130: ["find middle with slow / fast", "reverse the second half", "left = head, right = reversed half", fcL("right ≠ null?", "best = max(best, left.val + right.val)", "left = left.next, right = right.next"), "return best"],
+    104: ["depth(node)", fcD("node is null?", "return 0", null), "l = depth(node.left)", "r = depth(node.right)", "return 1 + max(l, r)"],
+    872: ["leaves(root1) and leaves(root2) by DFS", fcD("node is a leaf?", "add node.val", "visit left, then right"), fcD("same length and same values?", "return true", "return false")],
+    1448: ["visit(node, maxSoFar) from root, −∞", fcD("node is null?", "return 0", null), fcD("node.val ≥ maxSoFar?", "good = 1", "good = 0"), "newMax = max(maxSoFar, node.val)", "return good + visit(left) + visit(right)"],
+    437: ["prefix map = {0: 1}; visit(node, sum)", fcD("node is null?", "return 0", null), "sum += node.val", "paths = map[sum − target]", "map[sum]++", "paths += visit(left) + visit(right)", "map[sum]-- (backtrack)", "return paths"],
+    1372: ["visit(node) → [goLeft, goRight]", fcD("node is null?", "return [−1, −1]", null), "goLeft = left child's goRight + 1", "goRight = right child's goLeft + 1", "best = max(best, goLeft, goRight)", "return best (at the root)"],
+    236: ["lca(root)", fcD("root is null, p or q?", "return root", null), "left = lca(root.left), right = lca(root.right)", fcD("left and right both found?", "return root", "return left or right")],
+    199: [fcD("root is null?", "return [ ]", null), "queue = [root]", fcL("queue not empty?", "answer.push(last node of this level)", "move this level's children into the queue"), "return answer"],
+    1161: ["queue = [root], level = 0, best = −∞", fcL("queue not empty?", "level++; sum this level, queue children", fcD("sum > best?", "best = sum, bestLevel = level", null)), "return bestLevel"],
+    700: ["node = root", fcL("node ≠ null?", fcD("node.val === val?", "return node", fcD("val < node.val?", "node = node.left", "node = node.right"))), "return null"],
+    450: ["deleteNode(root, key)", fcD("root is null?", "return null", null), fcD("key < root.val?", "root.left = deleteNode(left)", fcD("key > root.val?", "root.right = deleteNode(right)", fcD("has both children?", ["copy successor value", "delete successor on the right"], "return the only child (or null)"))), "return root"],
+    841: ["seen = {0}, stack = [0]", fcL("stack not empty?", "room = stack.pop()", fcL("next key in room?", fcD("key not seen?", "mark seen, push key", null))), "return seen.size === n"],
+    547: ["seen = all false, provinces = 0", fcL("city = 0 … n − 1", fcD("city not seen?", ["provinces++", "DFS: mark every connected city"], null)), "return provinces"],
+    1466: ["graph: a→b cost 1, b→a cost 0", "stack = [0], changes = 0", fcL("stack not empty?", "city = stack.pop()", fcL("next neighbour (not parent)?", "changes += cost", "push neighbour")), "return changes"],
+    399: ["graph: a→b weight v, b→a weight 1/v", fcL("next query x / y?", fcD("x and y known?", "DFS from x, multiply weights to y", "answer −1")), "return answers"],
+    1926: ["queue = [entrance, 0]; mark entrance", fcL("queue not empty?", "take [r, c, dist]", fcD("dist > 0 and on border?", "return dist", null), "push open neighbours with dist + 1"), "return −1"],
+    994: ["queue = all rotten, fresh = count of 1s", fcL("queue not empty and fresh > 0?", "rot fresh neighbours of this level (fresh--)", "minutes++"), fcD("fresh === 0?", "return minutes", "return −1")],
+    215: ["target = n − k, range = whole array", fcL("range not empty?", "pick random pivot; 3-way partition", fcD("target < low?", "search left part", fcD("target > high?", "search right part", "return nums[target]")))],
+    2336: ["popSmallest()", fcD("heap has values?", "return heap.pop() (remove from set)", "return next++"), ],
+    2542: ["pairs sorted by nums2 (desc), heap = [ ], sum = 0", fcL("next pair (n2, n1)?", "push n1, sum += n1", fcD("heap size > k?", "sum −= heap.pop()", null), fcD("heap size === k?", "best = max(best, sum × n2)", null)), "return best"],
+    2462: ["fill left heap and right heap with candidates", fcL("hired < k?", fcD("left top ≤ right top?", "hire from left, refill left", "hire from right, refill right"), "total += cost"), "return total"],
+    374: ["low = 1, high = n", fcL("low ≤ high?", "mid = low + (high − low) / 2", fcD("guess(mid) === 0?", "return mid", fcD("guess(mid) === −1?", "high = mid − 1", "low = mid + 1")))],
+    2300: ["sort potions", fcL("next spell?", "binary search first potion with spell × potion ≥ success", "count = m − index"), "return counts"],
+    162: ["left = 0, right = n − 1", fcL("left < right?", "mid = middle", fcD("nums[mid] > nums[mid + 1]?", "right = mid", "left = mid + 1")), "return left"],
+    875: ["low = 1, high = max(piles)", fcL("low < high?", "speed = middle; hours = Σ ceil(pile / speed)", fcD("hours ≤ h?", "high = speed", "low = speed + 1")), "return low"],
+    17: [fcD("digits empty?", "return [ ]", null), "backtrack(index = 0, path = '')", fcD("index === digits.length?", "save path", ["for each letter of digits[index]:", "backtrack(index + 1, path + letter)"]), "return all paths"],
+    216: ["backtrack(start = 1, remaining = n, path = [ ])", fcD("path.length === k?", fcD("remaining === 0?", "save path", null), ["for d = start … 9 (stop if d > remaining)", "push d → backtrack(d + 1, remaining − d) → pop"]), "return saved paths"],
+    1137: [fcD("n < 3?", "return [0, 1, 1][n]", null), "a = 0, b = 1, c = 1", fcL("i = 3 … n", "next = a + b + c", "a = b, b = c, c = next"), "return c"],
+    746: ["twoBack = 0, oneBack = 0", fcL("step = 2 … n", "cur = min(oneBack + cost[step − 1], twoBack + cost[step − 2])", "twoBack = oneBack, oneBack = cur"), "return oneBack"],
+    198: ["prev2 = 0, prev1 = 0", fcL("next house money?", "cur = max(prev1, prev2 + money)", "prev2 = prev1, prev1 = cur"), "return prev1"],
+    790: [fcD("n < 3?", "return n", null), "a = 1, b = 1, c = 2", fcL("i = 3 … n", "next = (2c + a) mod 1e9+7", "a = b, b = c, c = next"), "return c"],
+    62: ["dp = row of n ones", fcL("row = 1 … m − 1", fcL("col = 1 … n − 1", "dp[col] += dp[col − 1]")), "return dp[n − 1]"],
+    1143: ["dp row of zeros (length of shorter + 1)", fcL("i over longer text", "diagonal = 0", fcL("j over shorter text", fcD("chars match?", "dp[j] = diagonal + 1", "dp[j] = max(dp[j], dp[j − 1])"), "move diagonal forward")), "return dp[last]"],
+    714: ["cash = 0, hold = −prices[0]", fcL("next day price?", "cash = max(cash, hold + price − fee)", "hold = max(hold, oldCash − price)"), "return cash"],
+    72: ["dp = 0 … len2 (insert costs)", fcL("i = 1 … len1", "diagonal = dp[0]; dp[0] = i", fcL("j = 1 … len2", fcD("letters equal?", "dp[j] = diagonal", "dp[j] = 1 + min(diagonal, dp[j], dp[j − 1])"))), "return dp[len2]"],
+    338: ["bits = n + 1 zeros", fcL("i = 1 … n", "bits[i] = bits[i >> 1] + (i & 1)"), "return bits"],
+    136: ["result = 0", fcL("next num?", "result ^= num"), "return result"],
+    1318: ["flips = 0", fcL("a, b or c has bits left?", "read lowest bits of a, b, c", fcD("c bit is 1?", fcD("a bit and b bit both 0?", "flips += 1", null), "flips += a bit + b bit"), "shift a, b, c right"), "return flips"],
+    208: ["insert(word): node = root", fcL("next letter?", fcD("child missing?", "create child", null), "node = child"), "node.isWord = true", "search / startsWith: walk letters, fail if missing"],
+    1268: ["sort products", fcL("next letter of searchWord?", "prefix += letter", "binary search first product ≥ prefix", "take up to 3 that start with prefix"), "return suggestions"],
+    435: ["sort by end; kept = 1, end = first end", fcL("next interval?", fcD("start ≥ end?", ["kept++", "end = this end"], "skip (overlap)")), "return n − kept"],
+    452: ["sort by end; arrows = 1, pos = first end", fcL("next balloon?", fcD("start > pos?", ["arrows++", "pos = this end"], "already burst")), "return arrows"],
+    739: ["answer = zeros, stack = [ ]", fcL("i = 0 … n − 1", fcL("stack and temps[i] > temps[top]?", "j = stack.pop()", "answer[j] = i − j"), "stack.push(i)"), "return answer"],
+    901: ["next(price): span = 1", fcL("stack top price ≤ price?", "span += pop().span"), "push [price, span]", "return span"]
+  };
   const buildAlgorithmDryRun = (number, input, output) => {
     if (number === "1768") {
       const word1 = labReadStringArgument(input, "word1"), word2 = labReadStringArgument(input, "word2");
@@ -5140,8 +5570,10 @@ class Solution {
     let steps = [];
     try { steps = buildAlgorithmDryRun(number, input, output) || []; } catch (error) { steps = []; }
     setupAlgorithmSubTabs(card);
+    try { card.querySelector("#v7Flow").innerHTML = renderFlowchart(number); } catch (error) { card.querySelector("#v7Flow").textContent = ""; }
     card.querySelector('.v7-subtab[data-sub="visual"]').click();
     card.querySelector("#v7VisualNote").textContent = `Example: ${input} → ${output}. Use Next / Play to watch the diagram change at every step.`;
+    try { card.v7Inputs = labParseValues(input); } catch (error) { card.v7Inputs = {}; }
     setupStepper(card, number, steps);
     card.querySelector("#v7DryNote").textContent = steps.length
       ? `Input: ${input} → expected output: ${output}. Every row is one step of the algorithm with the variables after that step.`
@@ -6006,6 +6438,9 @@ class Solution {
         <p class="v5-algorithm-note" id="v7StepEmpty" hidden>A visual trace is not available for this example.</p>
       </div>
       <div data-sub-panel="flow" hidden>
+      <p class="v5-algorithm-note">Flowchart of the best solution. <span class="v7-key fcs"></span> start / return <span class="v7-key fca"></span> action <span class="v7-key fcd"></span> decision <span class="v7-key fcl"></span> loop (follow "repeat" back up)</p>
+      <div class="v7-flow" id="v7Flow"></div>
+      <details class="v7-flow-summary"><summary>Quick summary</summary>
       <div class="v5-flowchart" role="group" aria-label="Algorithm flowchart">
         <div class="v5-flow-node start" role="group"><strong>START</strong><span id="v5Start"></span></div>
         <div class="v5-arrow" aria-hidden="true">↓</div>
@@ -6017,6 +6452,7 @@ class Solution {
           <div class="v5-branch no" role="group"><strong id="v5NoLabel">NO · FINISH</strong><span id="v5No"></span><span id="v5Result"></span></div>
         </div>
       </div>
+      </details>
       </div>
       <div data-sub-panel="steps" hidden>
         <p class="v5-algorithm-note">Every step of the best solution, in order, with the reason behind it.</p>
@@ -6139,6 +6575,19 @@ class Solution {
     .v7-legend{margin:10px 0 0;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
     .v7-key{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--line);margin-left:6px}
     .v7-key.hi{background:var(--accentbg);border-color:var(--accent)}.v7-key.good{background:var(--easybg);border-color:var(--easy)}.v7-key.med{background:var(--medbg);border-color:var(--med)}.v7-key.win{border:2px dashed var(--accent)}
+    .v7-flow{overflow-x:auto;padding:10px 0 16px;border:1px solid var(--line);border-radius:10px;background:var(--paper);margin-bottom:14px;text-align:center}
+    .v7-flow .dg-svg{max-width:none}
+    .v7-flow-summary{margin-bottom:18px}
+    .v7-flow-summary summary{cursor:pointer;font-weight:700;color:var(--muted);padding:6px 0}
+    .fc-action{fill:var(--paper);stroke:var(--ink);stroke-width:1.4}
+    .fc-start,.fc-end{fill:var(--easybg);stroke:var(--easy);stroke-width:1.6}
+    .fc-decision{fill:var(--medbg);stroke:var(--med);stroke-width:1.6}
+    .fc-loop{fill:var(--accentbg);stroke:var(--accent);stroke-width:1.6}
+    .fc-line{stroke:var(--muted);stroke-width:1.6}
+    .fc-text{font-size:12px;font-weight:600}
+    .fc-label{fill:var(--muted);font-size:11px;font-weight:800}
+    .v7-key.fcs{background:var(--easybg);border-color:var(--easy);border-radius:7px}.v7-key.fca{background:var(--paper);border-color:var(--ink)}.v7-key.fcd{background:var(--medbg);border-color:var(--med);transform:rotate(45deg) scale(.8)}.v7-key.fcl{background:var(--accentbg);border-color:var(--accent);transform:rotate(45deg) scale(.8)}
+    .dg-done{fill:var(--bg);stroke:var(--muted);stroke-dasharray:3 2}
     .dg-pointer{fill:var(--accent);font-size:11px;font-weight:800}
     .v7-steps{margin:6px 0 22px;padding:0;list-style:none;counter-reset:v7}
     .v7-steps li{counter-increment:v7;position:relative;padding:9px 12px 9px 46px;margin:0 0 7px;border:1px solid var(--line);border-radius:9px;background:var(--paper);line-height:1.5}
