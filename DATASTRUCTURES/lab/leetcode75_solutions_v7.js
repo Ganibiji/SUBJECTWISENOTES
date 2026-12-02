@@ -3838,6 +3838,434 @@ class Solution {
     teluguComplexityWhy[number] = [info.t, info.s];
     teluguMemory[number] = info.m;
   });
+  // ---- Problem diagrams (like the figures on the real LeetCode questions) ----
+  // Each entry: list of figures. Tree values are LeetCode level-order arrays; `mark` keys are array positions.
+  const problemDiagrams = {
+    11: [{ type: "bars", values: [1,8,6,2,5,4,8,3,7], pick: [1, 8], caption: "Walls at index 1 (8) and 8 (7): width 7 × height 7 = 49 water.", te: "index 1 (8), index 8 (7) గోడలు: వెడల్పు 7 × ఎత్తు 7 = 49 నీరు." }],
+    2095: [
+      { type: "list", values: [1,3,4,7,1,2], mark: { 3: "bad" }, label: "Before", caption: "n = 6, middle index ⌊6/2⌋ = 3 (value 7) is removed.", te: "n = 6, మధ్య index 3 (విలువ 7) తొలగించబడుతుంది." },
+      { type: "list", values: [1,3,4,1,2], label: "After" }
+    ],
+    328: [
+      { type: "list", values: [1,2,3,4,5], mark: { 0: "hi", 2: "hi", 4: "hi", 1: "good", 3: "good" }, label: "Before", caption: "Blue = odd positions, green = even positions.", te: "నీలం = బేసి స్థానాలు, ఆకుపచ్చ = సరి స్థానాలు." },
+      { type: "list", values: [1,3,5,2,4], mark: { 0: "hi", 1: "hi", 2: "hi", 3: "good", 4: "good" }, label: "After" }
+    ],
+    206: [
+      { type: "list", values: [1,2,3,4,5], label: "Before" },
+      { type: "list", values: [5,4,3,2,1], label: "After", caption: "Every next pointer now points backwards.", te: "ప్రతి next pointer ఇప్పుడు వెనక్కి చూపుతుంది." }
+    ],
+    2130: [{ type: "list", values: [1,2,3,4], twins: true, caption: "Twins: (1, 4) → 5 and (2, 3) → 5. Maximum twin sum = 5.", te: "Twins: (1, 4) → 5, (2, 3) → 5. గరిష్ఠ twin sum = 5." }],
+    104: [{ type: "tree", values: [3,9,20,null,null,15,7], mark: { 0: "hi", 2: "hi", 5: "hi" }, caption: "Longest root-to-leaf path 3 → 20 → 15 has 3 nodes.", te: "అతి పొడవైన మార్గం 3 → 20 → 15 లో 3 nodes." }],
+    872: [
+      { type: "tree", values: [3,5,1,6,2,9,8,null,null,7,4], leaves: true, label: "root1" },
+      { type: "tree", values: [3,5,1,6,7,4,2,null,null,null,null,null,null,9,8], leaves: true, label: "root2", caption: "Green leaves, left to right, are [6,7,4,9,8] in both trees → true.", te: "ఆకుపచ్చ leaves ఎడమ నుంచి కుడికి రెండింటిలోనూ [6,7,4,9,8] → true." }
+    ],
+    1448: [{ type: "tree", values: [3,1,4], mark: { 0: "good", 2: "good", 1: "bad" }, caption: "Green = good node (no bigger value above it). 1 is not good because 3 > 1.", te: "ఆకుపచ్చ = good node. 3 > 1 కాబట్టి 1 good కాదు." }],
+    437: [{ type: "tree", values: [10,5,-3,3,2,null,11,3,-2,null,1], mark: { 1: "hi", 3: "hi", 4: "good", 10: "good", 2: "med", 6: "med" }, caption: "Three paths sum to 8: 5 → 3, 5 → 2 → 1, -3 → 11.", te: "8 వచ్చే మూడు మార్గాలు: 5 → 3, 5 → 2 → 1, -3 → 11." }],
+    1372: [{ type: "tree", values: [1,2,null,null,3], mark: { 0: "hi", 1: "hi", 4: "hi" }, caption: "1 → left 2 → right 3: zigzag length 2 edges.", te: "1 → ఎడమ 2 → కుడి 3: zigzag పొడవు 2." }],
+    236: [{ type: "tree", values: [3,5,1,6,2,0,8,null,null,7,4], mark: { 0: "good", 1: "hi", 2: "hi" }, caption: "p = 5, q = 1 (blue). Their lowest common ancestor is 3 (green).", te: "p = 5, q = 1 (నీలం). వాటి LCA = 3 (ఆకుపచ్చ)." }],
+    199: [{ type: "tree", values: [1,2,3,null,5,null,4], mark: { 0: "hi", 2: "hi", 6: "hi" }, rightEye: true, caption: "Seen from the right side: 1, 3, 4.", te: "కుడివైపు నుంచి కనిపించేవి: 1, 3, 4." }],
+    1161: [{ type: "tree", values: [1,7,0,7,-8], levelSums: true, mark: { 1: "hi", 2: "hi" }, caption: "Level sums: 1, 7, -1. Level 2 has the maximum.", te: "Level sums: 1, 7, -1. గరిష్ఠం level 2." }],
+    700: [{ type: "tree", values: [4,2,7,1,3], mark: { 1: "hi", 3: "hi", 4: "hi" }, caption: "Search 2: 4 → go left → found. Return the subtree rooted at 2.", te: "2 వెతకడం: 4 → ఎడమ → దొరికింది. 2 subtree ఇవ్వాలి." }],
+    450: [
+      { type: "tree", values: [5,3,6,2,4,null,7], mark: { 1: "bad", 4: "hi" }, label: "Before (key = 3)", caption: "3 has two children → replace it with its successor 4.", te: "3 కు రెండు children → successor 4 తో మార్చాలి." },
+      { type: "tree", values: [5,4,6,2,null,null,7], mark: { 1: "hi" }, label: "After" }
+    ],
+    841: [{ type: "graph", nodes: [[0,0,"0"],[1,0,"1"],[2,0,"2"],[3,0,"3"]], edges: [[0,1],[1,2],[2,3]], directed: true, caption: "Room 0 has key 1, room 1 has key 2, room 2 has key 3 → all rooms visited.", te: "Room 0 → key 1, room 1 → key 2, room 2 → key 3 → అన్ని rooms." }],
+    547: [
+      { type: "grid", values: [[1,1,0],[1,1,0],[0,0,1]], rowLabels: true, label: "isConnected" },
+      { type: "graph", nodes: [[0,0,"0"],[1,0,"1"],[2.3,0,"2"]], edges: [[0,1]], mark: { 0: "hi", 1: "hi", 2: "good" }, caption: "Two groups: {0, 1} and {2} → 2 provinces.", te: "రెండు గుంపులు: {0, 1}, {2} → 2 provinces." }
+    ],
+    1466: [{ type: "graph", nodes: [[1,0,"0"],[2,0,"1"],[3,0,"3"],[3,1,"2"],[0,0,"4"],[0,1,"5"]], edges: [[0,1,"bad"],[1,2,"bad"],[3,2],[4,0],[4,5,"bad"]], directed: true, caption: "Red roads point away from city 0 → reverse 3 roads.", te: "ఎరుపు రోడ్లు 0 నుంచి దూరంగా ఉన్నాయి → 3 రోడ్లు తిప్పాలి." }],
+    399: [{ type: "graph", nodes: [[0,0,"a"],[1.4,0,"b"],[2.8,0,"c"]], edges: [[0,1,null,"×2"],[1,2,null,"×3"]], directed: true, caption: "a / c = (a / b) × (b / c) = 2 × 3 = 6.", te: "a / c = 2 × 3 = 6." }],
+    1926: [{ type: "grid", values: [["+","+",".","+"],[".",".",".","+"],["+","+","+","."]], maze: true, mark: { "1,2": "hi", "0,2": "good" }, caption: "Blue = entrance [1,2], green = nearest exit [0,2]: 1 step.", te: "నీలం = entrance, ఆకుపచ్చ = దగ్గరి exit: 1 అడుగు." }],
+    994: [0, 1, 2, 3, 4].map(minute => ({
+      type: "grid",
+      values: [
+        [[2,1,1],[1,1,0],[0,1,1]], [[2,2,1],[2,1,0],[0,1,1]], [[2,2,2],[2,2,0],[0,1,1]],
+        [[2,2,2],[2,2,0],[0,2,1]], [[2,2,2],[2,2,0],[0,2,2]]
+      ][minute],
+      oranges: true,
+      label: `Minute ${minute}`,
+      ...(minute === 4 ? { caption: "Rotten oranges spread one step per minute → 4 minutes.", te: "ప్రతి నిమిషం ఒక అడుగు వ్యాపిస్తుంది → 4 నిమిషాలు." } : {})
+    })),
+    2352: [{ type: "grid", values: [[3,2,1],[1,7,6],[2,7,7]], rowLabels: true, mark: { "2,0": "hi", "2,1": "hi", "2,2": "hi", "0,1": "good", "1,1": "good" }, caption: "Row 2 [2,7,7] equals column 1 [2,7,7] → 1 pair.", te: "Row 2 [2,7,7] = column 1 [2,7,7] → 1 జత." }],
+    62: [{ type: "grid", values: [[1,1,1,1,1,1,1],[1,2,3,4,5,6,7],[1,3,6,10,15,21,28]], mark: { "0,0": "hi", "2,6": "good" }, caption: "Each cell = cell above + cell to the left. Bottom-right = 28 paths.", te: "ప్రతి cell = పైది + ఎడమది. చివరి cell = 28 మార్గాలు." }],
+    1143: [{ type: "dp", a: "abcde", b: "ace", kind: "lcs", caption: "LCS table: match → diagonal + 1, otherwise max(up, left). Answer 3 ('ace').", te: "LCS పట్టిక: match → diagonal + 1, లేకపోతే max(పైది, ఎడమది). సమాధానం 3." }],
+    72: [{ type: "dp", a: "horse", b: "ros", kind: "edit", caption: "Edit-distance table: same letter → diagonal, otherwise 1 + min(diagonal, up, left). Answer 3.", te: "Edit distance పట్టిక: సమానం → diagonal, లేకపోతే 1 + min(...). సమాధానం 3." }],
+    790: [{ type: "tiles", boards: [[[0,1,2],[0,1,2]],[[0,1,1],[0,2,2]],[[0,0,2],[1,1,2]],[[0,0,1],[0,1,1]],[[0,1,1],[0,0,1]]], caption: "The 5 ways to tile a 2 × 3 board with dominoes and trominoes.", te: "2 × 3 board ను నింపే 5 విధానాలు." }],
+    1137: [{ type: "list", values: ["T0=0","T1=1","T2=1","T3=2","T4=4"], plain: true, mark: { 4: "good" }, caption: "Each value = sum of the previous three.", te: "ప్రతి విలువ = ముందరి మూడింటి మొత్తం." }],
+    1004: [{ type: "array", values: [1,1,0,0,1,1,1,0], window: [0, 6], mark: { 2: "med", 3: "med" }, caption: "Window 0..6 flips the two zeros (orange) → 7 ones.", te: "Window 0..6 లో రెండు 0 లు (నారింజ) flip → 7." }],
+    643: [{ type: "array", values: [1,12,-5,-6,50,3], window: [1, 4], caption: "Best window [12,-5,-6,50]: sum 51 / 4 = 12.75.", te: "ఉత్తమ window: sum 51 / 4 = 12.75." }],
+    724: [{ type: "array", values: [1,7,3,6,5,6], mark: { 3: "good" }, caption: "Left of index 3: 1+7+3 = 11. Right: 5+6 = 11 → pivot 3.", te: "ఎడమ 11 = కుడి 11 → pivot index 3." }],
+    238: [{ type: "array", values: [1,2,3,4], label: "nums" }, { type: "array", values: [24,12,8,6], label: "answer", mark: { 0: "good", 1: "good", 2: "good", 3: "good" }, caption: "answer[i] = product of everything except nums[i].", te: "answer[i] = nums[i] తప్ప మిగతా అన్నింటి గుణితం." }],
+    283: [{ type: "array", values: [0,1,0,3,12], label: "Before", mark: { 0: "med", 2: "med" } }, { type: "array", values: [1,3,12,0,0], label: "After", mark: { 3: "med", 4: "med" }, caption: "Non-zeros keep their order; zeros move to the end.", te: "0 కానివి క్రమం మార్చవు; 0 లు చివరకు." }],
+    739: [{ type: "bars", values: [73,74,75,71,69,72,76,73], base: 65, spans: [1,1,4,2,1,1,0,0], spanLabel: "wait", caption: "Wait = days until a warmer temperature (0 = never): [1,1,4,2,1,1,0,0].", te: "Wait = వెచ్చని రోజు కోసం ఆగాల్సిన రోజులు (0 = రాదు): [1,1,4,2,1,1,0,0]." }],
+    901: [{ type: "bars", values: [100,80,60,70,60,75,85], base: 40, spans: [1,1,1,2,1,4,6], caption: "Span = consecutive days back (including today) with price ≤ today.", te: "Span = వెనక్కి, ఈరోజు ధర కంటే తక్కువ/సమానమైన వరుస రోజులు." }],
+    435: [{ type: "intervals", values: [[1,2],[2,3],[3,4],[1,3]], mark: { 3: "bad" }, caption: "Remove [1,3] (red) and the rest don't overlap → 1.", te: "[1,3] (ఎరుపు) తొలగిస్తే overlap లేదు → 1." }],
+    452: [{ type: "intervals", values: [[10,16],[2,8],[1,6],[7,12]], shots: [6, 12], caption: "Arrows at x = 6 and x = 12 burst all balloons → 2.", te: "x = 6, x = 12 వద్ద బాణాలు → 2." }]
+  };
+
+  Object.assign(problemDiagrams, {
+    1768: [
+      { type: "array", values: ["a","b","c"], label: "word1", mark: { 0: "hi", 1: "hi", 2: "hi" } },
+      { type: "array", values: ["p","q","r"], label: "word2", mark: { 0: "good", 1: "good", 2: "good" } },
+      { type: "array", values: ["a","p","b","q","c","r"], label: "result", mark: { 0: "hi", 1: "good", 2: "hi", 3: "good", 4: "hi", 5: "good" }, caption: "Take one letter from word1 (blue), then one from word2 (green), and repeat.", te: "word1 (నీలం) నుంచి ఒకటి, word2 (ఆకుపచ్చ) నుంచి ఒకటి — మళ్లీ మళ్లీ." }
+    ],
+    1071: [
+      { type: "array", values: ["A","B","C","A","B","C"], label: "str1", mark: { 0: "hi", 1: "hi", 2: "hi", 3: "good", 4: "good", 5: "good" } },
+      { type: "array", values: ["A","B","C"], label: "str2", mark: { 0: "hi", 1: "hi", 2: "hi" }, caption: "str1 = 'ABC' × 2 and str2 = 'ABC' × 1, so 'ABC' divides both.", te: "str1 = 'ABC' × 2, str2 = 'ABC' × 1 → 'ABC' రెండింటినీ భాగిస్తుంది." }
+    ],
+    1431: [
+      { type: "array", values: [2,3,5,1,3], label: "candies (max = 5)", mark: { 2: "hi" } },
+      { type: "array", values: [5,6,8,4,6], label: "candies + 3", mark: { 0: "good", 1: "good", 2: "good", 3: "bad", 4: "good" }, caption: "Green reach the max 5 → true; red (4) does not → false.", te: "ఆకుపచ్చ max 5 చేరాయి → true; ఎరుపు (4) చేరలేదు → false." }
+    ],
+    605: [
+      { type: "array", values: [1,0,0,0,1], label: "Before", mark: { 0: "med", 4: "med" } },
+      { type: "array", values: [1,0,1,0,1], label: "After planting", mark: { 0: "med", 2: "good", 4: "med" }, caption: "Index 2 is empty with empty neighbours, so one flower fits → true.", te: "Index 2 మరియు దాని పొరుగులు ఖాళీ → ఒక పువ్వు పెట్టవచ్చు → true." }
+    ],
+    345: [
+      { type: "array", values: ["h","e","l","l","o"], label: "Before", mark: { 1: "med", 4: "med" } },
+      { type: "array", values: ["h","o","l","l","e"], label: "After", mark: { 1: "med", 4: "med" }, caption: "Only the vowels (orange) swap places; the other letters stay put.", te: "అచ్చులు (నారింజ) మాత్రమే స్థానాలు మార్చుకుంటాయి." }
+    ],
+    151: [
+      { type: "array", values: ["the","sky","is","blue"], label: "words" },
+      { type: "array", values: ["blue","is","sky","the"], label: "reversed", mark: { 0: "good", 1: "good", 2: "good", 3: "good" }, caption: "Split into words, reverse their order, join with single spaces.", te: "పదాలుగా విడగొట్టి, క్రమం తిప్పి, ఒక్క space తో కలపండి." }
+    ],
+    334: [{ type: "array", values: [2,1,5,0,4,6], mark: { 3: "good", 4: "good", 5: "good" }, caption: "0 < 4 < 6 at indices 3 < 4 < 5 → an increasing triplet exists.", te: "0 < 4 < 6 (indices 3, 4, 5) → true." }],
+    443: [
+      { type: "array", values: ["a","a","b","b","c","c","c"], label: "Before", mark: { 0: "hi", 1: "hi", 2: "good", 3: "good", 4: "med", 5: "med", 6: "med" } },
+      { type: "array", values: ["a","2","b","2","c","3"], label: "After (length 6)", mark: { 0: "hi", 1: "hi", 2: "good", 3: "good", 4: "med", 5: "med" }, caption: "Each group becomes letter + count: aa → a2, bb → b2, ccc → c3.", te: "ప్రతి గుంపు అక్షరం + count: aa → a2, bb → b2, ccc → c3." }
+    ],
+    392: [
+      { type: "array", values: ["a","b","c"], label: "s", mark: { 0: "good", 1: "good", 2: "good" } },
+      { type: "array", values: ["a","h","b","g","d","c"], label: "t", mark: { 0: "good", 2: "good", 5: "good" }, caption: "a, b, c appear in t in the same order (green) → true.", te: "a, b, c అదే క్రమంలో t లో ఉన్నాయి → true." }
+    ],
+    1679: [{ type: "array", values: [1,2,3,4], mark: { 0: "hi", 3: "hi", 1: "good", 2: "good" }, caption: "Pairs (1, 4) and (2, 3) both sum to k = 5 → 2 operations.", te: "(1, 4), (2, 3) రెండూ 5 → 2 operations." }],
+    1456: [{ type: "array", values: ["a","b","c","i","i","i","d","e","f"], window: [3, 5], mark: { 0: "med", 3: "med", 4: "med", 5: "med", 7: "med" }, caption: "Window 'iii' (k = 3) holds 3 vowels — the maximum.", te: "'iii' window లో 3 అచ్చులు — గరిష్ఠం." }],
+    1493: [{ type: "array", values: [1,1,0,1], window: [0, 3], mark: { 2: "bad" }, caption: "Delete the 0 (red) → [1,1,1] → length 3.", te: "0 (ఎరుపు) తొలగిస్తే [1,1,1] → 3." }],
+    1732: [
+      { type: "array", values: [-5,1,5,0,-7], label: "gain" },
+      { type: "array", values: [0,-5,-4,1,1,-6], label: "altitude", mark: { 3: "good", 4: "good" }, caption: "Start at 0 and keep adding gains. Highest altitude = 1.", te: "0 నుంచి gains కలుపుతూ వెళ్తే అత్యధిక ఎత్తు 1." }
+    ],
+    2215: [
+      { type: "array", values: [1,2,3], label: "nums1", mark: { 0: "hi", 2: "hi" } },
+      { type: "array", values: [2,4,6], label: "nums2", mark: { 1: "good", 2: "good" }, caption: "2 is in both. Only-in-nums1: [1,3]; only-in-nums2: [4,6].", te: "2 రెండింటిలో ఉంది. nums1 మాత్రమే: [1,3]; nums2 మాత్రమే: [4,6]." }
+    ],
+    1207: [
+      { type: "array", values: [1,2,2,1,1,3], label: "arr", mark: { 0: "hi", 3: "hi", 4: "hi", 1: "good", 2: "good", 5: "med" } },
+      { type: "array", values: ["1→3","2→2","3→1"], label: "counts", mark: { 0: "hi", 1: "good", 2: "med" }, caption: "Counts 3, 2, 1 are all different → true.", te: "Counts 3, 2, 1 అన్నీ వేర్వేరు → true." }
+    ],
+    1657: [
+      { type: "array", values: ["a","b","c"], label: "word1" },
+      { type: "array", values: ["b","c","a"], label: "word2", caption: "Same letters {a,b,c}, same counts {1,1,1} → swaps are enough → true.", te: "ఒకే అక్షరాలు, ఒకే counts → true." }
+    ],
+    2390: [
+      { type: "array", values: ["l","e","e","t","*","*","c","o","d","*","e"], mark: { 2: "bad", 3: "bad", 4: "med", 5: "med", 8: "bad", 9: "med" }, label: "s" },
+      { type: "array", values: ["l","e","c","o","e"], label: "result", mark: { 0: "good", 1: "good", 2: "good", 3: "good", 4: "good" }, caption: "Each * (orange) removes the closest letter on its left (red).", te: "ప్రతి * (నారింజ) దాని ఎడమ దగ్గరి అక్షరాన్ని (ఎరుపు) తొలగిస్తుంది." }
+    ],
+    735: [
+      { type: "array", values: ["5 →","10 →","← 5"], label: "asteroids", mark: { 2: "bad" } },
+      { type: "array", values: ["5 →","10 →"], label: "after", caption: "10 meets -5; 10 is bigger, so -5 explodes → [5,10].", te: "10, -5 ఢీ; 10 పెద్దది కాబట్టి -5 పేలుతుంది → [5,10]." }
+    ],
+    394: [
+      { type: "array", values: ["3","[","a","2","[","c","]","]"], label: "s", mark: { 0: "hi", 3: "good", 1: "hi", 7: "hi", 4: "good", 6: "good" } },
+      { type: "array", values: ["acc","acc","acc"], label: "decoded", caption: "Inner 2[c] → 'cc', so a2[c] → 'acc'; outer 3[...] → 'accaccacc'.", te: "లోపలి 2[c] → 'cc', a2[c] → 'acc', 3[...] → 'accaccacc'." }
+    ],
+    933: [{ type: "array", values: [1,100,3001,3002], window: [1, 3], mark: { 0: "bad" }, caption: "At ping(3002) the window is [2, 3002]; 1 is too old (red) → 3 calls.", te: "ping(3002) వద్ద పరిధి [2, 3002]; 1 పాతది → 3." }],
+    649: [{ type: "array", values: ["R","D","D"], mark: { 0: "hi", 1: "bad", 2: "good" }, caption: "R bans the first D; the second D then bans R → 'Dire' wins.", te: "R మొదటి D ని ban; రెండో D, R ని ban → 'Dire'." }],
+    215: [{ type: "array", values: [1,2,3,4,5,6], label: "sorted", mark: { 4: "good" }, caption: "k = 2 → index n − k = 4 in sorted order → 5.", te: "k = 2 → sort అయిన array లో index 4 → 5." }],
+    2336: [{ type: "list", values: [1,2,3,4,5,"…"], plain: true, mark: { 0: "bad", 1: "bad" }, caption: "addBack(2) does nothing (2 is still there). Pops return 1, then 2.", te: "addBack(2) ఏమీ చేయదు. pop → 1, తర్వాత 2." }],
+    2542: [
+      { type: "array", values: [1,3,3,2], label: "nums1", mark: { 0: "good", 2: "good", 3: "good" } },
+      { type: "array", values: [2,1,3,4], label: "nums2", mark: { 0: "good", 2: "good", 3: "good" }, caption: "Pick indices 0, 2, 3: (1 + 3 + 2) × min(2, 3, 4) = 6 × 2 = 12.", te: "Indices 0, 2, 3: (1 + 3 + 2) × 2 = 12." }
+    ],
+    2462: [{ type: "array", values: [17,12,10,2,7,2,11,20,8], mark: { 0: "hi", 1: "hi", 2: "hi", 3: "good", 4: "good", 5: "good", 6: "hi", 7: "hi", 8: "hi" }, caption: "Blue = candidate groups at both ends. Hired (green): 2 + 2 + 7 = 11.", te: "నీలం = రెండు చివరల candidates. Hire (ఆకుపచ్చ): 2 + 2 + 7 = 11." }],
+    374: [{ type: "array", values: [1,2,3,4,5,6,7,8,9,10], mark: { 4: "med", 7: "med", 5: "good" }, caption: "Guess 5 (too low) → guess 8 (too high) → guess 6 ✓.", te: "5 (తక్కువ) → 8 (ఎక్కువ) → 6 ✓." }],
+    2300: [{ type: "array", values: [1,2,3,4,5], label: "potions (spell = 5)", mark: { 0: "bad", 1: "good", 2: "good", 3: "good", 4: "good" }, caption: "5 × potion ≥ 7 from potion 2 onward → 4 successful pairs.", te: "potion 2 నుంచి 5 × potion ≥ 7 → 4 జతలు." }],
+    162: [{ type: "bars", values: [1,2,3,1], base: 0, pick: [2, 2], caption: "3 at index 2 is bigger than both neighbours → peak index 2.", te: "Index 2 లోని 3 రెండు పొరుగుల కంటే పెద్దది → peak 2." }],
+    875: [
+      { type: "array", values: [3,6,7,11], label: "piles" },
+      { type: "array", values: [1,2,2,3], label: "hours at k = 4", mark: { 0: "good", 1: "good", 2: "good", 3: "good" }, caption: "At speed 4: 1 + 2 + 2 + 3 = 8 hours ≤ h = 8. Speed 3 needs 10 → answer 4.", te: "వేగం 4: 8 గంటలు ≤ 8. వేగం 3 కి 10 → సమాధానం 4." }
+    ],
+    17: [
+      { type: "grid", values: [["1","2 abc","3 def"],["4 ghi","5 jkl","6 mno"],["7 pqrs","8 tuv","9 wxyz"],["*","0","#"]], cell: 42, cellW: 72, mark: { "0,1": "hi", "0,2": "hi" }, label: "Phone keypad" },
+      { type: "array", values: ["ad","ae","af","bd","be","bf","cd","ce","cf"], label: "result", caption: "'2' → a/b/c and '3' → d/e/f give 3 × 3 = 9 combinations.", te: "'2' → a/b/c, '3' → d/e/f → 3 × 3 = 9 combinations." }
+    ],
+    216: [{ type: "array", values: [1,2,3,4,5,6,7,8,9], mark: { 0: "good", 1: "good", 3: "good" }, caption: "Pick k = 3 different digits that sum to 7: 1 + 2 + 4.", te: "3 వేర్వేరు అంకెలు, మొత్తం 7: 1 + 2 + 4." }],
+    746: [{ type: "array", values: [10,15,20,"top"], mark: { 1: "good", 3: "hi" }, caption: "Start at index 1, pay 15, jump two steps to the top → 15.", te: "Index 1 నుంచి 15 చెల్లించి రెండు మెట్లు దూకితే top → 15." }],
+    198: [{ type: "array", values: [1,2,3,1], label: "houses", mark: { 0: "good", 2: "good" }, caption: "Rob houses 0 and 2 (not adjacent): 1 + 3 = 4.", te: "ఇళ్లు 0, 2 (పక్కపక్క కాదు): 1 + 3 = 4." }],
+    714: [{ type: "array", values: [1,3,2,8,4,9], label: "prices", mark: { 0: "hi", 3: "good", 4: "hi", 5: "good" }, caption: "Buy 1 → sell 8 (5 after fee), buy 4 → sell 9 (3 after fee) = 8.", te: "1 కొని 8 అమ్ము (fee తర్వాత 5), 4 కొని 9 అమ్ము (3) = 8." }],
+    338: [
+      { type: "array", values: ["0","1","10","11","100","101"], label: "binary of 0..5" },
+      { type: "array", values: [0,1,1,2,1,2], label: "count of 1s", mark: { 3: "good", 5: "good" }, caption: "Count the 1-bits of every number from 0 to 5.", te: "0 నుంచి 5 వరకు ప్రతి సంఖ్యలోని 1-bits." }
+    ],
+    136: [{ type: "array", values: [4,1,2,1,2], mark: { 0: "good", 1: "med", 3: "med", 2: "hi", 4: "hi" }, caption: "Pairs (1,1) and (2,2) cancel with XOR; 4 is left.", te: "(1,1), (2,2) XOR తో రద్దు; 4 మిగులుతుంది." }],
+    1318: [{ type: "grid", values: [[0,1,0],[1,1,0],[1,1,0],[1,0,1]], rowNames: ["a = 2","b = 6","a OR b","c = 5"], colNames: ["bit 2","bit 1","bit 0"], mark: { "0,1": "bad", "1,1": "bad", "0,2": "med", "3,0": "hi", "3,1": "hi", "3,2": "hi" }, caption: "Bit 1: c is 0 but a and b are 1 → flip both (red). Bit 0: c is 1 but both are 0 → flip one (orange). Total 3.", te: "Bit 1: రెండూ flip (ఎరుపు). Bit 0: ఒకటి flip (నారింజ). మొత్తం 3." }],
+    208: [{ type: "tree", values: ["•","a",null,"p",null,"p",null,"l",null,"e"], mark: { 5: "hi", 9: "good" }, caption: "insert('apple') makes one path a → p → p → l → e. 'e' marks a word end (green); 'app' is only a prefix (blue).", te: "'apple' ఒక మార్గం; 'e' వద్ద పదం ముగింపు (ఆకుపచ్చ); 'app' prefix మాత్రమే (నీలం)." }],
+    1268: [{ type: "list", values: ["mobile","moneypot","monitor","mouse","mousepad"], plain: true, mark: { 3: "good", 4: "good" }, label: "Sorted products", caption: "After sorting, words sharing a prefix sit together. For 'mou' the suggestions are mouse, mousepad.", te: "Sort చేస్తే ఒకే prefix పదాలు పక్కపక్కనే; 'mou' కు mouse, mousepad." }]
+  });
+
+  const svgEscape = value => String(value).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+  let dgSerial = 0;
+  const svgWrap = (width, height, body) => {
+    const id = ++dgSerial;
+    body = body.split("url(#dgArrow)").join(`url(#dgArrow${id})`).split("url(#dgArrowBad)").join(`url(#dgArrowBad${id})`);
+    return `<svg class="dg-svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" xmlns="http://www.w3.org/2000/svg"><defs><marker id="dgArrow${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-arrowhead"/></marker><marker id="dgArrowBad${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-arrowhead-bad"/></marker></defs>${body}</svg>`;
+  };
+  const dgText = (x, y, text, cls = "dg-text") => `<text x="${x}" y="${y}" class="${cls}" text-anchor="middle" dominant-baseline="central">${svgEscape(text)}</text>`;
+
+  const drawTree = fig => {
+    const nodes = [];
+    const values = fig.values;
+    if (!values.length || values[0] === null) return "";
+    const root = { value: values[0], pos: 0, depth: 0 };
+    nodes.push(root);
+    const queue = [root];
+    let i = 1;
+    while (queue.length && i < values.length) {
+      const node = queue.shift();
+      for (const side of ["left", "right"]) {
+        if (i < values.length && values[i] !== null) {
+          const child = { value: values[i], pos: i, depth: node.depth + 1 };
+          node[side] = child; nodes.push(child); queue.push(child);
+        }
+        i++;
+      }
+    }
+    let order = 0;
+    const inorder = node => { if (!node) return; inorder(node.left); node.x = order++; inorder(node.right); };
+    inorder(root);
+    const maxDepth = Math.max(...nodes.map(n => n.depth));
+    const gapX = 46, gapY = 62, pad = 28, extra = fig.levelSums ? 90 : fig.rightEye ? 50 : 0;
+    const width = Math.max(order * gapX + pad * 2 - gapX + 40, 120) + extra;
+    const height = maxDepth * gapY + pad * 2 + 4;
+    const px = n => pad + 20 + n.x * gapX, py = n => pad + n.depth * gapY;
+    let edges = "", circles = "";
+    nodes.forEach(n => {
+      ["left", "right"].forEach(side => {
+        if (n[side]) edges += `<line x1="${px(n)}" y1="${py(n)}" x2="${px(n[side])}" y2="${py(n[side])}" class="dg-edge"/>`;
+      });
+      const isLeaf = !n.left && !n.right;
+      const cls = (fig.mark && fig.mark[n.pos]) || (fig.leaves && isLeaf ? "good" : "");
+      circles += `<circle cx="${px(n)}" cy="${py(n)}" r="17" class="dg-node ${cls ? "dg-" + cls : ""}"/>` + dgText(px(n), py(n), n.value);
+    });
+    let side = "";
+    if (fig.levelSums || fig.rightEye) {
+      const sx = width - extra + 18;
+      for (let d = 0; d <= maxDepth; d++) {
+        const level = nodes.filter(n => n.depth === d);
+        const label = fig.levelSums ? `L${d + 1}: ${level.reduce((s, n) => s + n.value, 0)}` : "◀ 👁";
+        side += dgText(sx + 30, pad + d * gapY, label, "dg-text dg-small");
+      }
+    }
+    return svgWrap(width, height, edges + circles + side);
+  };
+
+  const drawList = fig => {
+    const box = fig.plain ? Math.max(64, Math.max(...fig.values.map(v => String(v).length)) * 8 + 16) : 40, gap = 34, pad = 14;
+    const n = fig.values.length;
+    const width = pad * 2 + n * box + (n - 1) * gap + (fig.plain ? 0 : 50);
+    const height = fig.twins ? 104 : 64;
+    const y = 18;
+    let body = "";
+    fig.values.forEach((value, i) => {
+      const x = pad + i * (box + gap);
+      const cls = fig.mark && fig.mark[i];
+      body += `<rect x="${x}" y="${y}" width="${box}" height="36" rx="${fig.plain ? 6 : 18}" class="dg-node ${cls ? "dg-" + cls : ""}"/>` + dgText(x + box / 2, y + 18, value);
+      if (i < n - 1) body += `<line x1="${x + box + 3}" y1="${y + 18}" x2="${x + box + gap - 3}" y2="${y + 18}" class="dg-edge" marker-end="url(#dgArrow)"/>`;
+    });
+    if (!fig.plain) {
+      const x = pad + n * (box + gap) - gap + 8;
+      body += `<line x1="${x}" y1="${y + 18}" x2="${x + 18}" y2="${y + 18}" class="dg-edge" marker-end="url(#dgArrow)"/>` + dgText(x + 34, y + 18, "null", "dg-text dg-small");
+    }
+    if (fig.twins) {
+      for (let i = 0; i < n / 2; i++) {
+        const a = pad + i * (box + gap) + box / 2, b = pad + (n - 1 - i) * (box + gap) + box / 2;
+        const depth = 22 + (n / 2 - i) * 12;
+        body += `<path d="M${a} ${y + 38} Q${(a + b) / 2} ${y + 38 + depth * 1.4} ${b} ${y + 38}" class="dg-edge dg-dashed" fill="none"/>`;
+      }
+    }
+    return svgWrap(width, height, body);
+  };
+
+  const drawArray = fig => {
+    const n = fig.values.length, pad = 14;
+    const box = Math.max(42, Math.max(...fig.values.map(v => String(v).length)) * 8 + 14);
+    const width = pad * 2 + n * box, height = 80;
+    let body = "";
+    if (fig.window) {
+      const [a, b] = fig.window;
+      body += `<rect x="${pad + a * box - 4}" y="10" width="${(b - a + 1) * box + 8}" height="50" rx="8" class="dg-window"/>`;
+    }
+    fig.values.forEach((value, i) => {
+      const x = pad + i * box, cls = fig.mark && fig.mark[i];
+      body += `<rect x="${x}" y="16" width="${box}" height="38" class="dg-node ${cls ? "dg-" + cls : ""}"/>` + dgText(x + box / 2, 35, value) + dgText(x + box / 2, 68, i, "dg-text dg-index");
+    });
+    return svgWrap(width, height, body);
+  };
+
+  const drawGrid = fig => {
+    const rows = fig.values.length, cols = fig.values[0].length;
+    const cell = fig.cell || (fig.oranges ? 34 : 40);
+    const padX = fig.rowNames ? 64 : fig.rowLabels ? 30 : 12, padY = fig.rowLabels || fig.colNames ? 30 : 12;
+    const cellW = fig.cellW || cell;
+    const width = padX + cols * cellW + 12, height = padY + rows * cell + 12;
+    let body = "";
+    if (fig.rowLabels || fig.colNames) {
+      for (let c = 0; c < cols; c++) body += dgText(padX + c * cellW + cellW / 2, padY / 2 + 2, fig.colNames ? fig.colNames[c] : c, "dg-text dg-index");
+    }
+    if (fig.rowLabels || fig.rowNames) {
+      for (let r = 0; r < rows; r++) body += dgText(padX / 2, padY + r * cell + cell / 2, fig.rowNames ? fig.rowNames[r] : r, fig.rowNames ? "dg-text dg-small" : "dg-text dg-index");
+    }
+    fig.values.forEach((row, r) => row.forEach((value, c) => {
+      const x = padX + c * cellW, y = padY + r * cell;
+      let cls = (fig.mark && fig.mark[`${r},${c}`]) || "";
+      let label = value;
+      if (fig.maze) { if (value === "+") { cls = cls || "wall"; label = ""; } else label = cls === "hi" ? "IN" : cls === "good" ? "EXIT" : ""; }
+      if (fig.oranges) { cls = value === 2 ? "rotten" : value === 1 ? "fresh" : "empty"; label = ""; }
+      body += `<rect x="${x}" y="${y}" width="${cellW}" height="${cell}" class="dg-cell ${cls ? "dg-" + cls : ""}"/>`;
+      if (fig.oranges && value) body += `<circle cx="${x + cell / 2}" cy="${y + cell / 2}" r="11" class="dg-orange-${value === 2 ? "rotten" : "fresh"}"/>`;
+      else if (label !== "") body += dgText(x + cellW / 2, y + cell / 2, label, fig.maze || fig.cellW ? "dg-text dg-small" : "dg-text");
+    }));
+    return svgWrap(width, height, body);
+  };
+
+  const drawGraph = fig => {
+    const unit = 90, pad = 30;
+    const maxX = Math.max(...fig.nodes.map(n => n[0])), maxY = Math.max(...fig.nodes.map(n => n[1]));
+    const width = pad * 2 + maxX * unit + 10, height = pad * 2 + maxY * unit;
+    const pos = fig.nodes.map(([x, y]) => [pad + 5 + x * unit, pad + y * unit]);
+    let body = "";
+    fig.edges.forEach(([a, b, cls, label]) => {
+      const [x1, y1] = pos[a], [x2, y2] = pos[b];
+      const len = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+      const marker = fig.directed ? ` marker-end="url(#${cls === "bad" ? "dgArrowBad" : "dgArrow"})"` : "";
+      body += `<line x1="${x1 + ux * 19}" y1="${y1 + uy * 19}" x2="${x2 - ux * 21}" y2="${y2 - uy * 21}" class="dg-edge ${cls ? "dg-edge-" + cls : ""}"${marker}/>`;
+      if (label) body += dgText((x1 + x2) / 2, (y1 + y2) / 2 - 11, label, "dg-text dg-small");
+    });
+    fig.nodes.forEach(([, , name], i) => {
+      const cls = fig.mark && fig.mark[i];
+      body += `<circle cx="${pos[i][0]}" cy="${pos[i][1]}" r="18" class="dg-node ${cls ? "dg-" + cls : ""}"/>` + dgText(pos[i][0], pos[i][1], name);
+    });
+    return svgWrap(width, height, body);
+  };
+
+  const drawBars = fig => {
+    const n = fig.values.length, bar = 34, pad = 16, chart = 150;
+    const base = fig.base || 0, max = Math.max(...fig.values);
+    const scale = value => ((value - base) / (max - base)) * chart;
+    const top = fig.arrows ? 46 : 14;
+    const width = pad * 2 + n * bar, height = top + chart + (fig.spans ? 50 : 30);
+    const floor = top + chart;
+    let body = "";
+    if (fig.pick) {
+      const [a, b] = fig.pick, level = Math.min(fig.values[a], fig.values[b]);
+      body += `<rect x="${pad + a * bar + bar / 2}" y="${floor - scale(level)}" width="${(b - a) * bar}" height="${scale(level)}" class="dg-water"/>`;
+    }
+    fig.values.forEach((value, i) => {
+      const x = pad + i * bar + 5, h = scale(value);
+      const cls = fig.pick && fig.pick.includes(i) ? "dg-bar-hi" : "dg-bar";
+      body += `<rect x="${x}" y="${floor - h}" width="${bar - 10}" height="${h}" class="${cls}"/>` + dgText(x + (bar - 10) / 2, floor - h - 8, value, "dg-text dg-small") + dgText(x + (bar - 10) / 2, floor + 12, i, "dg-text dg-index");
+      if (fig.spans) body += dgText(x + (bar - 10) / 2, floor + 32, `${fig.spanLabel || "span"} ${fig.spans[i]}`, "dg-text dg-small");
+    });
+    (fig.arrows || []).forEach(([a, b], k) => {
+      const x1 = pad + a * bar + bar / 2, x2 = pad + b * bar + bar / 2, y = 10 + (k % 2) * 14 + (b - a > 1 ? 0 : 14);
+      body += `<path d="M${x1} ${y + 18} Q${(x1 + x2) / 2} ${y - 4} ${x2} ${y + 18}" class="dg-edge" fill="none" marker-end="url(#dgArrow)"/>`;
+    });
+    body += `<line x1="${pad}" y1="${floor}" x2="${width - pad}" y2="${floor}" class="dg-edge"/>`;
+    return svgWrap(width, height, body);
+  };
+
+  const drawIntervals = fig => {
+    const all = fig.values.flat(), lo = Math.min(...all), hi = Math.max(...all);
+    const unit = Math.min(60, 480 / (hi - lo)), pad = 24, rowH = 26;
+    const width = pad * 2 + (hi - lo) * unit, height = 20 + fig.values.length * rowH + 30;
+    const X = v => pad + (v - lo) * unit;
+    let body = "";
+    (fig.shots || []).forEach(s => {
+      body += `<line x1="${X(s)}" y1="6" x2="${X(s)}" y2="${height - 24}" class="dg-shot"/>` + dgText(X(s), height - 14, `↑ x=${s}`, "dg-text dg-small");
+    });
+    fig.values.forEach(([a, b], i) => {
+      const cls = fig.mark && fig.mark[i];
+      const y = 16 + i * rowH;
+      body += `<rect x="${X(a)}" y="${y}" width="${(b - a) * unit}" height="16" rx="8" class="dg-node ${cls ? "dg-" + cls : "dg-hi"}"/>` + dgText((X(a) + X(b)) / 2, y + 8, `[${a},${b}]`, "dg-text dg-small");
+    });
+    if (!fig.shots) for (let v = lo; v <= hi; v++) body += dgText(X(v), height - 14, v, "dg-text dg-index");
+    return svgWrap(width, height, body);
+  };
+
+  const drawDp = fig => {
+    const a = fig.a, b = fig.b, rows = a.length + 1, cols = b.length + 1;
+    const table = Array.from({ length: rows }, (_, i) => Array.from({ length: cols }, (_, j) => fig.kind === "edit" ? (i === 0 ? j : j === 0 ? i : 0) : 0));
+    for (let i = 1; i < rows; i++) for (let j = 1; j < cols; j++) {
+      table[i][j] = fig.kind === "lcs"
+        ? (a[i - 1] === b[j - 1] ? table[i - 1][j - 1] + 1 : Math.max(table[i - 1][j], table[i][j - 1]))
+        : (a[i - 1] === b[j - 1] ? table[i - 1][j - 1] : 1 + Math.min(table[i - 1][j - 1], table[i - 1][j], table[i][j - 1]));
+    }
+    const cell = 34, pad = 40;
+    const width = pad + cols * cell + 10, height = pad + rows * cell + 10;
+    let body = "";
+    [" ", ...b].forEach((ch, j) => body += dgText(pad + j * cell + cell / 2, pad / 2 + 4, j === 0 ? "∅" : ch, "dg-text dg-head"));
+    [" ", ...a].forEach((ch, i) => body += dgText(pad / 2, pad + i * cell + cell / 2, i === 0 ? "∅" : ch, "dg-text dg-head"));
+    table.forEach((row, i) => row.forEach((value, j) => {
+      const match = i > 0 && j > 0 && a[i - 1] === b[j - 1];
+      const answer = i === rows - 1 && j === cols - 1;
+      body += `<rect x="${pad + j * cell}" y="${pad + i * cell}" width="${cell}" height="${cell}" class="dg-cell ${answer ? "dg-good" : match ? "dg-hi" : ""}"/>` + dgText(pad + j * cell + cell / 2, pad + i * cell + cell / 2, value);
+    }));
+    return svgWrap(width, height, body);
+  };
+
+  const drawTiles = fig => {
+    const cell = 26, gap = 22, pad = 10, colors = ["dg-tile0", "dg-tile1", "dg-tile2"];
+    const boardW = 3 * cell;
+    const width = pad * 2 + fig.boards.length * boardW + (fig.boards.length - 1) * gap, height = pad * 2 + 2 * cell;
+    let body = "";
+    fig.boards.forEach((board, k) => {
+      const ox = pad + k * (boardW + gap);
+      board.forEach((row, r) => row.forEach((piece, c) => {
+        body += `<rect x="${ox + c * cell}" y="${pad + r * cell}" width="${cell}" height="${cell}" class="${colors[piece]}"/>`;
+        if (c < 2 && board[r][c + 1] !== piece) body += `<line x1="${ox + (c + 1) * cell}" y1="${pad + r * cell}" x2="${ox + (c + 1) * cell}" y2="${pad + (r + 1) * cell}" class="dg-tile-border"/>`;
+        if (r === 0 && board[1][c] !== piece) body += `<line x1="${ox + c * cell}" y1="${pad + cell}" x2="${ox + (c + 1) * cell}" y2="${pad + cell}" class="dg-tile-border"/>`;
+      }));
+      body += `<rect x="${ox}" y="${pad}" width="${boardW}" height="${2 * cell}" class="dg-tile-frame"/>`;
+    });
+    return svgWrap(width, height, body);
+  };
+
+  const diagramDrawers = { tree: drawTree, list: drawList, array: drawArray, grid: drawGrid, graph: drawGraph, bars: drawBars, intervals: drawIntervals, dp: drawDp, tiles: drawTiles };
+
+  const renderProblemDiagrams = (slot, number, language) => {
+    const figures = problemDiagrams[number];
+    slot.replaceChildren();
+    slot.hidden = !figures;
+    if (!figures) return;
+    const heading = document.createElement("h3");
+    heading.textContent = language === "te" ? "చిత్రం (Diagram)" : "Diagram";
+    const row = document.createElement("div");
+    row.className = "dg-row";
+    const captions = [];
+    figures.forEach(fig => {
+      const figure = document.createElement("figure");
+      figure.className = "dg-figure";
+      figure.innerHTML = diagramDrawers[fig.type](fig);
+      if (fig.label) {
+        const label = document.createElement("figcaption");
+        label.textContent = fig.label;
+        figure.prepend(label);
+      }
+      row.appendChild(figure);
+      const text = language === "te" ? fig.te || fig.caption : fig.caption;
+      if (text) captions.push(text);
+    });
+    slot.append(heading, row);
+    captions.forEach(text => {
+      const p = document.createElement("p");
+      p.className = "dg-caption";
+      p.textContent = text;
+      slot.appendChild(p);
+    });
+  };
   const specificAlgorithms = {
     1768: {
       start: "Start with word1 and word2.",
@@ -4559,6 +4987,7 @@ class Solution {
       <button type="button" class="v4-tab" role="tab" aria-selected="false" data-view="algorithm">Algorithm</button>
     </div>
     <section class="v4-panel" data-view-panel="explanation">
+    <div class="dg-slot" id="dgExplanation" hidden></div>
     <div class="v2-memory"><strong>How to remember</strong><p id="v2Remember"></p><p id="v2Idea"></p></div>
     <article class="v5-concepts">
       <h3>Concepts &amp; data structures</h3>
@@ -4609,6 +5038,7 @@ class Solution {
         <h3>ఉదాహరణ + దశలవారీ వివరణ</h3>
         <p><strong>ఇన్‌పుట్:</strong> <code id="v4TeluguInput"></code></p>
         <p><strong>ఫలితం:</strong> <code id="v4TeluguOutput"></code></p>
+        <div class="dg-slot" id="dgTelugu" hidden></div>
         <p id="v4TeluguDryRun"></p>
         <div id="v4TeluguExtra"></div>
         <h3>Logic ఎలా ఆలోచించాలి?</h3>
@@ -4689,6 +5119,41 @@ class Solution {
     .v4-telugu h4{margin:14px 0 5px}
     .v4-telugu code{display:inline-block;background:var(--bg);color:var(--ink);padding:3px 6px;border-radius:5px;overflow-wrap:anywhere}
     #v4TeluguDryRun,#v4TeluguLogic{white-space:pre-line}
+    .dg-slot{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:var(--paper)}
+    .dg-slot h3{margin:0 0 8px;font-size:15px;color:var(--accent)}
+    .dg-row{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start;overflow-x:auto}
+    .dg-figure{margin:0;display:flex;flex-direction:column;gap:4px}
+    .dg-figure figcaption{font-size:12px;font-weight:700;color:var(--muted)}
+    .dg-svg{max-width:100%;height:auto;overflow:visible}
+    .dg-caption{margin:8px 0 0;font-size:13px;color:var(--ink)}
+    .dg-text{fill:var(--ink);font:600 13px system-ui,Segoe UI,Arial,sans-serif}
+    .dg-small{font-size:11px;font-weight:600}
+    .dg-index{fill:var(--muted);font-size:10px;font-weight:500}
+    .dg-head{fill:var(--accent);font-weight:700}
+    .dg-node{fill:var(--paper);stroke:var(--ink);stroke-width:1.5}
+    .dg-cell{fill:var(--paper);stroke:var(--line);stroke-width:1.5}
+    .dg-hi{fill:var(--accentbg);stroke:var(--accent)}
+    .dg-good{fill:var(--easybg);stroke:var(--easy)}
+    .dg-med{fill:var(--medbg);stroke:var(--med)}
+    .dg-bad{fill:#fde2e2;stroke:#c0392b}
+    .dg-wall{fill:var(--muted);stroke:var(--line)}
+    .dg-edge{stroke:var(--muted);stroke-width:1.6}
+    .dg-edge-bad{stroke:#d64541;stroke-width:2.2}
+    .dg-dashed{stroke-dasharray:4 3}
+    .dg-arrowhead{fill:var(--muted)}
+    .dg-arrowhead-bad{fill:#d64541}
+    .dg-window{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:6 4}
+    .dg-water{fill:#6fb3ff;opacity:.35}
+    .dg-bar{fill:var(--muted);opacity:.55}
+    .dg-bar-hi{fill:var(--accent)}
+    .dg-shot{stroke:#d64541;stroke-width:2;stroke-dasharray:5 3}
+    .dg-rotten,.dg-fresh,.dg-empty{fill:var(--paper);stroke:var(--line)}
+    .dg-orange-fresh{fill:#f39c12}
+    .dg-orange-rotten{fill:#7a5c2e}
+    .dg-tile0{fill:#8fb8f0}.dg-tile1{fill:#9be0b8}.dg-tile2{fill:#ffd08a}
+    .dg-tile-border{stroke:var(--ink);stroke-width:2}
+    .dg-tile-frame{fill:none;stroke:var(--ink);stroke-width:2}
+    .v4-telugu .dg-slot h3{margin-top:0}
     .v4-telugu-extra{padding-top:10px;border-top:1px solid var(--line);margin-top:12px}
     .v5-algorithm-title{margin:8px 0;font-size:18px}
     .v5-algorithm-note{color:var(--muted);line-height:1.55}
@@ -7359,6 +7824,8 @@ class Solution {
       card.querySelector("#v4ApproachScope").hidden = !needsApproachReview;
       card.querySelector("#v4ApproachScope").textContent =
         "General guidance only: these are three common strategy shapes, not verified solutions for this exact problem. Their Big-O ranges are examples, not exact complexity claims.";
+      renderProblemDiagrams(card.querySelector("#dgExplanation"), number, "en");
+      renderProblemDiagrams(card.querySelector("#dgTelugu"), number, "te");
       card.querySelector("#v4Telugu").textContent = teluguGuides[number] ||
         `ఈ సమస్యలో ఇచ్చిన ఇన్‌పుట్‌ను పరిశీలించి సరైన ఫలితాన్ని కనుక్కోవాలి. ముందుగా చిన్న ఉదాహరణను చేతితో చేసి, ప్రతి దశలో సమాధానం ఎలా మారుతుందో చూడండి.`;
       card.querySelector("#v4TeluguInput").textContent = exampleInput;
