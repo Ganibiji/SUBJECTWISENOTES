@@ -4266,6 +4266,924 @@ class Solution {
       slot.appendChild(p);
     });
   };
+  // ---- Detailed step-by-step algorithm for every problem (matches the "Best" code) ----
+  // Each step: "Title | what to do and why"
+  const detailedAlgorithmSteps = {
+    1768: [
+      "Create the result | Make an empty list `answer` to collect characters (joining once at the end is faster than repeated string +).",
+      "Loop over positions | Run i from 0 to max(word1.length, word2.length) − 1 so the longer word's tail is also covered.",
+      "Take from word1 | If i < word1.length, push word1[i].",
+      "Take from word2 | If i < word2.length, push word2[i] — this keeps the alternating order word1, word2, word1, …",
+      "Leftovers handle themselves | When one word runs out, its check fails and only the other word keeps adding characters.",
+      "Return | Join `answer` into a string and return it."
+    ],
+    1071: [
+      "Check compatibility | If str1 + str2 !== str2 + str1, no common divisor string exists → return \"\".",
+      "Why this works | Both strings are built from the same base X only when concatenating in either order gives the same text.",
+      "Compute gcd of lengths | Use Euclid: while b ≠ 0, (a, b) = (b, a % b). Start with a = str1.length, b = str2.length.",
+      "Pick the prefix | The largest base length that divides both lengths is gcd(len1, len2).",
+      "Return | Return str1.slice(0, gcd)."
+    ],
+    1431: [
+      "Find the current maximum | max = Math.max(...candies) — one pass over the list.",
+      "Check each child | For every count, compute count + extraCandies.",
+      "Compare | If count + extraCandies ≥ max, that child can have the greatest number → true, otherwise false.",
+      "Return | Return the list of booleans in the same order as the children."
+    ],
+    605: [
+      "Scan each plot | Loop i over flowerbed while n > 0 (stop early once all flowers are placed).",
+      "Is it empty? | Only consider positions where flowerbed[i] === 0.",
+      "Check the left neighbour | i === 0 (no left plot) or flowerbed[i − 1] === 0.",
+      "Check the right neighbour | i === last index (no right plot) or flowerbed[i + 1] === 0.",
+      "Plant greedily | If all three hold, set flowerbed[i] = 1 and decrease n. Planting as early as possible never hurts later spots.",
+      "Return | Return n === 0 (all requested flowers were planted)."
+    ],
+    345: [
+      "Prepare | Convert s to a character array (strings are immutable) and define the vowel set aeiouAEIOU.",
+      "Place two pointers | left = 0, right = length − 1.",
+      "Move left to a vowel | While left < right and chars[left] is not a vowel, left++.",
+      "Move right to a vowel | While left < right and chars[right] is not a vowel, right--.",
+      "Swap | Swap chars[left] and chars[right], then left++ and right--.",
+      "Repeat until they meet | Loop while left < right.",
+      "Return | Join the array back into a string."
+    ],
+    151: [
+      "Start from the end | words = [], i = s.length − 1. Reading backwards gives the words already in reversed order.",
+      "Skip spaces | While i ≥ 0 and s[i] is a space, i--. If i < 0, stop.",
+      "Mark the word end | end = i.",
+      "Find the word start | While i ≥ 0 and s[i] is not a space, i--.",
+      "Save the word | words.push(s.slice(i + 1, end + 1)).",
+      "Repeat | Continue while i ≥ 0 (extra spaces are skipped automatically).",
+      "Return | Return words.join(\" \") — exactly one space between words."
+    ],
+    238: [
+      "Create the answer array | answer = new Array(n).fill(1).",
+      "Left pass (prefix) | prefix = 1. For i from 0 to n − 1: answer[i] = prefix (product of everything left of i), then prefix *= nums[i].",
+      "Right pass (suffix) | suffix = 1. For i from n − 1 down to 0: answer[i] *= suffix (multiply in everything right of i), then suffix *= nums[i].",
+      "No division needed | Each answer[i] = (left product) × (right product), which also works when nums contains 0.",
+      "Return | Return answer."
+    ],
+    334: [
+      "Initialize | first = Infinity, second = Infinity.",
+      "Read each number x | Process the array from left to right.",
+      "Smallest so far? | If x ≤ first, set first = x (a better starting value).",
+      "Second smallest? | Else if x ≤ second, set second = x (a value bigger than some earlier first).",
+      "Found the third | Else x > second > first in order → return true.",
+      "Finish | If the loop ends, return false."
+    ],
+    443: [
+      "Set pointers | read = 0 (where we read), write = 0 (where we write the compressed result).",
+      "Find a run | Let end = read; while end < n and chars[end] === chars[read], end++. The run length is end − read.",
+      "Write the character | chars[write++] = chars[read].",
+      "Write the count | If length > 1, write each digit of String(length) at chars[write++] (handles 10, 12, …).",
+      "Jump to the next run | read = end.",
+      "Repeat | Continue while read < n.",
+      "Return | Return write — the new length of the compressed array."
+    ],
+    283: [
+      "Set write pointer | write = 0 — where the next non-zero value belongs.",
+      "Scan values | For each value in nums (left to right).",
+      "Copy non-zeros | If value ≠ 0: nums[write] = value, write++. Order of non-zeros is preserved.",
+      "Fill zeros | While write < n: nums[write++] = 0.",
+      "Done in place | No extra array is used; the function modifies nums."
+    ],
+    392: [
+      "Set pointers | i = 0 for s, j = 0 for t.",
+      "Scan t | While i < s.length and j < t.length.",
+      "Match? | If s[i] === t[j], i++ (we matched the next needed character).",
+      "Always advance t | j++ in every iteration.",
+      "Return | Return i === s.length — all characters of s were found in order."
+    ],
+    11: [
+      "Place pointers at both ends | left = 0, right = n − 1, best = 0. This gives the widest container first.",
+      "Measure | area = (right − left) × min(height[left], height[right]). best = max(best, area).",
+      "Move the shorter wall | If height[left] < height[right], left++; else right--.",
+      "Why | The shorter wall limits the water. Moving the taller wall can only shrink width without raising the limit, so it can never give a better area.",
+      "Repeat | Loop while left < right.",
+      "Return | Return best."
+    ],
+    1679: [
+      "Sort | nums.sort((a, b) => a − b).",
+      "Two pointers | left = 0, right = n − 1, count = 0.",
+      "Compare sum | sum = nums[left] + nums[right].",
+      "Equal to k | count++, left++, right-- (both numbers are used up).",
+      "Too small | sum < k → left++ to get a bigger sum.",
+      "Too large | sum > k → right-- to get a smaller sum.",
+      "Return | When left ≥ right, return count."
+    ],
+    643: [
+      "First window | sum = nums[0] + … + nums[k − 1]; best = sum.",
+      "Slide | For i from k to n − 1: sum += nums[i] − nums[i − k] (add the new value, remove the one leaving).",
+      "Track maximum | best = max(best, sum).",
+      "Return | Return best / k (the maximum average)."
+    ],
+    1456: [
+      "Vowel check | Use a set {a, e, i, o, u}.",
+      "First window | count vowels in s[0 … k − 1]; best = count.",
+      "Slide | For i from k to n − 1: if s[i] is a vowel count++; if s[i − k] is a vowel count--.",
+      "Track maximum | best = max(best, count). (Optionally stop early when best === k.)",
+      "Return | Return best."
+    ],
+    1004: [
+      "Initialize | left = 0, zeros = 0, best = 0.",
+      "Expand right | For right from 0 to n − 1: if nums[right] === 0, zeros++.",
+      "Shrink if invalid | While zeros > k: if nums[left] === 0, zeros--; then left++.",
+      "Record | The window [left, right] now has at most k zeros (we can flip them all). best = max(best, right − left + 1).",
+      "Return | Return best."
+    ],
+    1493: [
+      "Initialize | left = 0, zeros = 0, best = 0.",
+      "Expand right | For each right: if nums[right] === 0, zeros++.",
+      "Allow only one zero | While zeros > 1: if nums[left] === 0, zeros--; left++.",
+      "Record with deletion | best = max(best, right − left). No +1, because one element must be deleted.",
+      "Return | Return best (if all are 1s this gives n − 1, which is correct)."
+    ],
+    1732: [
+      "Start at sea level | altitude = 0, highest = 0.",
+      "Apply each gain | For each g in gain: altitude += g.",
+      "Track highest | highest = max(highest, altitude).",
+      "Return | Return highest."
+    ],
+    724: [
+      "Total sum | total = sum of all nums.",
+      "Left sum | leftSum = 0.",
+      "Check each index | For i from 0: rightSum = total − leftSum − nums[i].",
+      "Pivot? | If leftSum === rightSum, return i (the leftmost pivot).",
+      "Move on | leftSum += nums[i].",
+      "Not found | After the loop, return −1."
+    ],
+    2215: [
+      "Build sets | set1 = new Set(nums1), set2 = new Set(nums2). Duplicates disappear.",
+      "Only in nums1 | Keep values of set1 that set2 does not have.",
+      "Only in nums2 | Keep values of set2 that set1 does not have.",
+      "Return | Return [onlyIn1, onlyIn2]."
+    ],
+    1207: [
+      "Count | Build a map value → how many times it appears.",
+      "Collect counts | Put all the map's counts into a Set.",
+      "Compare sizes | If the set size equals the map size, no two values share a count.",
+      "Return | Return that comparison (true / false)."
+    ],
+    1657: [
+      "Length check | If the lengths differ → false.",
+      "Count letters | Build a frequency map for each word.",
+      "Same letters | Both maps must have exactly the same keys (operation 2 can't create a new letter).",
+      "Same count multiset | Sort the two lists of counts and compare them (operation 2 swaps counts between letters).",
+      "Return | true only when both checks pass."
+    ],
+    2352: [
+      "Encode rows | For each row, key = JSON.stringify(row); rows[key] = (rows[key] || 0) + 1.",
+      "Build each column | For col from 0 to n − 1: column = grid.map(row => row[col]).",
+      "Look up | pairs += rows[JSON.stringify(column)] || 0 (each equal row forms one pair).",
+      "Return | Return pairs."
+    ],
+    2390: [
+      "Empty stack | stack = [].",
+      "Read characters | For each ch in s.",
+      "Star | If ch === '*', pop (removes the closest non-removed character to the left).",
+      "Letter | Otherwise push ch.",
+      "Return | Join the stack into a string."
+    ],
+    735: [
+      "Empty stack | Survivors are stored in stack.",
+      "Take an asteroid | alive = true for the current asteroid.",
+      "Collision condition | While alive, current < 0 and top of stack > 0 (moving toward each other):",
+      "Top smaller | top < |current| → pop it and keep checking.",
+      "Equal | top === |current| → pop it and the current one dies (alive = false).",
+      "Top bigger | the current asteroid dies (alive = false).",
+      "Push survivor | If still alive, push it.",
+      "Return | Return the stack."
+    ],
+    394: [
+      "Setup | counts = [], prefixes = [], current = \"\", number = 0.",
+      "Digit | number = number × 10 + digit (supports multi-digit counts like 12).",
+      "'[' | Push number and current onto their stacks; reset number = 0, current = \"\".",
+      "Letter | current += letter.",
+      "']' | current = prefixes.pop() + current.repeat(counts.pop()) — finish the innermost bracket.",
+      "Return | After all characters, return current."
+    ],
+    933: [
+      "Constructor | times = [] (queue), head = 0 (index of the oldest kept time).",
+      "ping(t) — add | Push t.",
+      "ping(t) — remove old | While times[head] < t − 3000, head++.",
+      "ping(t) — answer | Return times.length − head (calls inside [t − 3000, t]).",
+      "Housekeeping | Occasionally slice off the dropped part so the array doesn't grow forever."
+    ],
+    649: [
+      "Two queues | radiant = indices of 'R', dire = indices of 'D'.",
+      "Compare fronts | Take r = radiant front, d = dire front.",
+      "Earlier one acts | The smaller index votes first and bans the other.",
+      "Winner returns | Winner re-joins its own queue with index + n (it votes again next round).",
+      "Repeat | While both queues are non-empty.",
+      "Return | Return \"Radiant\" if radiant still has senators, otherwise \"Dire\"."
+    ],
+    2095: [
+      "Edge case | If the list has one node, return null.",
+      "Pointers | slow = head, fast = head, prev = null.",
+      "Move | While fast && fast.next: prev = slow, slow = slow.next, fast = fast.next.next.",
+      "Middle found | slow is now at index ⌊n / 2⌋.",
+      "Unlink | prev.next = slow.next.",
+      "Return | Return head."
+    ],
+    328: [
+      "Edge case | If head is null, return it.",
+      "Pointers | odd = head, even = head.next, evenHead = even.",
+      "Relink odd | While even && even.next: odd.next = even.next; odd = odd.next.",
+      "Relink even | even.next = odd.next; even = even.next.",
+      "Join | odd.next = evenHead (odd chain followed by even chain).",
+      "Return | Return head."
+    ],
+    206: [
+      "Pointers | prev = null, curr = head.",
+      "Save next | next = curr.next (so we don't lose the rest of the list).",
+      "Reverse link | curr.next = prev.",
+      "Advance | prev = curr; curr = next.",
+      "Repeat | While curr is not null.",
+      "Return | prev is the new head."
+    ],
+    2130: [
+      "Find middle | slow/fast pointers: when fast reaches the end, slow is at the start of the second half.",
+      "Reverse second half | Standard reversal starting at slow; previous becomes the head of the reversed half.",
+      "Walk both halves | left = head, right = previous.",
+      "Pair up | best = max(best, left.val + right.val); move both forward.",
+      "Return | Return best."
+    ],
+    104: [
+      "Base case | If node is null, return 0.",
+      "Recurse left | leftDepth = maxDepth(node.left).",
+      "Recurse right | rightDepth = maxDepth(node.right).",
+      "Combine | Return 1 + max(leftDepth, rightDepth)."
+    ],
+    872: [
+      "Collect leaves | DFS(node, list): if null return; if no children push node.val.",
+      "Order matters | Visit left before right so leaves come out left-to-right.",
+      "Run for both trees | leaves1 = collect(root1), leaves2 = collect(root2).",
+      "Compare | Same length and same value at every index → true."
+    ],
+    1448: [
+      "DFS with path maximum | visit(node, maxOnPath), starting with visit(root, −∞).",
+      "Null | Return 0.",
+      "Good? | good = node.val ≥ maxOnPath ? 1 : 0.",
+      "Update maximum | nextMax = max(maxOnPath, node.val).",
+      "Combine | Return good + visit(left, nextMax) + visit(right, nextMax)."
+    ],
+    437: [
+      "Prefix map | prefixCounts = {0: 1} (an empty path before the root).",
+      "Visit node | sum += node.val (path sum from the root to here).",
+      "Count paths ending here | paths = prefixCounts[sum − target] — every earlier prefix with that sum starts a valid downward path.",
+      "Add current prefix | prefixCounts[sum]++.",
+      "Recurse | paths += visit(left, sum) + visit(right, sum).",
+      "Backtrack | prefixCounts[sum]-- (this prefix no longer belongs to other branches).",
+      "Return | Return paths."
+    ],
+    1372: [
+      "Return two values per node | visit(node) → [goLeft, goRight]: longest zigzag starting at node whose first move is left / right.",
+      "Null | Return [−1, −1] so that +1 gives 0 for a missing child.",
+      "Compute | goLeft = leftChild.goRight + 1; goRight = rightChild.goLeft + 1 (direction must alternate).",
+      "Track best | best = max(best, goLeft, goRight).",
+      "Return | After visit(root), return best."
+    ],
+    236: [
+      "Base case | If root is null, p or q → return root.",
+      "Search both sides | left = LCA(root.left), right = LCA(root.right).",
+      "Split point | If both are non-null, p and q are on different sides → root is the LCA.",
+      "Pass up | Otherwise return whichever side is non-null.",
+      "Result | The value returned at the top is the LCA."
+    ],
+    199: [
+      "Queue | Start BFS with [root] (empty tree → []).",
+      "One level at a time | size = queue.length; process exactly size nodes.",
+      "Rightmost | The last node processed in the level goes into the answer.",
+      "Enqueue children | Push left then right child for each node.",
+      "Return | Return the answer list."
+    ],
+    1161: [
+      "BFS | queue = [root], level = 1, best = −∞, bestLevel = 1.",
+      "Sum a level | Pop size nodes, add their values, push their children.",
+      "Compare | If levelSum > best (strictly), best = levelSum, bestLevel = level.",
+      "Next level | level++.",
+      "Return | Return bestLevel."
+    ],
+    700: [
+      "Start at root | node = root.",
+      "Found? | If node.val === val, return node.",
+      "Go left | If val < node.val, node = node.left.",
+      "Go right | Otherwise node = node.right.",
+      "Not found | If node becomes null, return null."
+    ],
+    450: [
+      "Search | If key < root.val, recurse left; if key > root.val, recurse right (assign the result back).",
+      "Found: no left child | Return root.right.",
+      "Found: no right child | Return root.left.",
+      "Found: two children | successor = leftmost node of root.right.",
+      "Replace | root.val = successor.val.",
+      "Remove successor | root.right = deleteNode(root.right, successor.val).",
+      "Return | Return root."
+    ],
+    841: [
+      "Visited | visited = {0}, stack = [0].",
+      "Open a room | room = stack.pop().",
+      "Use keys | For each key in rooms[room]: if not visited, mark it and push it.",
+      "Repeat | While stack is not empty.",
+      "Return | Return visited.size === rooms.length."
+    ],
+    547: [
+      "Visited array | visited = all false; provinces = 0.",
+      "Start new province | For each city i not visited: provinces++, DFS(i).",
+      "DFS | Mark city; for every j with isConnected[i][j] === 1 and not visited → DFS(j).",
+      "Return | Return provinces."
+    ],
+    1466: [
+      "Build graph | For road a→b: graph[a].push([b, 1]) (original direction, costs a reversal); graph[b].push([a, 0]).",
+      "Traverse from 0 | stack = [[0, −1]] (city, parent).",
+      "Explore | For each [next, cost] of city (skip parent): changes += cost, push [next, city].",
+      "Why | Walking away from 0 on an original edge means that road points away from 0 → it must be reversed.",
+      "Return | Return changes."
+    ],
+    399: [
+      "Build weighted graph | For a / b = v: edge a→b weight v and b→a weight 1/v.",
+      "Answer a query x / y | If x or y is unknown → −1.",
+      "DFS | find(from, to, product, seen): if from === to return product.",
+      "Explore neighbours | For each [next, w] not seen: result = find(next, to, product × w).",
+      "Return first found | If a result ≠ −1, return it; otherwise −1 after all neighbours."
+    ],
+    1926: [
+      "Start BFS | queue = [[r, c, 0]] for the entrance; mark it as '+' (visited).",
+      "Pop a cell | [r, c, distance] = queue[head++].",
+      "Exit? | If distance > 0 and the cell is on the border → return distance.",
+      "Expand | For each of 4 directions: if inside and '.', mark '+' and push with distance + 1.",
+      "No exit | Queue empty → return −1."
+    ],
+    994: [
+      "Initial scan | Push every rotten orange (2) into the queue; count fresh oranges (1).",
+      "Minutes = BFS levels | While the queue has cells and fresh > 0, process exactly one level (all cells currently queued).",
+      "Rot neighbours | For each fresh neighbour (up/down/left/right): set it to 2, fresh--, push it.",
+      "Count minutes | After each level, minutes++.",
+      "Return | If fresh > 0 → −1, else minutes."
+    ],
+    215: [
+      "Target index | In ascending order the k-th largest sits at target = n − k.",
+      "Pick a random pivot | Random pivots avoid the O(n²) worst case on sorted input.",
+      "3-way partition | Rearrange into < pivot | = pivot | > pivot (low and high are the boundaries).",
+      "Narrow down | target < low → search the left part; target > high → search the right part.",
+      "Found | Otherwise nums[target] equals the pivot → return it."
+    ],
+    2336: [
+      "State | next = 1 (smallest never-popped number), heap = [] and set = {} for numbers added back.",
+      "popSmallest | If heap is non-empty: pop its minimum (and remove it from the set). Else return next++.",
+      "addBack(num) | Ignore if num ≥ next (still present) or num is already in the set.",
+      "addBack — store | Otherwise push num to the heap and add it to the set."
+    ],
+    2542: [
+      "Pair and sort | pairs = (nums2[i], nums1[i]) sorted by nums2 descending.",
+      "Fix the minimum | When we process pair i, its nums2 is the smallest nums2 seen so far.",
+      "Keep top-k nums1 | Push nums1 into a min-heap and add it to sum; if heap size > k, pop the smallest and subtract it.",
+      "Score | If heap size === k: best = max(best, sum × current nums2).",
+      "Return | Return best."
+    ],
+    2462: [
+      "Two heaps | leftHeap = first `candidates` workers, rightHeap = last `candidates` workers (no overlap); left/right point to the next unused workers.",
+      "Hire k times | Compare the two heap tops (cost, then index).",
+      "Take cheaper | Pop it and add its cost to total.",
+      "Refill same side | If left ≤ right, push the next unused worker into that heap.",
+      "Return | Return total."
+    ],
+    374: [
+      "Range | low = 1, high = n.",
+      "Middle | mid = low + ⌊(high − low) / 2⌋ (avoids overflow).",
+      "Ask | res = guess(mid).",
+      "Decide | 0 → return mid; −1 → high = mid − 1; 1 → low = mid + 1.",
+      "Repeat | While low ≤ high."
+    ],
+    2300: [
+      "Sort potions | Ascending order.",
+      "For each spell | Binary search the first index where spell × potions[mid] ≥ success.",
+      "Search rule | If it succeeds, high = mid; else low = mid + 1.",
+      "Count | Every potion from low to the end works → m − low.",
+      "Return | Return the list of counts."
+    ],
+    162: [
+      "Range | low = 0, high = n − 1.",
+      "Middle | mid = ⌊(low + high) / 2⌋.",
+      "Rising slope | If nums[mid] < nums[mid + 1], a peak exists to the right → low = mid + 1.",
+      "Falling slope | Otherwise mid or something to its left is a peak → high = mid.",
+      "Return | When low === high, return low."
+    ],
+    875: [
+      "Answer range | low = 1, high = max(piles).",
+      "Try a speed | speed = middle; hours = Σ ceil(pile / speed).",
+      "Feasible | hours ≤ h → high = speed (try slower).",
+      "Too slow | hours > h → low = speed + 1.",
+      "Return | When low === high, that is the minimum speed."
+    ],
+    17: [
+      "Empty input | If digits is \"\", return [].",
+      "Map | 2→abc, 3→def, 4→ghi, 5→jkl, 6→mno, 7→pqrs, 8→tuv, 9→wxyz.",
+      "Backtrack(index, path) | If index === digits.length, save path.",
+      "Choose | For each letter of digits[index]: backtrack(index + 1, path + letter).",
+      "Return | Return all saved combinations."
+    ],
+    216: [
+      "Backtrack(start, remaining, path) | Start with backtrack(1, n, []).",
+      "Done? | If path.length === k: save it when remaining === 0; return either way.",
+      "Try digits | For d from start to 9: if d > remaining, break (prune).",
+      "Choose / undo | Push d, backtrack(d + 1, remaining − d), then pop d.",
+      "Return | Return all saved combinations."
+    ],
+    1137: [
+      "Small n | Return 0 for n = 0, 1 for n = 1 or 2.",
+      "Three variables | a = 0, b = 1, c = 1 (T0, T1, T2).",
+      "Iterate | For i from 3 to n: next = a + b + c; a = b; b = c; c = next.",
+      "Return | Return c."
+    ],
+    746: [
+      "Two costs | prev2 = 0 (cost to stand on step 0), prev1 = 0 (step 1).",
+      "Climb | For i from 2 to n: curr = min(prev1 + cost[i − 1], prev2 + cost[i − 2]).",
+      "Shift | prev2 = prev1, prev1 = curr.",
+      "Return | Return prev1 (cost to reach the top, index n)."
+    ],
+    198: [
+      "Two bests | prev2 = 0, prev1 = 0.",
+      "Each house | curr = max(prev1 (skip), prev2 + money (rob)).",
+      "Shift | prev2 = prev1, prev1 = curr.",
+      "Return | Return prev1."
+    ],
+    790: [
+      "Small n | n = 1 → 1, n = 2 → 2.",
+      "Recurrence | f(n) = 2 · f(n − 1) + f(n − 3) (accounts for tromino partial-fill states).",
+      "Iterate | Keep the last three values a, b, c; for i from 3 to n: next = (2c + a) mod 1e9+7.",
+      "Return | Return c."
+    ],
+    62: [
+      "One row | dp = array of n ones (first row: only one way to each cell).",
+      "Fill rows | For each next row, for c from 1 to n − 1: dp[c] += dp[c − 1] (from above + from left).",
+      "Repeat | Do this m − 1 times.",
+      "Return | Return dp[n − 1]."
+    ],
+    1143: [
+      "Table meaning | dp[i][j] = LCS of text1[0..i) and text2[0..j).",
+      "Base | Row 0 and column 0 are 0.",
+      "Match | text1[i − 1] === text2[j − 1] → dp[i][j] = dp[i − 1][j − 1] + 1.",
+      "No match | dp[i][j] = max(dp[i − 1][j], dp[i][j − 1]).",
+      "Space trick | Keep one row plus the diagonal value.",
+      "Return | Return dp[m][n]."
+    ],
+    714: [
+      "Two states | cash = 0 (no share), hold = −prices[0] (bought on day 0).",
+      "Each day | prevCash = cash.",
+      "Sell or rest | cash = max(cash, hold + price − fee).",
+      "Buy or keep | hold = max(hold, prevCash − price).",
+      "Return | Return cash."
+    ],
+    72: [
+      "Table meaning | dp[i][j] = min edits to turn the first i letters of word1 into the first j letters of word2.",
+      "Base | dp[i][0] = i (delete all), dp[0][j] = j (insert all).",
+      "Same letter | dp[i][j] = dp[i − 1][j − 1].",
+      "Different | dp[i][j] = 1 + min(replace dp[i − 1][j − 1], delete dp[i − 1][j], insert dp[i][j − 1]).",
+      "Space trick | One row + a diagonal variable.",
+      "Return | Return dp[m][n]."
+    ],
+    338: [
+      "Output | bits = array of n + 1 zeros.",
+      "Recurrence | For i from 1 to n: bits[i] = bits[i >> 1] + (i & 1).",
+      "Why | i >> 1 drops the last bit (already computed); i & 1 adds that last bit back.",
+      "Return | Return bits."
+    ],
+    136: [
+      "Start | result = 0.",
+      "XOR all | For each num: result ^= num.",
+      "Why | x ^ x = 0 and x ^ 0 = x, so every pair cancels.",
+      "Return | Return result (the single number)."
+    ],
+    1318: [
+      "Loop over bits | While a, b or c still has bits.",
+      "Read lowest bits | bitA = a & 1, bitB = b & 1, bitC = c & 1.",
+      "Need 1 | If bitC === 1: flips += 1 only when bitA and bitB are both 0.",
+      "Need 0 | If bitC === 0: flips += bitA + bitB (turn off every 1).",
+      "Shift | a >>>= 1, b >>>= 1, c >>>= 1.",
+      "Return | Return flips."
+    ],
+    208: [
+      "Node | Each node has children (letter → node) and isEnd.",
+      "insert(word) | Walk letters from the root, creating missing children; mark the last node isEnd = true.",
+      "search(word) | Walk letters; if any is missing → false; at the end return node.isEnd.",
+      "startsWith(prefix) | Walk letters; if all exist → true."
+    ],
+    1268: [
+      "Sort products | Lexicographic order puts words with the same prefix next to each other.",
+      "Grow the prefix | For each character of searchWord, prefix += ch.",
+      "Lower bound | Binary search the first product ≥ prefix.",
+      "Collect | Take up to 3 products from there while they start with prefix.",
+      "Return | Return the list of suggestion lists."
+    ],
+    435: [
+      "Sort by end | intervals.sort((a, b) => a[1] − b[1]).",
+      "Keep the first | kept = 1, end = intervals[0][1].",
+      "Scan | If start ≥ end (no overlap): kept++, end = this interval's end.",
+      "Why | Keeping the interval that ends earliest leaves the most room for the rest.",
+      "Return | Return n − kept."
+    ],
+    452: [
+      "Sort by end | points.sort((a, b) => a[1] − b[1]).",
+      "First arrow | arrows = 1, position = points[0][1].",
+      "Scan | If a balloon starts after position (start > position): arrows++, position = its end.",
+      "Otherwise | The current arrow already bursts it.",
+      "Return | Return arrows."
+    ],
+    739: [
+      "Answer and stack | answer = zeros, stack = [] of indices with decreasing temperatures.",
+      "For each day i | While stack is non-empty and temps[i] > temps[top]:",
+      "Resolve | j = stack.pop(); answer[j] = i − j.",
+      "Wait | Push i (it is waiting for a warmer day).",
+      "Return | Days left on the stack keep 0. Return answer."
+    ],
+    901: [
+      "State | stack of [price, span], prices decreasing.",
+      "next(price) | span = 1.",
+      "Merge | While top price ≤ price: span += pop().span.",
+      "Push | Push [price, span].",
+      "Return | Return span."
+    ]
+  };
+  // ---- Visual step-by-step diagram for the Algorithm tab ----
+  const stepPrimaryKeys = ["heights", "nums", "characters", "chars", "flowerbed", "list", "sortedNums", "asteroids", "costs", "prices", "temperatures", "cost", "gain", "piles", "sortedPotions", "sequence", "arr", "sortedCandidates", "answers", "s", "original", "bits"];
+  const stepPrimaryOverride = { 392: "target" };
+  const stepPointerKeys = ["left", "right", "read", "write", "index", "slowIndex", "fastIndex", "low", "high", "middle", "day", "position", "sourceIndex", "targetIndex", "step", "resolvedDay", "nextLeft", "nextRight", "firstValidIndex"];
+  const stepNoPointers = new Set(["875", "374", "1431", "2336", "17", "216", "1137", "746", "790", "338"]);
+  const stepWindowProblems = new Set(["643", "1456", "1004", "1493"]);
+  const stepGridKeys = ["grid", "maze", "dp", "connections"];
+  const stepHiKeys = ["visited", "path", "nodes", "searchPath", "pathP", "pathQ", "sharedPrefix", "commonPrefix", "visitedRooms", "currentProvince", "queue", "nextQueue", "stack", "leaves1", "leaves2"];
+  const stepFocusKeys = ["node", "current", "currentRoom", "city", "next", "leaf", "found", "deleted", "lowestCommonAncestor"];
+  const isPrimitive = value => value === null || ["number", "string", "boolean"].includes(typeof value);
+  const isPairList = value => Array.isArray(value) && value.length > 0 && value.every(item => Array.isArray(item) && item.length >= 2 && Number.isInteger(item[0]) && Number.isInteger(item[1]));
+  const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+  const drawStepArray = (values, pointers, windowRange, changed, focusIndex) => {
+    const box = Math.max(40, Math.max(...values.map(v => String(v).length)) * 8 + 14), pad = 16, n = values.length;
+    const pointerRows = {};
+    pointers.forEach(([name, index]) => { (pointerRows[index] = pointerRows[index] || []).push(name); });
+    const maxStack = Math.max(0, ...Object.values(pointerRows).map(list => list.length));
+    const width = pad * 2 + n * box, height = 74 + maxStack * 16;
+    let body = "";
+    if (windowRange) {
+      const [a, b] = windowRange;
+      body += `<rect x="${pad + a * box - 4}" y="8" width="${(b - a + 1) * box + 8}" height="48" rx="8" class="dg-window"/>`;
+    }
+    values.forEach((value, i) => {
+      const x = pad + i * box;
+      const cls = focusIndex === i ? "dg-good" : pointerRows[i] ? "dg-hi" : changed.has(i) ? "dg-med" : "";
+      body += `<rect x="${x}" y="13" width="${box}" height="38" class="dg-node ${cls}"/>` + dgText(x + box / 2, 32, value === null ? "null" : value) + dgText(x + box / 2, 62, i, "dg-text dg-index");
+      (pointerRows[i] || []).forEach((name, k) => {
+        body += dgText(x + box / 2, 78 + k * 16, `↑ ${name}`, "dg-text dg-pointer");
+      });
+    });
+    return svgWrap(width, height, body);
+  };
+
+  const highlightValues = (state, keys) => {
+    const set = new Set();
+    keys.forEach(key => {
+      const value = state[key];
+      if (value === undefined || value === null) return;
+      if (Array.isArray(value)) value.flat(2).forEach(item => { if (isPrimitive(item)) set.add(String(item)); });
+      else if (isPrimitive(value)) set.add(String(value));
+    });
+    return set;
+  };
+
+  const drawStepStructure = (number, state, known, previous) => {
+    const figures = (problemDiagrams[number] || []).filter(fig => fig.type === "tree" || fig.type === "graph");
+    const parts = [];
+    const hi = highlightValues(state, stepHiKeys);
+    const focus = highlightValues(state, stepFocusKeys);
+    // Trees and graphs: reuse the problem diagram and light up visited / current nodes.
+    if (figures.length && number !== "208") {
+      figures.forEach(fig => {
+        const mark = {};
+        if (fig.type === "tree") {
+          fig.values.forEach((value, pos) => {
+            if (value === null) return;
+            const key = String(value);
+            if (focus.has(key)) mark[pos] = "good";
+            else if (hi.has(key)) mark[pos] = "hi";
+          });
+          parts.push({ label: fig.label || "Tree", svg: drawTree({ ...fig, mark, leaves: false, levelSums: false, rightEye: false }) });
+        } else {
+          fig.nodes.forEach(([, , name], index) => {
+            if (focus.has(String(name))) mark[index] = "good";
+            else if (hi.has(String(name))) mark[index] = "hi";
+          });
+          parts.push({ label: fig.label || "Graph", svg: drawGraph({ ...fig, mark }) });
+        }
+      });
+    }
+    // Grids: grid / maze / dp tables with current and visited cells.
+    const gridKey = stepGridKeys.find(key => Array.isArray(known[key]) && Array.isArray(known[key][0]) && known[key].every(row => Array.isArray(row) && row.every(isPrimitive)));
+    if (gridKey && !(figures.length && gridKey === "connections")) {
+      const grid = known[gridKey];
+      const mark = {};
+      Object.entries(state).forEach(([key, value]) => {
+        if (isPairList(value) && key !== gridKey) value.forEach(([r, c]) => { mark[`${r},${c}`] = "hi"; });
+      });
+      if (Number.isInteger(state.row)) grid[state.row] && grid[state.row].forEach((_, c) => { mark[`${state.row},${c}`] = "hi"; });
+      if (Number.isInteger(state.column)) grid.forEach((_, r) => { mark[`${r},${state.column}`] = mark[`${r},${state.column}`] ? "good" : "med"; });
+      const cell = Array.isArray(state.current) && state.current.length === 2 ? state.current : Array.isArray(state.cell) ? state.cell : null;
+      if (cell) mark[`${cell[0]},${cell[1]}`] = "good";
+      const display = gridKey === "maze" ? grid.map(row => row.map(v => v === "+" ? "■" : "·")) : grid;
+      parts.push({ label: gridKey, svg: drawGrid({ values: display, mark, rowLabels: true }) });
+    }
+    // Main array with pointers.
+    if (!parts.length || stepPrimaryKeys.some(key => state[key] !== undefined)) {
+      const primaryKey = (stepPrimaryOverride[number] && known[stepPrimaryOverride[number]] !== undefined ? stepPrimaryOverride[number] : null) || stepPrimaryKeys.find(key => Array.isArray(known[key]) && known[key].length && known[key].every(isPrimitive))
+        || stepPrimaryKeys.find(key => typeof known[key] === "string" && known[key].length && known[key].length <= 40);
+      if (primaryKey) {
+        const raw = known[primaryKey];
+        const values = typeof raw === "string" ? Array.from(raw) : raw;
+        const pointers = stepNoPointers.has(number) ? [] : stepPointerKeys
+          .filter(key => Number.isInteger(state[key]) && state[key] >= 0 && state[key] < values.length)
+          .map(key => [key, state[key]]);
+        const windowRange = stepWindowProblems.has(number) && Number.isInteger(state.left) && Number.isInteger(state.right) && state.left <= state.right ? [state.left, state.right] : null;
+        const prevRaw = previous[primaryKey];
+        const prevValues = typeof prevRaw === "string" ? Array.from(prevRaw) : prevRaw;
+        const changed = new Set();
+        if (Array.isArray(prevValues)) values.forEach((v, i) => { if (!sameValue(v, prevValues[i])) changed.add(i); });
+        if (number === "739" && Array.isArray(state.stack)) state.stack.forEach(i => { if (Number.isInteger(i) && i < values.length && !pointers.some(([, at]) => at === i)) pointers.push(["waiting", i]); });
+        parts.unshift({ label: primaryKey, svg: drawStepArray(values, pointers, windowRange, changed, null) });
+      }
+    }
+    if (!parts.length) parts.push(...drawStepFallback(number, state, known, previous));
+    return parts;
+  };
+  const stepStringKeys = ["word1", "word2", "str1", "str2", "prefix", "result", "senate", "digits", "binaryA", "binaryB", "binaryC", "word", "searchWord", "encoded", "decoded", "sentence", "current"];
+  const drawStepFallback = (number, state, known, previous) => {
+    const parts = [];
+    const changedSet = (key, values) => {
+      const set = new Set();
+      const prev = previous[key];
+      const prevValues = typeof prev === "string" ? Array.from(prev) : prev;
+      if (Array.isArray(prevValues)) values.forEach((v, i) => { if (!sameValue(v, prevValues[i])) set.add(i); });
+      else if (key in previous || index0(previous)) values.forEach((_, i) => set.add(i));
+      return set;
+    };
+    const index0 = obj => Object.keys(obj).length > 0;
+    if (number === "374" && Number.isInteger(known.high)) {
+      const n = Math.max(known.high, Number(known.hiddenNumber) || 0, 10);
+      const values = Array.from({ length: n }, (_, i) => i + 1);
+      const pointers = [["low", state.low], ["high", state.high], ["middle", state.middle]]
+        .filter(([, v]) => Number.isInteger(v) && v >= 1 && v <= n).map(([name, v]) => [name, v - 1]);
+      parts.push({ label: "numbers 1…n", svg: drawStepArray(values, pointers, Number.isInteger(state.low) && Number.isInteger(state.high) && state.low <= state.high ? [state.low - 1, state.high - 1] : null, new Set(), null) });
+      return parts;
+    }
+    if (number === "1318" && typeof known.binaryA === "string") {
+      const width = Math.max(known.binaryA.length, known.binaryB.length, known.binaryC.length);
+      const at = Number.isInteger(state.bit) && state.bit < width ? width - 1 - state.bit : null;
+      [["a", known.binaryA], ["b", known.binaryB], ["c (target)", known.binaryC]].forEach(([label, bits]) => {
+        const values = Array.from(bits.padStart(width, "0"));
+        parts.push({ label, svg: drawStepArray(values, at === null ? [] : [[`bit ${state.bit}`, at]], null, new Set(), null) });
+      });
+      return parts;
+    }
+    if (number === "2336") {
+      const next = Number.isInteger(known.nextUnused) ? known.nextUnused : 1;
+      const popped = new Set((known.popped || []).map(String));
+      const values = [1, 2, 3, 4, 5, 6].map(v => popped.has(String(v)) && v < next && !(known.addedBack || []).includes(v) ? "✗" + v : v);
+      const pointers = [["next", Math.min(next, 6) - 1]];
+      parts.push({ label: "infinite set (✗ = popped)", svg: drawStepArray(values, pointers, null, new Set(), null) });
+      return parts;
+    }
+    if (number === "216") {
+      const chosen = Array.isArray(state.chosen) ? state.chosen : Array.isArray(known.chosen) ? known.chosen : [];
+      parts.push({ label: "digits 1…9 (chosen ↑)", svg: drawStepArray([1, 2, 3, 4, 5, 6, 7, 8, 9], chosen.filter(d => d >= 1 && d <= 9).map(d => ["pick", d - 1]), null, new Set(), null) });
+      return parts;
+    }
+    if ((number === "435" || number === "452") && Array.isArray(known.sortedIntervals)) {
+      const mark = {};
+      known.sortedIntervals.forEach((interval, i) => {
+        if (Array.isArray(state.current) && sameValue(interval, state.current)) mark[i] = "med";
+        else if (Array.isArray(state.selected) && state.selected.some(item => sameValue(item, interval))) mark[i] = "good";
+      });
+      const shots = number === "452" ? (state.arrowPositions || (Number.isInteger(state.end) ? [state.end] : [])) : undefined;
+      parts.push({ label: "sorted by end", svg: drawIntervals({ values: known.sortedIntervals, mark, shots: shots && shots.length ? shots : undefined }) });
+      return parts;
+    }
+    const strings = stepStringKeys.filter(key => typeof known[key] === "string" && known[key].length >= 1 && known[key].length <= 40 && (key !== "current" || number === "394"));
+    if (strings.length) {
+      strings.slice(0, 4).forEach(key => {
+        const values = Array.from(known[key]);
+        parts.push({ label: key, svg: drawStepArray(values.map(ch => ch === " " ? "␠" : ch), [], null, changedSet(key, values), null) });
+      });
+      return parts;
+    }
+    const gridKey = Object.keys(known).find(key => Array.isArray(known[key]) && known[key].length >= 1 && known[key].every(row => Array.isArray(row) && row.length === known[key][0].length && row.length <= 8 && row.every(isPrimitive)));
+    if (gridKey) {
+      const mark = {};
+      const focus = state.pair || state.current;
+      known[gridKey].forEach((row, r) => { if (Array.isArray(focus) && (sameValue(row, focus) || sameValue([...row].reverse(), focus))) row.forEach((_, c) => { mark[`${r},${c}`] = "hi"; }); });
+      parts.push({ label: gridKey, svg: drawGrid({ values: known[gridKey], mark, rowLabels: true }) });
+      return parts;
+    }
+    const arrayKey = Object.keys(known)
+      .filter(key => Array.isArray(known[key]) && known[key].length >= 1 && known[key].length <= 30 && known[key].every(isPrimitive))
+      .sort((a, b) => known[b].length - known[a].length)[0];
+    if (arrayKey) parts.push({ label: arrayKey, svg: drawStepArray(known[arrayKey], [], null, changedSet(arrayKey, known[arrayKey]), null) });
+    return parts;
+  };
+
+  const renderStepFrame = (card, number, steps, index) => {
+    const step = steps[index];
+    const known = {};
+    for (let i = 0; i <= index; i++) Object.assign(known, steps[i].state || {});
+    const previous = {};
+    for (let i = 0; i < index; i++) Object.assign(previous, steps[i].state || {});
+    const state = step.state || {};
+    card.querySelector("#v7StepCount").textContent = `Step ${index + 1} of ${steps.length}`;
+    card.querySelector("#v7StepBadge").textContent = step.label || "STEP";
+    card.querySelector("#v7StepTitle").textContent = step.title || "";
+    card.querySelector("#v7StepText").textContent = step.explanation || "";
+    card.querySelector("#v7StepRange").value = String(index);
+    card.querySelector("#v7StepPrev").disabled = index === 0;
+    card.querySelector("#v7StepNext").disabled = index === steps.length - 1;
+
+    const stage = card.querySelector("#v7StepStage");
+    stage.replaceChildren();
+    const parts = drawStepStructure(number, state, known, previous);
+    const drawnKeys = new Set(parts.map(part => part.label));
+    parts.forEach(part => {
+      const figure = document.createElement("figure");
+      figure.className = "dg-figure";
+      figure.innerHTML = part.svg;
+      const label = document.createElement("figcaption");
+      label.textContent = part.label;
+      figure.prepend(label);
+      stage.appendChild(figure);
+    });
+
+    // Other lists (stack, queue, answer, window …) as small box rows.
+    const lists = card.querySelector("#v7StepLists");
+    lists.replaceChildren();
+    const chips = card.querySelector("#v7StepVars");
+    chips.replaceChildren();
+    Object.entries(state).forEach(([key, value]) => {
+      if (drawnKeys.has(key) || stepGridKeys.includes(key) || (key === "tree" || key === "tree1" || key === "tree2")) return;
+      if ((key === "current" || key === "cell") && stepGridKeys.some(gridKey => drawnKeys.has(gridKey))) return;
+      const changed = !(key in previous) || !sameValue(previous[key], value);
+      if (Array.isArray(value) && value.every(isPrimitive) && value.length <= 40) {
+        const row = document.createElement("div");
+        row.className = "v7-list" + (changed ? " v7-changed" : "");
+        const name = document.createElement("span");
+        name.className = "v7-list-name";
+        name.textContent = key;
+        row.appendChild(name);
+        if (!value.length) {
+          const empty = document.createElement("span");
+          empty.className = "v7-list-empty";
+          empty.textContent = "empty";
+          row.appendChild(empty);
+        }
+        value.forEach(item => {
+          const cell = document.createElement("span");
+          cell.className = "v7-list-cell";
+          cell.textContent = item === null ? "null" : String(item);
+          row.appendChild(cell);
+        });
+        lists.appendChild(row);
+        return;
+      }
+      const chip = document.createElement("span");
+      chip.className = "v7-chip" + (changed ? " v7-changed" : "");
+      const name = document.createElement("b");
+      name.textContent = `${key} `;
+      let shown = labFormatValue(value);
+      if (shown.length > 90) shown = shown.slice(0, 87) + "…";
+      chip.append(name, document.createTextNode(shown));
+      chips.appendChild(chip);
+    });
+  };
+
+  const setupStepper = (card, number, steps) => {
+    if (card.v7Timer) { clearInterval(card.v7Timer); card.v7Timer = null; }
+    const panel = card.querySelector("#v7Stepper");
+    const play = card.querySelector("#v7StepPlay");
+    play.textContent = "▶ Play";
+    panel.hidden = !steps.length;
+    card.querySelector("#v7StepEmpty").hidden = Boolean(steps.length);
+    if (!steps.length) return;
+    let index = 0;
+    const range = card.querySelector("#v7StepRange");
+    range.max = String(steps.length - 1);
+    const go = next => {
+      index = Math.max(0, Math.min(steps.length - 1, next));
+      renderStepFrame(card, number, steps, index);
+    };
+    const stop = () => { if (card.v7Timer) clearInterval(card.v7Timer); card.v7Timer = null; play.textContent = "▶ Play"; };
+    card.querySelector("#v7StepPrev").onclick = () => { stop(); go(index - 1); };
+    card.querySelector("#v7StepNext").onclick = () => { stop(); go(index + 1); };
+    card.querySelector("#v7StepFirst").onclick = () => { stop(); go(0); };
+    range.oninput = () => { stop(); go(Number(range.value)); };
+    play.onclick = () => {
+      if (card.v7Timer) { stop(); return; }
+      if (index === steps.length - 1) go(0);
+      play.textContent = "⏸ Pause";
+      card.v7Timer = setInterval(() => {
+        if (index >= steps.length - 1 || !card.isConnected || card.querySelector("#v7Stepper").offsetParent === null) { stop(); return; }
+        go(index + 1);
+      }, 1400);
+    };
+    go(0);
+  };
+
+  const setupAlgorithmSubTabs = card => {
+    card.querySelectorAll(".v7-subtab").forEach(tab => {
+      tab.onclick = () => {
+        card.querySelectorAll(".v7-subtab").forEach(item => {
+          const active = item === tab;
+          item.classList.toggle("active", active);
+          item.setAttribute("aria-selected", String(active));
+        });
+        card.querySelectorAll("[data-sub-panel]").forEach(panel => {
+          panel.hidden = panel.dataset.subPanel !== tab.dataset.sub;
+        });
+        if (tab.dataset.sub !== "visual" && card.v7Timer) { clearInterval(card.v7Timer); card.v7Timer = null; card.querySelector("#v7StepPlay").textContent = "▶ Play"; }
+      };
+    });
+  };
+  const buildAlgorithmDryRun = (number, input, output) => {
+    if (number === "1768") {
+      const word1 = labReadStringArgument(input, "word1"), word2 = labReadStringArgument(input, "word2");
+      const steps = [{ label: "INPUT", title: "Load the sample", explanation: "Start with an empty result and i = 0.", state: { word1, word2, result: "" } }];
+      let result = "";
+      for (let i = 0; i < Math.max(word1.length, word2.length); i++) {
+        const taken = [];
+        if (i < word1.length) { result += word1[i]; taken.push(`word1[${i}] = '${word1[i]}'`); }
+        if (i < word2.length) { result += word2[i]; taken.push(`word2[${i}] = '${word2[i]}'`); }
+        steps.push({ label: "MERGE", title: `Index ${i}`, explanation: `Add ${taken.join(", then ")}.`, state: { i, result } });
+      }
+      steps.push({ label: "OUTPUT", title: "Return the result", explanation: `The result is '${result}'.`, state: { result } });
+      return steps;
+    }
+    return labBuildDetailedSteps({ number, input, output, title: "" });
+  };
+  const renderAlgorithmDetails = (card, number, input, output) => {
+    const list = card.querySelector("#v7Steps");
+    list.replaceChildren(...(detailedAlgorithmSteps[number] || []).map(step => {
+      const [title, detail] = step.split(" | ");
+      const item = document.createElement("li");
+      const strong = document.createElement("strong");
+      strong.textContent = title;
+      const text = document.createElement("span");
+      text.textContent = detail || "";
+      item.append(strong, text);
+      return item;
+    }));
+    const holder = card.querySelector("#v7Dry");
+    holder.replaceChildren();
+    let steps = [];
+    try { steps = buildAlgorithmDryRun(number, input, output) || []; } catch (error) { steps = []; }
+    setupAlgorithmSubTabs(card);
+    card.querySelector('.v7-subtab[data-sub="visual"]').click();
+    card.querySelector("#v7VisualNote").textContent = `Example: ${input} → ${output}. Use Next / Play to watch the diagram change at every step.`;
+    setupStepper(card, number, steps);
+    card.querySelector("#v7DryNote").textContent = steps.length
+      ? `Input: ${input} → expected output: ${output}. Every row is one step of the algorithm with the variables after that step.`
+      : "A dry run is not available for this example.";
+    if (!steps.length) return;
+    const table = document.createElement("table");
+    table.className = "v7-dry-table";
+    const head = document.createElement("thead");
+    head.innerHTML = "<tr><th>#</th><th>Step</th><th>What happens</th><th>State after this step</th></tr>";
+    const body = document.createElement("tbody");
+    steps.forEach((step, index) => {
+      const row = document.createElement("tr");
+      const cells = [String(index + 1), step.label || "", null, null].map(() => document.createElement("td"));
+      cells[0].textContent = String(index + 1);
+      const badge = document.createElement("span");
+      badge.className = "v7-badge";
+      badge.textContent = step.label || "STEP";
+      cells[1].appendChild(badge);
+      const title = document.createElement("strong");
+      title.textContent = step.title || "";
+      const explanation = document.createElement("div");
+      explanation.textContent = step.explanation || "";
+      cells[2].append(title, explanation);
+      Object.entries(step.state || {}).forEach(([key, value]) => {
+        const line = document.createElement("div");
+        line.className = "v7-state";
+        const name = document.createElement("b");
+        name.textContent = `${key} = `;
+        let shown = labFormatValue(value);
+        if (shown.length > 140) shown = shown.slice(0, 137) + "…";
+        line.append(name, document.createTextNode(shown));
+        cells[3].appendChild(line);
+      });
+      row.append(...cells);
+      body.appendChild(row);
+    });
+    table.append(head, body);
+    const scroller = document.createElement("div");
+    scroller.className = "v7-dry-scroll";
+    scroller.appendChild(table);
+    holder.appendChild(scroller);
+  };
   const specificAlgorithms = {
     1768: {
       start: "Start with word1 and word2.",
@@ -5061,6 +5979,33 @@ class Solution {
         <p><b>Time:</b> <span id="v5Time"></span></p>
         <p><b>Extra space:</b> <span id="v5Space"></span></p>
       </div>
+      <div class="v7-subtabs" role="tablist" aria-label="Algorithm views">
+        <button type="button" class="v7-subtab active" role="tab" aria-selected="true" data-sub="visual">▶ Visual steps</button>
+        <button type="button" class="v7-subtab" role="tab" aria-selected="false" data-sub="steps">Detailed steps</button>
+        <button type="button" class="v7-subtab" role="tab" aria-selected="false" data-sub="dry">Dry-run table</button>
+        <button type="button" class="v7-subtab" role="tab" aria-selected="false" data-sub="flow">Flowchart</button>
+      </div>
+      <div data-sub-panel="visual">
+        <p class="v5-algorithm-note" id="v7VisualNote"></p>
+        <div id="v7Stepper" class="v7-stepper">
+          <div class="v7-step-controls">
+            <button type="button" id="v7StepFirst" title="First step">⏮</button>
+            <button type="button" id="v7StepPrev">◀ Prev</button>
+            <button type="button" id="v7StepPlay">▶ Play</button>
+            <button type="button" id="v7StepNext">Next ▶</button>
+            <input type="range" id="v7StepRange" min="0" max="0" value="0" aria-label="Step">
+            <span id="v7StepCount" class="v7-step-count"></span>
+          </div>
+          <div class="v7-step-head"><span class="v7-badge" id="v7StepBadge"></span><strong id="v7StepTitle"></strong></div>
+          <p class="v7-step-text" id="v7StepText"></p>
+          <div class="v7-stage dg-row" id="v7StepStage"></div>
+          <div class="v7-lists" id="v7StepLists"></div>
+          <div class="v7-vars" id="v7StepVars"></div>
+          <p class="v7-legend"><span class="v7-key hi"></span> pointer / visited <span class="v7-key good"></span> current <span class="v7-key med"></span> changed in this step <span class="v7-key win"></span> window</p>
+        </div>
+        <p class="v5-algorithm-note" id="v7StepEmpty" hidden>A visual trace is not available for this example.</p>
+      </div>
+      <div data-sub-panel="flow" hidden>
       <div class="v5-flowchart" role="group" aria-label="Algorithm flowchart">
         <div class="v5-flow-node start" role="group"><strong>START</strong><span id="v5Start"></span></div>
         <div class="v5-arrow" aria-hidden="true">↓</div>
@@ -5071,6 +6016,15 @@ class Solution {
           <div class="v5-branch yes" role="group"><strong id="v5YesLabel">YES · CONTINUE</strong><span id="v5Yes"></span><span id="v5Update"></span><small id="v5Repeat">↻ Repeat the check</small></div>
           <div class="v5-branch no" role="group"><strong id="v5NoLabel">NO · FINISH</strong><span id="v5No"></span><span id="v5Result"></span></div>
         </div>
+      </div>
+      </div>
+      <div data-sub-panel="steps" hidden>
+        <p class="v5-algorithm-note">Every step of the best solution, in order, with the reason behind it.</p>
+        <ol class="v7-steps" id="v7Steps"></ol>
+      </div>
+      <div data-sub-panel="dry" hidden>
+        <p class="v5-algorithm-note" id="v7DryNote"></p>
+        <div id="v7Dry"></div>
       </div>
     </section>
     `;
@@ -5159,6 +6113,47 @@ class Solution {
     .v5-algorithm-note{color:var(--muted);line-height:1.55}
     .v5-efficiency{padding:12px 14px;margin:12px 0;border:1px solid var(--line);border-radius:9px;background:var(--accentbg);line-height:1.5}
     .v5-efficiency p{margin:5px 0}
+    .v7-subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 12px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+    .v7-subtab{border:0;background:transparent;padding:7px 14px;border-radius:7px;font-weight:700;color:var(--muted);cursor:pointer}
+    .v7-subtab.active{background:var(--paper);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+    .v7-stepper{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--paper);margin-bottom:18px}
+    .v7-step-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+    .v7-step-controls button{padding:6px 11px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);font-weight:700;cursor:pointer}
+    .v7-step-controls button:disabled{opacity:.4;cursor:default}
+    .v7-step-controls #v7StepPlay{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+    .v7-step-controls input[type=range]{flex:1;min-width:120px;width:auto;padding:0}
+    .v7-step-count{font-weight:700;color:var(--muted);white-space:nowrap}
+    .v7-step-head{display:flex;gap:8px;align-items:center}
+    .v7-step-head strong{font-size:15px}
+    .v7-step-text{margin:6px 0 10px;font-size:14px}
+    .v7-stage{min-height:60px;padding:8px 0}
+    .v7-lists{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+    .v7-list{display:flex;flex-wrap:wrap;align-items:center;gap:3px;padding:4px 6px;border-radius:7px}
+    .v7-list-name{font:700 12px ui-monospace,Consolas,monospace;color:var(--accent);min-width:110px}
+    .v7-list-cell{min-width:28px;padding:4px 7px;text-align:center;border:1px solid var(--ink);border-radius:4px;font:600 12px ui-monospace,Consolas,monospace;background:var(--paper)}
+    .v7-list-empty{color:var(--muted);font-style:italic;font-size:12px}
+    .v7-vars{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .v7-chip{padding:4px 9px;border:1px solid var(--line);border-radius:14px;font:12px ui-monospace,Consolas,monospace;background:var(--bg)}
+    .v7-chip b{color:var(--accent)}
+    .v7-changed{background:var(--medbg)!important;border-color:var(--med)!important}
+    .v7-legend{margin:10px 0 0;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .v7-key{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--line);margin-left:6px}
+    .v7-key.hi{background:var(--accentbg);border-color:var(--accent)}.v7-key.good{background:var(--easybg);border-color:var(--easy)}.v7-key.med{background:var(--medbg);border-color:var(--med)}.v7-key.win{border:2px dashed var(--accent)}
+    .dg-pointer{fill:var(--accent);font-size:11px;font-weight:800}
+    .v7-steps{margin:6px 0 22px;padding:0;list-style:none;counter-reset:v7}
+    .v7-steps li{counter-increment:v7;position:relative;padding:9px 12px 9px 46px;margin:0 0 7px;border:1px solid var(--line);border-radius:9px;background:var(--paper);line-height:1.5}
+    .v7-steps li::before{content:counter(v7);position:absolute;left:11px;top:8px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--paper);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+    .v7-steps li strong{display:block;color:var(--ink);margin-bottom:2px}
+    .v7-steps li span{color:var(--ink)}
+    .v7-dry-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:9px;margin-bottom:20px}
+    .v7-dry-table{width:100%;border-collapse:collapse;table-layout:auto;font-size:12.5px}
+    .v7-dry-table th{position:static;background:var(--bg);text-align:left;padding:7px 9px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+    .v7-dry-table td{padding:7px 9px;border-top:1px solid var(--line);vertical-align:top}
+    .v7-dry-table td:first-child{color:var(--muted);font-weight:700;width:28px}
+    .v7-dry-table td strong{display:block}
+    .v7-badge{display:inline-block;padding:2px 7px;border-radius:12px;background:var(--accentbg);color:var(--accent);font-size:10.5px;font-weight:800;white-space:nowrap}
+    .v7-state{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;overflow-wrap:anywhere}
+    .v7-state b{color:var(--accent);font-weight:700}
     .v5-flowchart{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0 24px}
     .v5-flow-node,.v5-branch{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:min(100%,520px);min-height:64px;padding:12px 16px;text-align:center;border:1px solid var(--line);border-radius:14px;background:var(--paper);line-height:1.5}
     .v5-flow-node strong,.v5-branch strong{font-size:12px;letter-spacing:.04em}
@@ -5627,29 +6622,12 @@ class Solution {
     let input = row.querySelector(".example code")?.textContent.trim() || "See problem statement";
     let output = row.querySelector(".output code")?.textContent.trim() || "See problem statement";
     switch (number) {
-      case "1926":
-        input = 'maze = [["+", "+", "+"], [".", ".", "."], ["+", "+", "+"]], entrance = [1, 0]';
-        output = "2";
-        break;
       case "2095":
         input = "head = [1,3,4,7,1,2,6]";
         output = "head = [1,3,4,1,2,6]";
         break;
-      case "1004":
-        output = "7";
-        break;
       case "1448":
         input = "root = [3,1,4]";
-        break;
-      case "649":
-        output = "'Dire'";
-        break;
-      case "1466":
-        output = "2";
-        break;
-      case "2542":
-        input = "nums1 = [1,3,3,2], nums2 = [2,1,3,4], k = 3";
-        output = "12";
         break;
     }
     const difficulty = row.cells[3].textContent.trim();
@@ -6892,8 +7870,10 @@ class Solution {
         break;
       }
       case "1926": {
-        const maze = [["+", "+", "+"], [".", ".", "."], ["+", "+", "+"]];
-        const entrance = [1, 0];
+        const parsedMaze = array("maze");
+        const maze = parsedMaze.length ? parsedMaze.map(row => [...row]) : [["+", "+", "+"], [".", ".", "."], ["+", "+", "+"]];
+        const parsedEntrance = array("entrance");
+        const entrance = parsedEntrance.length === 2 ? parsedEntrance : [1, 0];
         const queue = [[entrance[0], entrance[1], 0]];
         const visited = new Set([entrance.join(",")]);
         scanStart("Run breadth-first search from the entrance through open cells. The first border cell reached is the nearest exit.", {
@@ -7752,6 +8732,7 @@ class Solution {
       card.querySelector("#v5Repeat").textContent = algorithm.repeat || "↻ Repeat the check";
       const exampleInput = row.querySelector(".example code")?.textContent.trim() || "See problem statement";
       const exampleOutput = row.querySelector(".output code")?.textContent.trim() || "See problem statement";
+      renderAlgorithmDetails(card, number, exampleInput, exampleOutput);
       card.querySelector("#v2Title").textContent = `${number} — ${title}`;
       card.querySelector("#v2Meta").textContent = row.querySelector(".pattern").textContent.trim();
       card.querySelector("#v2Remember").textContent = answer && answer.remember
