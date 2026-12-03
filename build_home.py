@@ -39,6 +39,8 @@ for cat, color, folders in CATS:
         if hub: links.append(("Knowledge hub", rel(hub)))
         for lh in sorted((d / "lab").glob("*.html")) if (d / "lab").is_dir() else []:
             links.append(("Lab: " + lh.stem.replace("_", " ").title(), rel(lh)))
+        for vh in sorted((d / "VERSION_TOPICS").glob("*.html")) if (d / "VERSION_TOPICS").is_dir() else []:
+            links.append(("Version-wise learning hub", rel(vh)))
         sections, total = [], 0
         if mds:
             cur = None

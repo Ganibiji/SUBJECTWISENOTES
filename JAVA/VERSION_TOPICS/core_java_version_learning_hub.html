@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Core Java — Version-wise Learning Hub</title>
+<style>
+:root{--bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#667085;--line:#e6eaf0;--accent:#315efb;--accent-soft:#edf1ff;--green:#13845b;--amber:#a65b00;--code:#111827;--shadow:0 8px 24px rgba(20,35,70,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,Segoe UI,Arial,sans-serif}
+header{height:66px;background:#101a33;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:5}
+.brand{font-size:18px;font-weight:750;letter-spacing:.2px}.brand span{color:#8da7ff}.header-right{color:#c8d2ea;font-size:12px}
+.app{display:grid;grid-template-columns:285px minmax(0,1fr);min-height:calc(100vh - 66px)}
+aside{background:#fff;border-right:1px solid var(--line);height:calc(100vh - 66px);position:sticky;top:66px;overflow:auto;padding:18px 14px}
+.search{width:100%;border:1px solid var(--line);border-radius:9px;padding:11px 12px;font-size:13px;outline:none}.search:focus{border-color:var(--accent)}
+.side-label{font-size:10px;font-weight:800;color:#8992a5;letter-spacing:1.1px;margin:20px 9px 8px}
+.tree button{width:100%;border:0;background:transparent;text-align:left;padding:8px 9px;border-radius:7px;color:#39445b;cursor:pointer;font:inherit;font-size:13px}
+.tree button:hover{background:#f3f5fa}.tree button.active{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.tree .group{font-weight:750;color:#26324a;display:flex;justify-content:space-between;align-items:center}
+.tree .children{padding-left:13px;border-left:1px solid #e7eaf1;margin:2px 0 7px 12px}.tree .topic{font-size:12px;padding:6px 9px}
+main{padding:26px;max-width:1500px;width:100%;margin:0 auto}
+.hero{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:22px}
+h1{font-size:26px;line-height:1.2;margin:0 0 7px;letter-spacing:-.6px}.sub{color:var(--muted);max-width:760px}
+.pill{display:inline-block;padding:4px 9px;border-radius:99px;background:#edf1ff;color:#315efb;font-size:11px;font-weight:750;margin:0 5px 5px 0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 24px}
+.stat,.card,.detail,.callout{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.stat{padding:14px 16px}.stat strong{display:block;font-size:23px}.stat small{color:var(--muted)}
+.section-head{display:flex;justify-content:space-between;align-items:end;margin:22px 0 12px}.section-head h2{font-size:17px;margin:0}.section-head span{color:var(--muted);font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.card{padding:15px;text-align:left;cursor:pointer;transition:.15s;min-height:160px;color:inherit}.card:hover{border-color:#9aafff;transform:translateY(-2px)}.card.selected{border:1.5px solid var(--accent);background:#f8f9ff}
+.card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}.version{font-size:20px;font-weight:800}.year{font-size:11px;color:var(--muted)}.card p{margin:0;color:#566176;font-size:12px}.subtopics{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.subtopic{font-size:10px;line-height:1.35;padding:3px 6px;border:1px solid #e7eaf1;border-radius:5px;color:#46536b;background:#fafbfe}.tag{font-size:10px;border-radius:5px;padding:3px 6px;background:#e9f7f0;color:var(--green);font-weight:800}.tag.feature{background:#fff4e5;color:var(--amber)}
+.content-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;margin-top:18px}
+.detail{padding:22px;min-height:420px}.detail h2{font-size:22px;margin:4px 0 8px}.detail h3{font-size:15px;margin:20px 0 7px}.detail p{color:#475467;margin:8px 0}.detail ul{padding-left:20px;color:#475467}.detail li{margin:5px 0}
+.code{background:var(--code);color:#e5e7eb;border-radius:9px;padding:15px;overflow:auto;font:12px/1.65 Consolas,Monaco,monospace;white-space:pre;margin:10px 0}.code-label{font-size:11px;color:#8992a5;font-weight:800;letter-spacing:.8px;margin-top:15px}
+.side-info{display:flex;flex-direction:column;gap:12px}.callout{padding:16px}.callout h3{font-size:13px;margin:0 0 8px}.callout p{font-size:12px;color:var(--muted);margin:0}.callout a{color:var(--accent)}
+.lesson-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.lesson-nav button,.filter-btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 10px;font-size:12px;cursor:pointer;color:#344054}.lesson-nav button:hover,.filter-btn:hover{border-color:var(--accent);color:var(--accent)}
+.empty{padding:24px;color:var(--muted);text-align:center}
+.lead{font-size:15px;color:#344054!important}.covered{font-size:12px}
+.status{display:inline-block;margin-left:6px;font-size:10px;font-weight:800;padding:4px 8px;border-radius:99px;letter-spacing:.4px}
+.st-perm{background:#e9f7f0;color:#13845b}.st-prev{background:#fff4e5;color:#a65b00}.st-inc{background:#f3e8ff;color:#7a2db8}.st-wd{background:#fde8e8;color:#b42318}.st-info{background:#eef2f6;color:#475467}
+.timeline{margin:10px 0;font-size:12px;color:#475467}.chip{border:1px solid var(--line);background:#fafbfe;border-radius:99px;padding:3px 9px;margin:3px 4px 0 0;font-size:11px;cursor:pointer;color:#344054}.chip:hover{border-color:var(--accent);color:var(--accent)}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:18px 0 0;flex-wrap:wrap}
+.tab{border:0;background:transparent;padding:10px 16px;font:inherit;font-weight:700;color:#667085;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tab:hover{color:var(--accent)}.tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-body{padding-top:14px}
+.subtabs{display:inline-flex;background:#f1f4f9;border-radius:9px;padding:3px;margin-bottom:6px}
+.stab{border:0;background:transparent;padding:6px 16px;border-radius:7px;font:inherit;font-size:13px;font-weight:700;color:#667085;cursor:pointer}.stab.on{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.exp-sec{border-left:3px solid var(--accent-soft);padding:2px 0 2px 14px;margin:14px 0}.exp-sec h3{margin:4px 0 6px!important;color:#1d2939}
+.te p,.te li{font-size:15px;line-height:1.85}
+code.ic{background:#f1f4f9;border:1px solid #e4e8f0;border-radius:4px;padding:1px 5px;font:12px Consolas,Monaco,monospace;color:#b42318}
+.ex{margin:0 0 22px}.ex-h{font-weight:800;font-size:14px;color:#1d2939}.ex-note{background:#f8f9ff;border:1px solid #e3e8ff;border-radius:9px;padding:6px 14px;font-size:13px}
+.qa-tools{display:flex;gap:8px;margin-bottom:10px}
+details.qa{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:#fff}
+details.qa summary{cursor:pointer;padding:12px 14px;font-weight:650;list-style:none;display:flex;gap:10px;align-items:flex-start}details.qa summary::-webkit-details-marker{display:none}
+details.qa[open] summary{border-bottom:1px solid var(--line);background:#fafbfe;border-radius:10px 10px 0 0}
+.qn{flex:none;background:var(--accent);color:#fff;border-radius:6px;font-size:11px;padding:2px 7px;margin-top:2px}
+.qa-a{padding:4px 16px 10px;color:#475467}
+footer{color:#8a93a5;font-size:11px;padding:24px 0;text-align:center}
+@media(max-width:1100px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.content-grid{grid-template-columns:1fr}.side-info{display:grid;grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.app{grid-template-columns:1fr}aside{position:relative;top:0;height:auto;max-height:320px;border-right:0;border-bottom:1px solid var(--line)}main{padding:18px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}header{padding:0 15px}.hero{display:block}}
+@media(max-width:430px){.cards{grid-template-columns:1fr 1fr}.card{padding:11px}.version{font-size:17px}}
+</style>
+</head>
+<body>
+<header><div class="brand">CORE JAVA <span>LEARNING HUB</span></div><div class="header-right"><a href="../../index.html" style="color:#8da7ff;text-decoration:none;font-weight:700;margin-right:14px">← Home</a><a href="../java_knowledge_hub.html" style="color:#8da7ff;text-decoration:none;font-weight:700;margin-right:14px">Java hub</a>Version roadmap · Concepts · Examples</div></header>
+<div class="app">
+<aside>
+<input class="search" id="search" placeholder="Search versions or topics…" autocomplete="off">
+<div class="side-label">LEARNING NAVIGATION</div>
+<div class="tree" id="tree"></div>
+</aside>
+<main>
+<div class="hero">
+ <div><h1>Master Core Java, version by version</h1><div class="sub">Explore the foundations first, then understand what each Java release introduced. Select a version card or a topic in the left tree to open an architect-level lesson with three tabs: <b>Explanation</b> (English / తెలుగు), <b>Examples</b> and <b>Interview Questions</b>.</div></div>
+ <div><span class="pill">Java 8 → 27</span><span class="pill">Beginner → Architect</span></div>
+</div>
+<div class="stats">
+ <div class="stat"><strong>20</strong><small>Release milestones (Java 8–27)</small></div>
+ <div class="stat"><strong>69</strong><small>Detailed lessons (124 topics)</small></div>
+ <div class="stat"><strong>268</strong><small>Interview Q&amp;A with answers</small></div>
+ <div class="stat"><strong>179</strong><small>Code examples · EN + తెలుగు</small></div>
+</div>
+<div class="section-head"><h2>Java release dashboard</h2><span>Choose a card to see its important topics</span></div>
+<div class="cards" id="cards"></div>
+<div class="section-head"><h2 id="selectedHeading">Start with Core Java foundations</h2><span id="selectedMeta">Select a topic to begin</span></div>
+<div class="content-grid">
+ <article class="detail" id="detail"><div class="pill">FOUNDATION TRACK</div><h2>How to study Core Java</h2><p>Core Java is the language and standard library knowledge used to build Java applications. Learn the concepts in layers: syntax, object-oriented programming, core APIs, concurrency, JVM internals and modern language features.</p><h3>Recommended sequence</h3><ol><li>Language basics: variables, types, operators, conditions, loops and methods.</li><li>Object-oriented programming: classes, objects, constructors, inheritance, polymorphism, abstraction and encapsulation.</li><li>Everyday APIs: String, arrays, collections, generics, exceptions, dates, I/O and streams.</li><li>Advanced runtime: threads, concurrency, JVM memory, garbage collection, class loading and performance.</li><li>Modern Java: lambdas, streams, records, sealed classes, pattern matching and virtual threads.</li></ol><h3>Learning method</h3><p>For every topic: understand the problem it solves, trace a small example by hand, type the code yourself, change the input, predict the output, then explain the trade-offs aloud.</p></article>
+ <div class="side-info">
+  <div class="callout"><h3>How the left tree works</h3><p>Expand a Java version or the Foundation track. Click any topic to load its detailed lesson here. Search filters the tree and release cards.</p></div>
+  <div class="callout"><h3>Version note</h3><p>Java 27 is the latest feature release as of December 2026. Java 25 is the latest LTS release; Java 21 and 17 are also important LTS baselines.</p></div>
+  <div class="callout"><h3>Interview focus</h3><p>Do not memorize release names only. Be able to explain why a feature exists, when to use it, its limitations and how it changes older code.</p></div>
+  <div class="callout"><h3>Official references</h3><p><a href="https://docs.oracle.com/javase/26/language/" target="_blank" rel="noreferrer">Java Language Guide</a><br><a href="https://dev.java/learn/" target="_blank" rel="noreferrer">dev.java learning path</a><br><a href="https://www.oracle.com/java/technologies/javase/jdk-relnotes-index.html" target="_blank" rel="noreferrer">JDK release notes</a></p></div>
+ </div>
+</div>
+<footer>Self-contained learning dashboard · Examples target modern Java unless a release is specified · Preview features are labelled separately</footer>
+</main>
+</div>
+<script src="content/k_foundations1.js"></script>
+<script src="content/k_foundations2.js"></script>
+<script src="content/k_java8_11.js"></script>
+<script src="content/k_java9_11.js"></script>
+<script src="content/k_java12_17.js"></script>
+<script src="content/k_java12_18_platform.js"></script>
+<script src="content/k_java18_21.js"></script>
+<script src="content/k_java22_27.js"></script>
+<script>
+window.K = window.K || {};
+const foundations = [
+ {id:"basics",name:"Java fundamentals",desc:"How Java source becomes a running program; types, variables, operators, control flow and methods."},
+ {id:"oop",name:"OOP: class, object and four pillars",desc:"Model real concepts with classes and objects: encapsulation, inheritance, polymorphism, abstraction."},
+ {id:"strings",name:"String, StringBuilder and immutability",desc:"Why String is immutable, how the string pool works, and when to use StringBuilder."},
+ {id:"arrays",name:"Arrays and multidimensional arrays",desc:"Fixed-size, index-based contiguous storage and the patterns built on it."},
+ {id:"methods",name:"Methods, parameters and pass-by-value",desc:"Break work into reusable operations and understand how Java passes arguments."},
+ {id:"collections",name:"Collections Framework",desc:"Choose List, Set, Queue, Deque and Map based on ordering, uniqueness and lookup needs."},
+ {id:"generics",name:"Generics and wildcards",desc:"Compile-time type safety, type erasure and PECS."},
+ {id:"exceptions",name:"Exception handling",desc:"try/catch/finally, checked vs unchecked, and error-handling architecture."},
+ {id:"lambdas",name:"Functional interfaces and lambdas",desc:"Behaviour as a value using functional interfaces and lambda expressions."},
+ {id:"streams",name:"Stream API",desc:"Lazy pipelines of source → intermediate operations → terminal operation."},
+ {id:"io",name:"I/O, NIO and files",desc:"Streams, readers/writers, buffers, channels, Path and Files."},
+ {id:"threads",name:"Threads and concurrency",desc:"Run tasks concurrently and coordinate shared state safely (JMM, locks, executors)."},
+ {id:"jvm",name:"JVM, memory and garbage collection",desc:"Class loading, runtime memory areas, JIT and garbage collectors."},
+ {id:"equals",name:"Object methods: equals, hashCode, toString",desc:"Logical equality and hashing contracts that collections depend on."},
+ {id:"annotations",name:"Annotations and reflection",desc:"Metadata on code and runtime inspection — the engine behind frameworks."}
+];
+// [name, short description, knowledge key, status]
+const versions = [
+{v:8,year:2014,lts:true,summary:"The modern Java foundation",topics:[
+ ["Lambda expressions","Behaviour as a compact function instead of an anonymous class.","lambdas","Permanent"],
+ ["Functional interfaces","Predicate, Function, Consumer, Supplier and custom SAM types.","lambdas","Permanent"],
+ ["Stream API","Filter, map, sort, reduce and collect data using pipelines.","streams","Permanent"],
+ ["Method references","Refer to an existing method with :: syntax.","methodref","Permanent"],
+ ["Optional","A return type that models a possibly-absent value.","optional","Permanent"],
+ ["Default and static interface methods","Evolve interfaces without breaking implementers.","defaultmethods","Permanent"],
+ ["New Date-Time API","java.time: LocalDate, Instant, ZonedDateTime, Duration, Period.","datetime","Permanent"],
+ ["CompletableFuture","Compose asynchronous computations and handle completion.","completablefuture","Permanent"],
+ ["Base64 and repeating annotations","Standard Base64 codec and @Repeatable annotations.","base64","Permanent"]]},
+{v:9,year:2017,lts:false,summary:"Modularity and improved APIs",topics:[
+ ["Java Platform Module System","module-info.java with requires/exports; strong encapsulation.","jpms","Permanent"],
+ ["JShell","Interactive REPL for Java.","jshell","Permanent"],
+ ["Collection factory methods","List.of, Set.of, Map.of — unmodifiable collections.","collfactory","Permanent"],
+ ["Private interface methods","Share code between default methods.","defaultmethods","Permanent"],
+ ["Try-with-resources improvements","Use effectively-final variables as resources.","exceptions","Permanent"],
+ ["Stream API additions","takeWhile, dropWhile, ofNullable, iterate with predicate.","streamevo","Permanent"],
+ ["Process API updates","ProcessHandle: inspect and manage OS processes.","processapi","Permanent"]]},
+{v:10,year:2018,lts:false,summary:"Local variable type inference",topics:[
+ ["var for local variables","Compiler infers a local variable's static type.","var","Permanent"],
+ ["Unmodifiable collection copy","List.copyOf, Set.copyOf, Map.copyOf.","collfactory","Permanent"],
+ ["Application class-data sharing","Share class metadata to improve startup and footprint.","cds","Permanent"],
+ ["Parallel full GC for G1","G1's worst-case full GC made parallel.","gc","Permanent"]]},
+{v:11,year:2018,lts:true,summary:"LTS release and standard HTTP client",topics:[
+ ["Standard HTTP Client","java.net.http.HttpClient — HTTP/1.1, HTTP/2, sync and async.","httpclient","Permanent"],
+ ["Single-file source execution","Run java Hello.java without javac.","compactsource","Permanent"],
+ ["String API additions","isBlank, lines, strip, repeat.","stringevo","Permanent"],
+ ["Files readString/writeString","Whole-file text operations in one call.","io","Permanent"],
+ ["Nest-based access control","JVM-level private access between nested classes.","nestmates","Permanent"],
+ ["Java Flight Recorder","Low-overhead production profiling, now open source.","jfr","Permanent"]]},
+{v:12,year:2019,lts:false,summary:"Small language and runtime improvements",topics:[
+ ["Switch expressions preview","Value-producing switch (permanent in Java 14).","switchexpr","Preview"],
+ ["String.indent and transform","Indent text and apply a function to a string.","stringevo","Permanent"],
+ ["Compact Number Formatting","Locale-aware 1K / 1M style formatting.","compactnum","Permanent"],
+ ["JVM constants API","Nominal descriptors for class-file constants.","constantsapi","Permanent"]]},
+{v:13,year:2019,lts:false,summary:"Text blocks preview",topics:[
+ ["Text blocks preview","Multiline string literals (permanent in Java 15).","textblocks","Preview"],
+ ["Switch expression second preview","yield introduced for block results.","switchexpr","Preview"],
+ ["Dynamic CDS archives","Archive application classes at exit.","cds","Permanent"]]},
+{v:14,year:2020,lts:false,summary:"Switch expressions become permanent",topics:[
+ ["Switch expressions","Arrow labels and yield; exhaustive value switch.","switchexpr","Permanent"],
+ ["Records preview","Data-carrier classes (permanent in Java 16).","records","Preview"],
+ ["Pattern matching for instanceof preview","Test-and-bind (permanent in Java 16).","patterninstanceof","Preview"],
+ ["Helpful NullPointerExceptions","Messages that name exactly what was null.","helpfulnpe","Permanent"],
+ ["Text blocks second preview","Refinements before Java 15.","textblocks","Preview"]]},
+{v:15,year:2020,lts:false,summary:"Text blocks and sealed classes preview",topics:[
+ ["Text blocks permanent","Readable SQL/JSON/HTML literals.","textblocks","Permanent"],
+ ["Sealed classes preview","Restrict subclasses (permanent in Java 17).","sealed","Preview"],
+ ["Records second preview","Refinements before Java 16.","records","Preview"],
+ ["Hidden classes","Framework-generated classes not discoverable by name.","hiddenclasses","Permanent"],
+ ["Edwards-Curve cryptography (EdDSA)","Modern, fast digital signatures (Ed25519).","eddsa","Permanent"]]},
+{v:16,year:2021,lts:false,summary:"Records and pattern matching become permanent",topics:[
+ ["Records permanent","Compact immutable data carriers.","records","Permanent"],
+ ["Pattern matching for instanceof permanent","No separate cast after a type test.","patterninstanceof","Permanent"],
+ ["Stream.toList","Unmodifiable list straight from a stream.","streamevo","Permanent"],
+ ["Unix-domain socket channels","Fast local IPC through SocketChannel.","unixsockets","Permanent"],
+ ["jpackage tool","Native installers for Java apps.","jpackage","Permanent"],
+ ["Strong encapsulation of JDK internals","--illegal-access defaults to deny.","strongencap","Permanent"]]},
+{v:17,year:2021,lts:true,summary:"LTS release and sealed classes",topics:[
+ ["Sealed classes permanent","sealed / permits / non-sealed hierarchies.","sealed","Permanent"],
+ ["Pattern matching for switch preview","Type patterns in switch (permanent in Java 21).","patternswitch","Preview"],
+ ["Strong encapsulation","JDK internals strongly encapsulated — no override flag.","strongencap","Permanent"],
+ ["Foreign Function & Memory API incubator","Safer JNI replacement (permanent in Java 22).","ffm","Incubator"],
+ ["Random Generator API","RandomGenerator interface and new algorithms.","randomgen","Permanent"]]},
+{v:18,year:2022,lts:false,summary:"Modern defaults and tooling",topics:[
+ ["Simple Web Server","jwebserver for static files in development.","webserver","Permanent"],
+ ["UTF-8 by default","Default charset is UTF-8 everywhere.","utf8","Permanent"],
+ ["Code snippets in Java API documentation","@snippet tag with validated examples.","javadocevo","Permanent"],
+ ["Vector API incubator","SIMD computations in pure Java.","vectorapi","Incubator"]]},
+{v:19,year:2022,lts:false,summary:"Virtual threads preview",topics:[
+ ["Virtual threads preview","Lightweight threads (permanent in Java 21).","vthreads","Preview"],
+ ["Record patterns preview","Deconstruct records (permanent in Java 21).","recordpatterns","Preview"],
+ ["Pattern matching for switch preview","Third preview.","patternswitch","Preview"],
+ ["Structured concurrency incubator","Treat related tasks as one unit.","structured","Incubator"],
+ ["Foreign Function & Memory preview","First preview.","ffm","Preview"]]},
+{v:20,year:2023,lts:false,summary:"Concurrency previews refined",topics:[
+ ["Virtual threads second preview","Refinements before Java 21.","vthreads","Preview"],
+ ["Record patterns second preview","Refinements before Java 21.","recordpatterns","Preview"],
+ ["Pattern matching for switch fourth preview","Refinements before Java 21.","patternswitch","Preview"],
+ ["Scoped values incubator","Immutable context sharing, ThreadLocal alternative.","scopedvalues","Incubator"],
+ ["Structured concurrency second incubator","Refinements.","structured","Incubator"]]},
+{v:21,year:2023,lts:true,summary:"LTS release: virtual threads and modern patterns",topics:[
+ ["Virtual threads permanent","Millions of cheap threads for blocking I/O.","vthreads","Permanent"],
+ ["Sequenced collections","getFirst/getLast/reversed on ordered collections.","sequenced","Permanent"],
+ ["Record patterns permanent","Nested deconstruction in instanceof/switch.","recordpatterns","Permanent"],
+ ["Pattern matching for switch permanent","Exhaustive type-based switch with guards.","patternswitch","Permanent"],
+ ["String templates preview","Previewed then withdrawn in Java 23.","stringtemplates","Withdrawn"],
+ ["Structured concurrency preview","Still preview.","structured","Preview"],
+ ["Scoped values preview","Still preview.","scopedvalues","Preview"],
+ ["Generational ZGC","Young/old generations for ZGC.","gc","Permanent"]]},
+{v:22,year:2024,lts:false,summary:"Foreign memory and language ergonomics",topics:[
+ ["Foreign Function & Memory API permanent","Arena, MemorySegment, Linker.","ffm","Permanent"],
+ ["Statements before super() preview","Became flexible constructor bodies (Java 25).","flexctor","Preview"],
+ ["Stream Gatherers preview","Custom intermediate operations.","gatherers","Preview"],
+ ["Unnamed variables and patterns","_ for intentionally unused variables.","unnamed","Permanent"],
+ ["Class-File API preview","Parse/generate/transform bytecode.","classfile","Preview"]]},
+{v:23,year:2024,lts:false,summary:"More expressive Java and concurrency",topics:[
+ ["Markdown documentation comments","/// Markdown Javadoc.","javadocevo","Permanent"],
+ ["Module import declarations preview","import module java.base;","moduleimport","Preview"],
+ ["Primitive types in patterns preview","Primitive patterns in instanceof/switch.","primitivepatterns","Preview"],
+ ["Stream Gatherers second preview","Refinements.","gatherers","Preview"],
+ ["Structured concurrency preview","Refinements.","structured","Preview"],
+ ["Implicitly declared classes and instance main preview","void main() programs.","compactsource","Preview"]]},
+{v:24,year:2025,lts:false,summary:"Performance, startup and language previews",topics:[
+ ["Class-File API permanent","java.lang.classfile is final.","classfile","Permanent"],
+ ["Stream Gatherers permanent","Gatherers.windowFixed, fold, scan, mapConcurrent.","gatherers","Permanent"],
+ ["Ahead-of-Time class loading and linking","AOT cache for faster startup.","aot","Permanent"],
+ ["Scoped values fourth preview","Final refinements.","scopedvalues","Preview"],
+ ["Flexible constructor bodies preview","Validate before super().","flexctor","Preview"],
+ ["Module import declarations second preview","Refinements.","moduleimport","Preview"],
+ ["Simple source files and instance main preview","Refinements.","compactsource","Preview"]]},
+{v:25,year:2025,lts:true,summary:"LTS release: simpler Java and flexible constructors",topics:[
+ ["Compact source files and instance main methods","void main() without a class declaration.","compactsource","Permanent"],
+ ["Module import declarations","import module in ordinary code.","moduleimport","Permanent"],
+ ["Flexible constructor bodies","Statements before super(...)/this(...).","flexctor","Permanent"],
+ ["Scoped values","Final, permanent API.","scopedvalues","Permanent"],
+ ["Stable values preview","Lazily initialized, JIT-trusted constants.","stablevalues","Preview"],
+ ["Structured concurrency fifth preview","New StructuredTaskScope.open() API.","structured","Preview"],
+ ["Primitive types in patterns third preview","Refinements.","primitivepatterns","Preview"]]},
+{v:26,year:2026,lts:false,summary:"Language evolution and runtime refinements",topics:[
+ ["Primitive types in patterns fourth preview","Still preview.","primitivepatterns","Preview"],
+ ["HTTP/3 support","HttpClient can negotiate HTTP/3 (QUIC).","httpclient","Permanent"],
+ ["Lazy constants preview","Stable values renamed/reshaped as LazyConstant.","stablevalues","Preview"],
+ ["Structured concurrency sixth preview","Refinements.","structured","Preview"],
+ ["Vector API incubator","Still incubating, waiting for Valhalla.","vectorapi","Incubator"]]},
+{v:27,year:2026,lts:false,summary:"Latest feature release (September 2026)",topics:[
+ ["Primitive types in patterns preview","Preview continues.","primitivepatterns","Preview"],
+ ["JDK 27 platform updates","Read release notes for library/runtime/security changes.","preview","Info"],
+ ["Preview-feature discipline","How to adopt preview/incubator features safely.","preview","Info"]]}
+];
+
+const allTopics=[...foundations.map(t=>({...t,kind:"foundation",ref:t.id}))];
+versions.forEach(ver=>ver.topics.forEach((t,i)=>allTopics.push({id:`j${ver.v}-${i}`,name:t[0],desc:t[1],ref:t[2],status:t[3],kind:"version",version:ver.v})));
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function inline(s){return esc(s).replace(/«([^»]+)»/g,"<code class='ic'>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");}
+function rich(text){
+ const out=[];let list=[];
+ const flush=()=>{if(list.length){out.push("<ul>"+list.map(l=>"<li>"+inline(l)+"</li>").join("")+"</ul>");list=[];}};
+ String(text).split("\n").forEach(line=>{const l=line.trim();if(!l){flush();return}if(l.startsWith("- ")){list.push(l.slice(2))}else{flush();out.push("<p>"+inline(l)+"</p>")}});
+ flush();return out.join("");
+}
+const tree=document.getElementById("tree"),cards=document.getElementById("cards"),detail=document.getElementById("detail");
+let selected=null,expanded=new Set(["foundation","v8","v21","v25","v27"]),tab="exp",lang="en";
+
+function renderTree(filter=""){
+ tree.innerHTML="";const q=filter.toLowerCase();
+ const addGroup=(id,label,items)=>{
+  const visible=items.filter(t=>(label+" "+t.name+" "+(t.desc||"")).toLowerCase().includes(q));
+  if(!visible.length&&q)return;
+  const open=expanded.has(id)||!!q;const group=document.createElement("div");
+  const b=document.createElement("button");b.className="group";b.innerHTML=`<span>${esc(label)}</span><span>${open?"−":"+"}</span>`;
+  b.onclick=()=>{expanded.has(id)?expanded.delete(id):expanded.add(id);renderTree(document.getElementById("search").value)};
+  group.appendChild(b);
+  if(open){const c=document.createElement("div");c.className="children";
+   visible.forEach(t=>{const x=document.createElement("button");x.className="topic"+(selected===t.id?" active":"");x.textContent=t.name;x.onclick=()=>selectTopic(t.id);c.appendChild(x)});
+   group.appendChild(c)}
+  tree.appendChild(group);
+ };
+ addGroup("foundation","Core Java foundations",allTopics.filter(t=>t.kind==="foundation"));
+ versions.forEach(v=>addGroup("v"+v.v,`Java ${v.v}${v.lts?" · LTS":""}`,allTopics.filter(t=>t.version===v.v)));
+}
+function renderCards(filter=""){
+ cards.innerHTML="";
+ versions.filter(v=>String(v.v).includes(filter)||v.summary.toLowerCase().includes(filter.toLowerCase())).forEach(v=>{
+  const b=document.createElement("button");b.className="card"+(selected&&selected.startsWith("j"+v.v+"-")?" selected":"");
+  b.innerHTML=`<div class="card-top"><span class="version">Java ${v.v}</span><span class="${v.lts?"tag":"tag feature"}">${v.lts?"LTS":"FEATURE"}</span></div><div class="year">${v.year} · ${v.topics.length} subtopics</div><p>${esc(v.summary)}</p><div class="subtopics">${v.topics.map(t=>`<span class="subtopic">${esc(t[0])}</span>`).join("")}</div>`;
+  b.onclick=()=>{expanded.add("v"+v.v);renderTree(document.getElementById("search").value);document.getElementById("selectedHeading").scrollIntoView({behavior:"smooth",block:"start"});selectTopic(`j${v.v}-0`)};
+  cards.appendChild(b);
+ });
+}
+function sectionsHtml(secs){
+ if(!secs||!secs.length)return `<div class="empty">Content not available yet.</div>`;
+ return secs.map(([h,b])=>`<section class="exp-sec"><h3>${inline(h)}</h3>${rich(b)}</section>`).join("");
+}
+function relatedVersions(ref,selfId){
+ const rel=allTopics.filter(t=>t.ref===ref&&t.kind==="version"&&t.id!==selfId);
+ if(!rel.length)return"";
+ return `<div class="timeline"><strong>Feature timeline:</strong> ${rel.map(t=>`<button class="chip" data-id="${t.id}">Java ${t.version} · ${esc(t.status)}</button>`).join("")}</div>`;
+}
+function body(t){
+ const k=K[t.ref]||{};
+ if(tab==="exp"){
+  return `<div class="subtabs"><button class="stab ${lang==="en"?"on":""}" data-lang="en">English</button><button class="stab ${lang==="te"?"on":""}" data-lang="te">తెలుగు</button></div>
+  <div class="${lang==="te"?"te":""}">${sectionsHtml(k[lang])}</div>`;
+ }
+ if(tab==="ex"){
+  if(!k.ex||!k.ex.length)return `<div class="empty">Examples not available yet.</div>`;
+  return k.ex.map(([title,code,note],i)=>`<div class="ex"><div class="ex-h">Example ${i+1}: ${inline(title)}</div><pre class="code">${esc(code)}</pre>${note?`<div class="ex-note">${rich(note)}</div>`:""}</div>`).join("");
+ }
+ if(!k.qa||!k.qa.length)return `<div class="empty">Interview questions not available yet.</div>`;
+ return `<div class="qa-tools"><button class="filter-btn" id="qaAll">Expand all</button><button class="filter-btn" id="qaNone">Collapse all</button></div>`+
+  k.qa.map(([q,a],i)=>`<details class="qa"><summary><span class="qn">Q${i+1}</span>${inline(q)}</summary><div class="qa-a">${rich(a)}</div></details>`).join("");
+}
+function selectTopic(id){
+ const t=allTopics.find(x=>x.id===id);if(!t)return;selected=id;
+ const ver=t.version?versions.find(v=>v.v===t.version):null;
+ const k=K[t.ref]||{};
+ document.getElementById("selectedHeading").textContent=t.name;
+ document.getElementById("selectedMeta").textContent=t.kind==="foundation"?"CORE FOUNDATION":`JAVA ${t.version} FEATURE`;
+ const statusCls={Permanent:"st-perm",Preview:"st-prev",Incubator:"st-inc",Withdrawn:"st-wd",Info:"st-info"}[t.status]||"";
+ detail.innerHTML=`<div class="pill">${t.kind==="foundation"?"FOUNDATION TOPIC":`JAVA ${t.version} · ${ver.lts?"LTS RELEASE":"FEATURE RELEASE"}`}</div>${t.status?`<span class="status ${statusCls}">${esc(t.status)}</span>`:""}
+ <h2>${esc(t.name)}</h2><p class="lead">${esc(t.desc)}</p>${k.title&&t.kind==="version"?`<p class="covered">Lesson: <strong>${esc(k.title)}</strong></p>`:""}${relatedVersions(t.ref,t.id)}
+ <div class="tabs"><button class="tab ${tab==="exp"?"on":""}" data-tab="exp">📘 Explanation</button><button class="tab ${tab==="ex"?"on":""}" data-tab="ex">💻 Examples</button><button class="tab ${tab==="qa"?"on":""}" data-tab="qa">🎯 Interview Questions${k.qa?` (${k.qa.length})`:""}</button></div>
+ <div class="tab-body">${body(t)}</div>
+ <div class="lesson-nav"><button id="prev">← Previous topic</button><button id="next">Next topic →</button><button id="top">Back to dashboard ↑</button></div>`;
+ detail.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;selectTopic(id)});
+ detail.querySelectorAll(".stab").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;selectTopic(id)});
+ detail.querySelectorAll(".chip").forEach(b=>b.onclick=()=>selectTopic(b.dataset.id));
+ const all=document.getElementById("qaAll");if(all){all.onclick=()=>detail.querySelectorAll("details.qa").forEach(d=>d.open=true);document.getElementById("qaNone").onclick=()=>detail.querySelectorAll("details.qa").forEach(d=>d.open=false);}
+ const i=allTopics.findIndex(x=>x.id===id);
+ document.getElementById("prev").onclick=()=>selectTopic(allTopics[(i-1+allTopics.length)%allTopics.length].id);
+ document.getElementById("next").onclick=()=>selectTopic(allTopics[(i+1)%allTopics.length].id);
+ document.getElementById("top").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
+ history.replaceState(null,"","#"+id+"/"+tab+"/"+lang);
+ renderTree(document.getElementById("search").value);renderCards(document.getElementById("search").value);
+}
+document.getElementById("search").addEventListener("input",e=>{renderTree(e.target.value);renderCards(e.target.value)});
+renderTree();renderCards();
+// Deep links: #<topicId>/<exp|ex|qa>/<en|te>
+const [hId,hTab,hLang]=decodeURIComponent(location.hash.slice(1)).split("/");
+if(["exp","ex","qa"].includes(hTab))tab=hTab;
+if(["en","te"].includes(hLang))lang=hLang;
+if(hId&&allTopics.some(t=>t.id===hId))selectTopic(hId);
+</script>
+</body></html>
